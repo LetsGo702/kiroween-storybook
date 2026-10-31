@@ -21,7 +21,7 @@ const s01 = {
   ground: { a: '01a', tint: '#7a5a3a' },
   len: 2.3,
   pieces: [
-    { id: 'secret', secret: 'don’t let it in', x: 560, y: 900, w: 440, h: 50, band: 1, z: 0.8, rot: -5 },
+    { id: 'secret', secret: 'don’t let it in', x: 600, y: 870, w: 440, h: 50, band: 1, z: 0.8, rot: -5 },
     { id: 'night', a: '01b', ph: ['moonTrees'], x: 150, y: 20, w: 720, h: 360, band: 2, anim: stand(0.1, 0.36, -78), cast: true },
     {
       id: 'house', group: true, x: 312, y: 248, w: 400, h: 612, band: 3, contact: true, cast: 'house',
@@ -140,13 +140,13 @@ function stairChain() {
     const k = i;
     const tread = {
       id: 'tread' + k, a: '04c', ph: ['tread'], x: 0, y: -DEPTH, w: STAIR_W, h: DEPTH, hinge: 'B', fitArt: false,
-      anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, 80, 0) }),
+      anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, 80, 0), sh: 0 }),
       children: child ? [child] : [],
       stitch: k,
     };
     const riser = {
       id: 'riser' + k, a: '04d', ph: ['tread', { riser: true }], x: 0, y: k === 0 ? 0 : -RISE, w: STAIR_W, h: RISE, hinge: 'B', fitArt: false,
-      anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, -80, 0) }),
+      anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, -80, 0), sh: 0.42 * seg(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035) }),
       children: [tread],
     };
     if (k === STEPS - 1) {

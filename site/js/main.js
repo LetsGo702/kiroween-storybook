@@ -163,7 +163,15 @@ function layout() {
     rig.style.perspectiveOrigin = '50% 45%';
   } else {
     st.tilt0 = 38;
-    const panel = Math.round(vh * 0.4);
+    // the reading leaf is as tall as the longest spread needs (so no passage starts cut off), within limits
+    const probe = document.createElement('div');
+    probe.className = 'page';
+    probe.style.cssText = 'position:absolute;visibility:hidden;left:18px;right:18px;top:0;';
+    copyEl.appendChild(probe);
+    let need = 0;
+    for (let j = 0; j < STORY.length; j++) { probe.innerHTML = copyHTML(j); need = Math.max(need, probe.scrollHeight); }
+    probe.remove();
+    const panel = Math.round(clamp(need + 44, vh * 0.36, vh * 0.54));
     html.style.setProperty('--panel', panel + 'px');
     const theatre = vh - panel;
     k = Math.min((vw * 1.12) / 1024, (theatre * 0.98) / 1000);
@@ -504,7 +512,10 @@ function frame(now) {
   rig.style.visibility = bookOn ? 'visible' : 'hidden';
   rig.style.opacity = bookA < 1 ? bookA.toFixed(3) : '';
   const zs = i === 6 ? lerp(0.55, 1, ease(seg(zout, 0.3, 1))) : 1 + 2.2 * zin * zin;
-  rig.style.transform = st.rigBase + (zs !== 1 ? ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)` : '');
+  const endZ = i === 7 && !reduced ? 1 + 0.45 * ease(seg(p, 0.84, 0.99)) : 1;
+  if (endZ !== 1) rig.style.transform = st.rigBase + ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
+  else rig.style.transform = st.rigBase + (zs !== 1 ? ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)` : '');
+  if (endZ !== 1) st.glowDirty = true;
   enc.classList.toggle('on', encA > 0.01);
   enc.style.opacity = encA.toFixed(3);
   st.encIntro = i === 6 ? 1 : zin;
@@ -516,7 +527,9 @@ function frame(now) {
   if (pre && !pre.hydrated) pre.hydrate();
 
   st.pop = smooth(st.pop || 0, Hands.present ? Hands.pop : 0, dt, Hands.pop > st.pop ? 10 : 3.5);
-  const popP = st.pop > 0.01 && !reduced ? Math.max(curP, Math.min(0.62, st.pop * 0.62)) : curP;
+  let popP = st.pop > 0.01 && !reduced ? Math.max(curP, Math.min(0.62, st.pop * 0.62)) : curP;
+  const hs = cur === 0 ? hintState(now, i, p) : null;
+  if (hs && hs.phase > 0 && hs.phase < 1) popP = Math.max(popP, 0.3 * Math.sin(Math.PI * hs.phase) ** 1.5);
   const s = { dt, pop: st.pop, p: reduced ? Math.max(curP, 0.8) : popP, lx: reduced ? 0 : st.lx, ly: reduced ? 0 : st.ly, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
   if (bookOn) {
     const vc = views[cur];
@@ -553,10 +566,11 @@ function frame(now) {
     if (rot < 0.5) setCopy(turnIdx, false, 1 - seg(rot, 0.36, 0.5), 1);
     else setCopy(cur, false, st.mode === 'tall' ? seg(rot, 0.5, 0.7) : seg(rot, 0.985, 1), 0);
   } else if (i === 6) setCopy(7, false, seg(zout, 0.6, 0.9), 0);
-  else setCopy(cur, false, 1, curP);
+  else setCopy(cur, false, i === 7 && st.mode === 'wide' ? 1 - seg(p, 0.9, 0.985) : 1, curP);
 
   // stitch marks along the book's foot: how far the house has been sewn
   updateStitches(i, p);
+  $('#stitches').style.opacity = i === 7 ? (1 - seg(p, 0.84, 0.9)).toFixed(2) : 1;
 
   // page corner: lifts as the turn approaches, waves once in a while when idle
   const idleWave = now - st.lastScrollT > 5000 && i < 7 ? Math.max(0, Math.sin(st.t * 1.6)) ** 8 : 0;
@@ -594,7 +608,7 @@ function frame(now) {
   st.prevTurn = tNow;
   st.prevI = i; st.prevP = p;
 
-  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
+  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
   monitor(dt, speed);
   requestAnimationFrame(frame);
 }
@@ -603,11 +617,17 @@ function frame(now) {
 function hintState(now, i, p) {
   if (reduced || st.scrolledOnce || !st.curlBox) return null;
   if (scrollY > 40) { st.scrolledOnce = true; return null; }
-  const idle = (now - Math.max(st.lastPointer > 0 ? 0 : 0, st.bootT || 0)) / 1000 - 2.5;
+  const idle = (now - (st.bootT || 0)) / 1000 - 1.2;
   if (idle < 0) return null;
-  const phase = (idle % 7) / 2.4;
+  const phase = (idle % 6.5) / 2.6;
   const cs = parseFloat(curl.style.width) || 80;
   return { x: st.curlBox.x + cs * 0.55, y: st.curlBox.y + cs * 0.6, phase };
+}
+
+function trappedState() {
+  if (!st.capture || st.capture < 0.4 || !views[7]) return null;
+  const gr = st.glowRects.get(views[7].glows[0]);
+  return gr ? { ...gr, a: seg(st.capture, 0.4, 1) } : null;
 }
 
 const stitchEls = [];
@@ -679,6 +699,7 @@ async function boot() {
   Fx.init(dust, { tier: st.tier });
   st.lpx = st.vw * 0.62; st.lpy = st.vh * 0.36; st.tlx = st.lpx; st.tly = st.lpy;
   addEventListener('resize', () => { clearTimeout(st.rz); st.rz = setTimeout(layout, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
   if (params.has('y')) scrollTo(0, +params.get('y'));
   if (params.has('at')) {
     // debug/QA: ?at=3.5 jumps to spread index 3, progress .5

@@ -216,6 +216,24 @@ function drawHint(h) {
   g.restore();
 }
 
+// the payoff: a small ink silhouette of the reader, hands on the glass, inside the warm window
+function drawTrapped(r, t) {
+  const a = r.a, cx = r.x + r.w / 2, base = r.y + r.h;
+  const S = Math.min(r.w, r.h * 1.4) / 60;
+  g.save();
+  g.globalAlpha = 0.85 * a;
+  g.fillStyle = '#1b1218';
+  g.beginPath(); g.ellipse(cx, base - 30 * S, 8 * S, 9.5 * S, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(cx - 16 * S, base); g.quadraticCurveTo(cx - 15 * S, base - 18 * S, cx, base - 20 * S); g.quadraticCurveTo(cx + 15 * S, base - 18 * S, cx + 16 * S, base); g.fill();
+  // two hands pressed flat against the pane, lifting a little as it knocks
+  const lift = Math.max(0, Math.sin(t * 2.2)) ** 6 * 2 * S;
+  for (const sx of [-1, 1]) {
+    g.beginPath(); g.ellipse(cx + sx * 15 * S, base - 26 * S - lift, 4 * S, 5.5 * S, sx * 0.3, 0, TAU); g.fill();
+    g.fillRect(cx + sx * 15 * S - 1.5 * S, base - 22 * S - lift, 3 * S, 10 * S);
+  }
+  g.restore();
+}
+
 // smoke drawn as graphite: each puff is a curl being sketched upward, hatched, then rubbed out
 const puffs = [];
 function drawSmoke(dt, src, t) {
@@ -258,5 +276,6 @@ export function frame(dt, s) {
   if (s.moth) drawMoth(dt, s);
   if (s.hint) drawHint(s.hint);
   drawSmoke(dt, s.smoke, s.t);
+  if (s.trapped) drawTrapped(s.trapped, s.t);
   drawGhost(g, W, H, s.t);
 }
