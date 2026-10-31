@@ -122,7 +122,7 @@ export class SceneView {
       if (def.back) {
         const bk = el('div', 'face back', e);
         const BL = resolve(def.backA);
-        const CB = resolve('G05');
+        const CB = resolve('G05b') || resolve('G05');
         if (!BL && L && CB && !def.full) {
           // blank reverse stock, cut to the front's own silhouette
           const [cx, cy, cw, ch] = contentBox(L);

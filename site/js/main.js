@@ -141,7 +141,7 @@ function setupEnclosure() {
     enc.querySelector('.w-img').src = img(L.world, await ph('outside', 1024, 512));
     enc.querySelector('.w-gate').style.backgroundImage = `url("${img(L.gate, await ph('gate', 768, 256))}")`;
     enc.querySelector('.w-nib-front').src = img(L.nib, await ph('nib', 256, 384, {}));
-    enc.querySelector('.w-nib-back').src = img(L.nib, await ph('nib', 256, 384, {}));
+    enc.querySelector('.w-nib-back').src = img(resolve('07/nib-back') || L.nib, await ph('nib', 256, 384, {}));
     enc.querySelector('.wl').style.backgroundImage = `url("${img(L.wallL, await ph('wall', 384, 512, {}))}")`;
     enc.querySelector('.wr').style.backgroundImage = `url("${img(L.wallR, await ph('wall', 384, 512, { dark: true }))}")`;
     enc.querySelector('.roof').style.backgroundImage = `url("${img(L.roof, await ph('roofUnder', 768, 384))}")`;
@@ -704,7 +704,10 @@ function updateEnclosure(p, s) {
   world.style.transform = `translate(${(-s.lx * 28).toFixed(1)}px, ${(-s.ly * 14).toFixed(1)}px) scale(${lerp(0.82, 1.06, u).toFixed(3)})`;
   const turn = ease(seg(p, 0.32, 0.46));
   const nib = enc.querySelector('.w-nib');
-  nib.style.transform = `rotateY(${(180 - 180 * turn).toFixed(1)}deg) translateY(${(Math.sin(st.t * 1.4) * 2).toFixed(1)}px)`;
+  // "Outside, Nib turned": his back view crossfades to the front, with a little hop of weight
+  nib.style.transform = `translateY(${(Math.sin(st.t * 1.4) * 2 - Math.sin(turn * Math.PI) * 6).toFixed(1)}px) scaleX(${(1 - Math.sin(turn * Math.PI) * 0.12).toFixed(3)})`;
+  enc.querySelector('.w-nib-front').style.opacity = turn.toFixed(3);
+  enc.querySelector('.w-nib-back').style.opacity = (1 - turn).toFixed(3);
   enc.querySelector('.w-nib-shadow').style.transform = `scaleX(${(0.6 + 0.4 * u).toFixed(2)}) skewX(-30deg)`;
   const loop = enc.querySelector('.loop-thread');
   loop.style.opacity = seg(p, 0.55, 0.7).toFixed(2);
@@ -740,7 +743,8 @@ async function boot() {
   setupEnclosure();
   layout();
   initInput();
-  Fx.init(dust, { tier: st.tier });
+  const sil = resolve('08f'), moths = resolve('G13');
+  Fx.init(dust, { tier: st.tier, silhouette: sil && url(sil, st.tier), moths: moths && url(moths, st.tier) });
   st.lpx = st.vw * 0.62; st.lpy = st.vh * 0.36; st.tlx = st.lpx; st.tly = st.lpy;
   addEventListener('resize', () => { clearTimeout(st.rz); st.rz = setTimeout(layout, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());

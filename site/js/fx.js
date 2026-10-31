@@ -13,8 +13,11 @@ let cv, g, pool, pg, W = 0, H = 0, dpr = 1, tier = 'desktop';
 const embers = [], blooms = [], crawlers = [];
 const moth = { x: 0, y: 0, vx: 0, vy: 0, a: 0, flap: 0, seed: Math.random() * 10, rest: 0 };
 
+let silImg = null, mothImg = null;
+function loadImg(src) { if (!src) return null; const i = new Image(); i.decoding = 'async'; i.src = src; return i; }
 export function init(canvas, opts) {
   cv = canvas; g = cv.getContext('2d');
+  silImg = loadImg(opts.silhouette); mothImg = loadImg(opts.moths);
   tier = opts.tier;
   pool = document.createElement('canvas');
   pg = pool.getContext('2d');
@@ -162,6 +165,18 @@ function drawMoth(dt, s) {
   const sz = (tier === 'phone' ? 0.8 : 1) * (0.25 + 0.75 * R);
   // its shadow falls on the page, away from the candle
   const sx = m.x + (m.x - s.lpx) * 0.35 + 14, sy = m.y + (m.y - s.lpy) * 0.35 + 24;
+  if (mothImg && mothImg.complete && mothImg.naturalWidth) {
+    const fr = Math.floor((m.flap / Math.PI) * 2) % 4, fw = mothImg.naturalWidth / 4, fh = mothImg.naturalHeight;
+    const S = 44 * sz;
+    for (const pass of [0, 1]) {
+      g.save();
+      g.translate(pass ? m.x : sx, pass ? m.y : sy); g.rotate(m.a);
+      if (!pass) { g.globalAlpha = 0.2; g.filter = tier === 'phone' ? 'brightness(0)' : 'brightness(0) blur(3px)'; }
+      g.drawImage(mothImg, fr * fw, 0, fw, fh, -S / 2, -S / 2, S * (pass ? 1 : 1.25), S * (pass ? 1 : 1.25));
+      g.restore();
+    }
+    return;
+  }
   for (const pass of [0, 1]) {
     g.save();
     g.translate(pass ? m.x : sx, pass ? m.y : sy);
@@ -220,6 +235,15 @@ function drawHint(h) {
 // the payoff: a small ink silhouette of the reader, hands on the glass, inside the warm window
 function drawTrapped(r, t) {
   const a = r.a, cx = r.x + r.w / 2, base = r.y + r.h;
+  if (silImg && silImg.complete && silImg.naturalWidth) {
+    const lift = Math.max(0, Math.sin(t * 2.2)) ** 6 * 2;
+    const w = r.w * 0.95, h = w * (192 / 238);
+    g.save(); g.globalAlpha = 0.9 * a;
+    // the art's content box is [6,32,244,192] of 256
+    g.drawImage(silImg, 6, 32, 238, 192, cx - w / 2, base - h - lift, w, h);
+    g.restore();
+    return;
+  }
   const S = Math.min(r.w, r.h * 1.4) / 60;
   g.save();
   g.globalAlpha = 0.85 * a;
