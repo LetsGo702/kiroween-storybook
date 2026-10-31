@@ -92,10 +92,10 @@ def cover(img, W, H):
     return img.crop((x, y, x + W, y + H))
 
 
-def fit(img, W, H, anchor="bottom", margin=None):
+def fit(img, W, H, anchor="bottom", margin=None, hfrac=1.0):
     """Fit RGBA content (already trimmed) into WxH canvas without stretching."""
     m = margin if margin is not None else max(4, round(min(W, H) * 0.025))
-    s = min((W - 2 * m) / img.width, (H - 2 * m) / img.height)
+    s = min((W - 2 * m) / img.width, (H - 2 * m) * hfrac / img.height)
     nw, nh = max(1, round(img.width * s)), max(1, round(img.height * s))
     img = img.resize((nw, nh), Image.LANCZOS)
     can = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -201,6 +201,9 @@ def prepare(src, mode, ov, W=None, H=None, hinge="flat", fit_it=True):
                     a[lab == i] = 0
         col = bleed(col, a)
         img = to_rgba(col, a)
+        if ov.get("rot"):
+            img = img.rotate(float(ov["rot"]), resample=Image.BICUBIC, expand=True)
+            a = np.asarray(img)[..., 3].astype(np.float32) / 255
         if not fit_it:
             return img, alpha
         if full:
@@ -211,7 +214,7 @@ def prepare(src, mode, ov, W=None, H=None, hinge="flat", fit_it=True):
             x0, y0, x1, y1 = bbox(a)
             img = img.crop((x0, y0, x1, y1))
             anchor = ov.get("anchor", "bottom" if hinge in ("B", "V", "F", "ridge", "elbow") else "center")
-            out, _ = fit(img, W, H, anchor, ov.get("margin"))
+            out, _ = fit(img, W, H, anchor, ov.get("margin"), ov.get("hfrac", 1.0))
     return out, alpha
 
 

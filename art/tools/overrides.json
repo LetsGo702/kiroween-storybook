@@ -41,5 +41,37 @@
     "02/reader-shadow":  {
                              "anchor":  "br",
                              "margin":  0
-                         }
+                         },
+    "04/rib-L1":  {
+                      "hfrac":  0.7
+                  },
+    "04/rib-L2":  {
+                      "hfrac":  0.8,
+                      "rot":  "-8"
+                  },
+    "04/rib-L3":  {
+                      "hfrac":  0.9
+                  },
+    "04/rib-L4":  {
+                      "hfrac":  1
+                  },
+    "04/rib-L5":  {
+                      "hfrac":  1.1,
+                      "rot":  "-12"
+                  },
+    "04/rib-R1":  {
+                      "hfrac":  0.7
+                  },
+    "04/rib-R2":  {
+                      "hfrac":  0.8
+                  },
+    "04/rib-R3":  {
+                      "hfrac":  0.9
+                  },
+    "04/rib-R4":  {
+                      "hfrac":  1
+                  },
+    "04/rib-R5":  {
+                      "hfrac":  1.1
+                  }
 }

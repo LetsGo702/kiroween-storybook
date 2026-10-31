@@ -22,9 +22,9 @@
   ]
  },
  "totals": {
-  "desktopBytes": 4555850,
-  "phoneBytes": 1445066,
-  "layers": 40
+  "desktopBytes": 8111330,
+  "phoneBytes": 2645738,
+  "layers": 69
  },
  "layers": [
   {
@@ -395,13 +395,13 @@
     0.5
    ],
    "content": [
+    9,
     0,
-    0,
-    2048,
+    2030,
     1024
    ],
-   "bytes": 105380,
-   "phoneBytes": 38780,
+   "bytes": 180454,
+   "phoneBytes": 68590,
    "note": "torn parcel wrapper, open centre, three dents"
   },
   {
@@ -1186,6 +1186,847 @@
    "bytes": 46942,
    "phoneBytes": 19322,
    "note": "two joined red stitches"
+  },
+  {
+   "spread": "04",
+   "id": "04a",
+   "stem": "stair-ground",
+   "file": "04/stair-ground.webp",
+   "phone": "04/stair-ground@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.499,
+    0.5
+   ],
+   "content": [
+    53,
+    0,
+    1938,
+    1024
+   ],
+   "bytes": 582714,
+   "phoneBytes": 201236,
+   "note": "crosshatched hall floor + chalk scores"
+  },
+  {
+   "spread": "04",
+   "id": "04b",
+   "stem": "tall-back",
+   "file": "04/tall-back.webp",
+   "phone": "04/tall-back@phone.webp",
+   "width": 1536,
+   "height": 1024,
+   "phoneWidth": 768,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9746
+   ],
+   "content": [
+    194,
+    26,
+    1148,
+    972
+   ],
+   "bytes": 195352,
+   "phoneBytes": 68902,
+   "note": "rear wall of three roof peaks, open centre void"
+  },
+  {
+   "spread": "04",
+   "id": "04c",
+   "stem": "tread",
+   "file": "04/tread.webp",
+   "phone": "04/tread@phone.webp",
+   "width": 512,
+   "height": 256,
+   "phoneWidth": 256,
+   "phoneHeight": 128,
+   "alpha": false,
+   "band": "D4",
+   "z": 78,
+   "hinge": "linked",
+   "fold": "concertina segment: tread/riser chain with alternating hinge direction, reused x7",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    512,
+    256
+   ],
+   "bytes": 34400,
+   "phoneBytes": 6912,
+   "note": "stair tread, reused x7"
+  },
+  {
+   "spread": "04",
+   "id": "04d",
+   "stem": "riser",
+   "file": "04/riser.webp",
+   "phone": "04/riser@phone.webp",
+   "width": 512,
+   "height": 256,
+   "phoneWidth": 256,
+   "phoneHeight": 128,
+   "alpha": false,
+   "band": "D4",
+   "z": 78,
+   "hinge": "linked",
+   "fold": "concertina segment: tread/riser chain with alternating hinge direction, reused x7",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    512,
+    256
+   ],
+   "bytes": 28286,
+   "phoneBytes": 6406,
+   "note": "stair riser, reused x7"
+  },
+  {
+   "spread": "04",
+   "id": "04e",
+   "stem": "rib-L1",
+   "file": "04/rib-L1.webp",
+   "phone": "04/rib-L1@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.4987,
+    0.9902
+   ],
+   "content": [
+    63,
+    311,
+    257,
+    703
+   ],
+   "bytes": 40840,
+   "phoneBytes": 15524,
+   "note": "left rib blade 1"
+  },
+  {
+   "spread": "04",
+   "id": "04e",
+   "stem": "rib-L2",
+   "file": "04/rib-L2.webp",
+   "phone": "04/rib-L2@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.4987,
+    0.9902
+   ],
+   "content": [
+    65,
+    211,
+    253,
+    803
+   ],
+   "bytes": 39890,
+   "phoneBytes": 14984,
+   "note": "left rib blade 2"
+  },
+  {
+   "spread": "04",
+   "id": "04e",
+   "stem": "rib-L3",
+   "file": "04/rib-L3.webp",
+   "phone": "04/rib-L3@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.4987,
+    0.9902
+   ],
+   "content": [
+    40,
+    110,
+    303,
+    904
+   ],
+   "bytes": 54408,
+   "phoneBytes": 20014,
+   "note": "left rib blade 3"
+  },
+  {
+   "spread": "04",
+   "id": "04e",
+   "stem": "rib-L4",
+   "file": "04/rib-L4.webp",
+   "phone": "04/rib-L4@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.5,
+    0.9902
+   ],
+   "content": [
+    39,
+    10,
+    306,
+    1004
+   ],
+   "bytes": 55430,
+   "phoneBytes": 20294,
+   "note": "left rib blade 4"
+  },
+  {
+   "spread": "04",
+   "id": "04e",
+   "stem": "rib-L5",
+   "file": "04/rib-L5.webp",
+   "phone": "04/rib-L5@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.5208,
+    0.9902
+   ],
+   "content": [
+    60,
+    0,
+    280,
+    1014
+   ],
+   "bytes": 72102,
+   "phoneBytes": 24140,
+   "note": "left rib blade 5"
+  },
+  {
+   "spread": "04",
+   "id": "04f",
+   "stem": "rib-R1",
+   "file": "04/rib-R1.webp",
+   "phone": "04/rib-R1@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.4987,
+    0.9902
+   ],
+   "content": [
+    55,
+    311,
+    273,
+    703
+   ],
+   "bytes": 45226,
+   "phoneBytes": 16152,
+   "note": "right rib blade 1"
+  },
+  {
+   "spread": "04",
+   "id": "04f",
+   "stem": "rib-R2",
+   "file": "04/rib-R2.webp",
+   "phone": "04/rib-R2@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.5,
+    0.9902
+   ],
+   "content": [
+    81,
+    211,
+    222,
+    803
+   ],
+   "bytes": 45118,
+   "phoneBytes": 15810,
+   "note": "right rib blade 2"
+  },
+  {
+   "spread": "04",
+   "id": "04f",
+   "stem": "rib-R3",
+   "file": "04/rib-R3.webp",
+   "phone": "04/rib-R3@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.5,
+    0.9902
+   ],
+   "content": [
+    36,
+    110,
+    312,
+    904
+   ],
+   "bytes": 64558,
+   "phoneBytes": 22278,
+   "note": "right rib blade 3"
+  },
+  {
+   "spread": "04",
+   "id": "04f",
+   "stem": "rib-R4",
+   "file": "04/rib-R4.webp",
+   "phone": "04/rib-R4@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.5,
+    0.9902
+   ],
+   "content": [
+    48,
+    10,
+    288,
+    1004
+   ],
+   "bytes": 58822,
+   "phoneBytes": 21136,
+   "note": "right rib blade 4"
+  },
+  {
+   "spread": "04",
+   "id": "04f",
+   "stem": "rib-R5",
+   "file": "04/rib-R5.webp",
+   "phone": "04/rib-R5@phone.webp",
+   "width": 384,
+   "height": 1024,
+   "phoneWidth": 192,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.5,
+    0.9902
+   ],
+   "content": [
+    15,
+    0,
+    354,
+    1014
+   ],
+   "bytes": 65222,
+   "phoneBytes": 23144,
+   "note": "right rib blade 5"
+  },
+  {
+   "spread": "04",
+   "id": "04g",
+   "stem": "heart",
+   "file": "04/heart.webp",
+   "phone": "04/heart@phone.webp",
+   "width": 512,
+   "height": 640,
+   "phoneWidth": 256,
+   "phoneHeight": 320,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9797
+   ],
+   "content": [
+    21,
+    13,
+    470,
+    614
+   ],
+   "bytes": 68018,
+   "phoneBytes": 21274,
+   "note": "amber folded-paper lantern heart"
+  },
+  {
+   "spread": "04",
+   "id": "04h",
+   "stem": "nib",
+   "file": "04/nib.webp",
+   "phone": "04/nib@phone.webp",
+   "width": 384,
+   "height": 640,
+   "phoneWidth": 192,
+   "phoneHeight": 320,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4987,
+    0.9844
+   ],
+   "content": [
+    34,
+    10,
+    315,
+    620
+   ],
+   "bytes": 54676,
+   "phoneBytes": 18714,
+   "note": "tiny Nib looking up the stairs"
+  },
+  {
+   "spread": "04",
+   "id": "04i",
+   "stem": "chimney",
+   "file": "04/chimney.webp",
+   "phone": "04/chimney@phone.webp",
+   "width": 512,
+   "height": 640,
+   "phoneWidth": 256,
+   "phoneHeight": 320,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.499,
+    0.9797
+   ],
+   "content": [
+    173,
+    13,
+    165,
+    614
+   ],
+   "bytes": 34712,
+   "phoneBytes": 12780,
+   "note": "crooked chimney + paper plume"
+  },
+  {
+   "spread": "04",
+   "id": "04j",
+   "stem": "spine-thread",
+   "file": "04/spine-thread.webp",
+   "phone": "04/spine-thread@phone.webp",
+   "width": 256,
+   "height": 1024,
+   "phoneWidth": 128,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.498,
+    0.5
+   ],
+   "content": [
+    100,
+    6,
+    55,
+    1012
+   ],
+   "bytes": 23934,
+   "phoneBytes": 9208,
+   "note": "vertical red thread, seven holes"
+  },
+  {
+   "spread": "04",
+   "id": "04k",
+   "stem": "fan-L-low",
+   "file": "04/fan-L-low.webp",
+   "phone": "04/fan-L-low@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.8955,
+    0.9746
+   ],
+   "content": [
+    106,
+    26,
+    811,
+    972
+   ],
+   "bytes": 216584,
+   "phoneBytes": 71546,
+   "note": "low-tier composite of open left fan"
+  },
+  {
+   "spread": "04",
+   "id": "04l",
+   "stem": "fan-R-low",
+   "file": "04/fan-R-low.webp",
+   "phone": "04/fan-R-low@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "F",
+   "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
+   "pivot": [
+    0.083,
+    0.9746
+   ],
+   "content": [
+    85,
+    26,
+    854,
+    972
+   ],
+   "bytes": 200114,
+   "phoneBytes": 66300,
+   "note": "low-tier composite of open right fan"
+  },
+  {
+   "spread": "05",
+   "id": "05a",
+   "stem": "gallery-ground",
+   "file": "05/gallery-ground.webp",
+   "phone": "05/gallery-ground@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.6863,
+    0.5
+   ],
+   "content": [
+    788,
+    0,
+    1235,
+    1024
+   ],
+   "bytes": 558122,
+   "phoneBytes": 190602,
+   "note": "faded wallpaper + gallery floor"
+  },
+  {
+   "spread": "05",
+   "id": "05b",
+   "stem": "portraits-back",
+   "file": "05/portraits-back.webp",
+   "phone": "05/portraits-back@phone.webp",
+   "width": 1024,
+   "height": 768,
+   "phoneWidth": 512,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9753
+   ],
+   "content": [
+    19,
+    118,
+    986,
+    631
+   ],
+   "bytes": 219772,
+   "phoneBytes": 68528,
+   "note": "three framed portraits on one easel"
+  },
+  {
+   "spread": "05",
+   "id": "05c",
+   "stem": "portraits-mid",
+   "file": "05/portraits-mid.webp",
+   "phone": "05/portraits-mid@phone.webp",
+   "width": 1024,
+   "height": 768,
+   "phoneWidth": 512,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9753
+   ],
+   "content": [
+    36,
+    19,
+    952,
+    730
+   ],
+   "bytes": 219466,
+   "phoneBytes": 67520,
+   "note": "two framed portraits on easel"
+  },
+  {
+   "spread": "05",
+   "id": "05d",
+   "stem": "portraits-front",
+   "file": "05/portraits-front.webp",
+   "phone": "05/portraits-front@phone.webp",
+   "width": 1024,
+   "height": 768,
+   "phoneWidth": 512,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9753
+   ],
+   "content": [
+    19,
+    95,
+    986,
+    654
+   ],
+   "bytes": 219580,
+   "phoneBytes": 66384,
+   "note": "two portraits joined by red thread"
+  },
+  {
+   "spread": "05",
+   "id": "05e",
+   "stem": "empty-frame",
+   "file": "05/empty-frame.webp",
+   "phone": "05/empty-frame@phone.webp",
+   "width": 640,
+   "height": 896,
+   "phoneWidth": 320,
+   "phoneHeight": 448,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9821
+   ],
+   "content": [
+    30,
+    16,
+    580,
+    864
+   ],
+   "bytes": 110200,
+   "phoneBytes": 37966,
+   "note": "eighth empty oval frame, transparent centre"
+  },
+  {
+   "spread": "05",
+   "id": "05f",
+   "stem": "shutter-left",
+   "file": "05/shutter-left.webp",
+   "phone": "05/shutter-left@phone.webp",
+   "width": 256,
+   "height": 512,
+   "phoneWidth": 128,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "L",
+   "fold": "left-edge hinge: swings about a vertical axis at the content's left edge",
+   "pivot": [
+    0.0234,
+    0.5
+   ],
+   "content": [
+    6,
+    41,
+    244,
+    430
+   ],
+   "bytes": 39700,
+   "phoneBytes": 13830,
+   "note": "left shutter"
+  },
+  {
+   "spread": "05",
+   "id": "05g",
+   "stem": "shutter-right",
+   "file": "05/shutter-right.webp",
+   "phone": "05/shutter-right@phone.webp",
+   "width": 256,
+   "height": 512,
+   "phoneWidth": 128,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "R",
+   "fold": "right-edge hinge: swings about a vertical axis at the content's right edge",
+   "pivot": [
+    0.9766,
+    0.499
+   ],
+   "content": [
+    6,
+    16,
+    244,
+    479
+   ],
+   "bytes": 41696,
+   "phoneBytes": 13972,
+   "note": "right shutter"
+  },
+  {
+   "spread": "05",
+   "id": "05h",
+   "stem": "nib",
+   "file": "05/nib.webp",
+   "phone": "05/nib@phone.webp",
+   "width": 384,
+   "height": 640,
+   "phoneWidth": 192,
+   "phoneHeight": 320,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9844
+   ],
+   "content": [
+    43,
+    10,
+    298,
+    620
+   ],
+   "bytes": 49576,
+   "phoneBytes": 17684,
+   "note": "Nib sidestepping away"
+  },
+  {
+   "spread": "05",
+   "id": "05i",
+   "stem": "seam",
+   "file": "05/seam.webp",
+   "phone": "05/seam@phone.webp",
+   "width": 1536,
+   "height": 256,
+   "phoneWidth": 768,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    55,
+    1524,
+    146
+   ],
+   "bytes": 41888,
+   "phoneBytes": 17622,
+   "note": "three joined red stitches"
   }
  ]
 }
