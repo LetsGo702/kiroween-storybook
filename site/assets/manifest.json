@@ -10218,6 +10218,13 @@
     "phone": "chars/kiroween-sign@phone.webp",
     "width": 768,
     "height": 512
+   },
+   "kiroween-ecto": {
+    "file": "chars/kiroween-ecto.webp",
+    "phone": "chars/kiroween-ecto@phone.webp",
+    "width": 888,
+    "height": 333,
+    "note": "letters only, cut from kiroween-mono for the ectoplasm writing (no card, soft edges)"
    }
   },
   "intro": [

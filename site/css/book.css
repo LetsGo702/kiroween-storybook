@@ -395,7 +395,7 @@ html.starting #stage, html.starting #copy, html.starting #margin, html.starting 
 #intro .iwarm { position: absolute; left: 0; top: 0; width: 120vw; height: 120vh; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(closest-side, rgba(255,186,104,.36), rgba(255,160,80,.08) 55%, transparent 72%); }
 #intro .iecto { position: absolute; left: 50%; top: 6vh; width: min(52vw, 600px); opacity: 0; transform: translateX(-50%) rotate(-4deg);
-  filter: grayscale(1) contrast(1.8) brightness(1.25) sepia(1) hue-rotate(75deg) saturate(4) drop-shadow(0 0 6px rgba(170,255,200,.95)) drop-shadow(0 0 20px rgba(110,255,170,.7)); mix-blend-mode: screen; }
+  filter: drop-shadow(0 0 4px rgba(170,255,200,.95)) drop-shadow(0 0 14px rgba(110,255,170,.75)) drop-shadow(0 0 32px rgba(90,240,150,.45)); }  /* letters-only cutout, so the glow follows the letters, not a card */
 #intro .idrip { position: absolute; left: 50%; top: 3vh; opacity: 0; transform-origin: 50% 50%; filter: drop-shadow(0 12px 14px rgba(0,0,0,.6)); }
 #intro .smoke, #intro .idust { position: absolute; left: 0; top: 0; width: 200px; height: 200px; background-repeat: no-repeat; opacity: 0; pointer-events: none; }
 #intro .idust { width: 320px; height: 320px; }

@@ -68,7 +68,7 @@ export function start({ tier, book, html }) {
     <div class="isp candles" style="background-image:url('${img('hw/candle-cluster', tier)}')"></div>
     <div class="isp smoke"></div>
     <div class="isp cat"></div>
-    <img class="iecto" alt="" src="${plate('kiroween-mono', tier)}">
+    <img class="iecto" alt="" src="${plate('kiroween-ecto', tier)}">
     ${MINIS.map((k) => `<div class="imini" data-kind="${k}"></div>`).join('')}
     <div class="kglow"></div><div class="kghost"></div><div class="kunlock"></div>
     <div class="idust"></div>
