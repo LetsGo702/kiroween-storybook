@@ -68,6 +68,7 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 .piece .face { overflow: visible; }
 .piece .face.back { transform: rotateY(180deg) translateZ(0.4px); }
 .piece .face.back.cardback { background-size: 256px 256px; filter: brightness(.92) sepia(.15); box-shadow: inset 0 0 30px rgba(80,50,30,.35); }
+.piece .sheet { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; }
 .piece img.art { position: absolute; max-width: none; pointer-events: none; user-select: none; }
 .piece img.shade { filter: brightness(0) sepia(1) hue-rotate(220deg) saturate(.6); opacity: 0; }
 .piece .face.front::after { content: ''; }
@@ -245,3 +246,44 @@ html.side #copy .title::after { display: none; }
 html.side #margin { font-size: 14px; }
 html.side .ribbon input { height: 90px; }
 html.side .ribbon-note { top: 96px; font-size: 12.5px; width: 110px; }
+
+/* second ribbon: the storyteller (plum) */
+.ribbon.voice { right: 76px; }
+.ribbon.voice input::-webkit-slider-runnable-track { background: linear-gradient(90deg, #3d3248, #51445F 30%, #6a5a7c 50%, #51445F 70%, #3d3248), #51445F; }
+.ribbon.voice input::-moz-range-track { background: #51445F; }
+.ribbon.voice input { height: 110px; }
+.ribbon.voice input::-webkit-slider-thumb { background: radial-gradient(circle at 40% 35%, #f0c27a, #b4761f); }
+.ribbon.voice .ribbon-note { top: 116px; }
+html:not(.sound-on) .ribbon.voice { opacity: 0; pointer-events: none; }
+.ribbon.voice { transition: opacity .6s; }
+html.tall .ribbon.voice, html.side .ribbon.voice { right: 56px; }
+html.tall .ribbon.voice input, html.side .ribbon.voice input { height: 76px; }
+html.tall .ribbon.voice .ribbon-note, html.side .ribbon.voice .ribbon-note { top: 80px; }
+
+/* ------------------------------------------------------------------ grand intro */
+.icover { left: 1024px; top: 0; width: 1024px; height: 1024px; transform-style: preserve-3d; transform-origin: 0 50%; }
+.icover .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-style: preserve-3d; }
+.icover .face.back { transform: rotateY(180deg) translateZ(0.5px); }
+.icover .face > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.icover .ispine { display: none; }
+.ilock { position: absolute; left: 897px; top: 409px; width: 110px; height: 165px; transform-origin: 50% 20%; }
+.ilock img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ilock .lo { opacity: 0; }
+.ikey { position: absolute; left: 948px; top: 445px; width: 150px; height: 100px; transform-origin: 0 50%; opacity: 0; filter: drop-shadow(6px 10px 6px rgba(0,0,0,.5)); }
+.iwords { left: 110px; top: 40px; width: 720px; height: 300px; transform-style: preserve-3d; }
+.iwords img { position: absolute; left: calc(var(--c) * 250px + var(--r) * 80px); top: calc(var(--r) * 150px); width: 250px; transform-origin: 50% 100%; opacity: 0; }
+.idust { left: 1930px; top: 330px; width: 300px; height: 300px; background-repeat: no-repeat; opacity: 0; pointer-events: none; }
+#intro { position: absolute; inset: 0; pointer-events: none; }
+#intro .idim { position: absolute; inset: 0; background: #050307; }
+#intro .irain { position: absolute; inset: -10%; background-size: 512px 512px; mix-blend-mode: screen; }
+#intro .iflash { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; opacity: 0; }
+#intro .isp { position: absolute; background-size: contain; background-repeat: no-repeat; background-position: 50% 100%; }
+#intro .web { left: 0; top: 0; width: 24vmin; height: 24vmin; background-position: 0 0; }
+#intro .spider { left: 15vmin; top: 0; width: 6vmin; height: 20vmin; background-position: 50% 0; }
+#intro .candles { right: 3vw; bottom: 5vh; width: 17vmin; height: 17vmin; }
+#intro .cat { right: 20vmin; bottom: 3vh; width: 13vmin; height: 17vmin; background-size: 300% 100%; }
+html.intro-closed #leafL, html.intro-closed .edges.l, html.intro-closed #gutter, html.intro-closed #copy, html.intro-closed #margin,
+html.intro-closed #curl, html.intro-closed #curlBack, html.intro-closed #stitches, html.intro-closed #warning { visibility: hidden; }
+html.intro-closed .cover { clip-path: inset(0 0 0 49%); }
+html.intro-on #copy { opacity: var(--introCopy, 0); }
+html.intro-on #curl, html.intro-on #curlBack { opacity: 0 !important; }

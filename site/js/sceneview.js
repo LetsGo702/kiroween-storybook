@@ -112,12 +112,21 @@ export class SceneView {
       node.armL = e.querySelector('.armL');
       node.armR = e.querySelector('.armR');
     } else if (!def.group) {
-      const ph = placeholder((def.ph || ['card'])[0], Math.round(w), Math.round(h), (def.ph || [])[1] || {});
       const front = el('div', 'face front', e);
       node.front = front;
-      node.img = artImg(front, L, ph, w, h, this.tier, '', def.full);
-      if (!def.flat && !def.noShade && this.tier !== 'phone') {
-        node.shade = artImg(front, L, ph, w, h, this.tier, 'shade', def.full);
+      if (def.sheet) {
+        // sprite: a frame strip shown through a window, frame chosen by anim().frame
+        const sh = el('div', 'sheet', front);
+        sh.dataset.bg = url(L, this.tier);
+        sh.style.backgroundSize = `${def.sheet * 100}% 100%`;
+        if (def.flipX) sh.style.transform = 'scaleX(-1)';
+        node.sheetEl = sh; node.sheetN = def.sheet;
+      } else {
+        const ph = placeholder((def.ph || ['card'])[0], Math.round(w), Math.round(h), (def.ph || [])[1] || {});
+        node.img = artImg(front, L, ph, w, h, this.tier, '', def.full);
+        if (!def.flat && !def.noShade && this.tier !== 'phone') {
+          node.shade = artImg(front, L, ph, w, h, this.tier, 'shade', def.full);
+        }
       }
       if (def.back) {
         const bk = el('div', 'face back', e);
@@ -224,6 +233,7 @@ export class SceneView {
     if (this.hydrated) return;
     this.hydrated = true;
     if (this.groundEl.dataset.bg) this.groundEl.style.backgroundImage = `url("${this.groundEl.dataset.bg}"), var(--leafR, var(--paper))`;
+    for (const sh of this.root.querySelectorAll('.sheet[data-bg]')) sh.style.backgroundImage = `url("${sh.dataset.bg}")`;
     for (const img of this.root.querySelectorAll('img[data-src]')) {
       const src = img.dataset.src;
       const pre = new Image();
@@ -277,7 +287,11 @@ export class SceneView {
     }
     const sx = 1 + ((a.sx ?? 1) - 1) * k, sy = 1 + ((a.sy ?? 1) - 1) * k;
     n.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,${((top ? n.z : n.z * k) + tz).toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)` + (sx !== 1 || sy !== 1 ? ` scale(${sx.toFixed(3)},${sy.toFixed(3)})` : '');
-    if (a.o !== undefined) n.el.style.opacity = clamp(a.o).toFixed(3);
+    if (a.o !== undefined || n.def.left) n.el.style.opacity = (clamp(a.o ?? 1) * (n.def.left ? k ** 4 : 1)).toFixed(3);
+    if (n.sheetEl && a.frame !== undefined && a.frame !== n.lastFrame) {
+      n.lastFrame = a.frame;
+      n.sheetEl.style.backgroundPosition = `${n.sheetN > 1 ? (a.frame / (n.sheetN - 1)) * 100 : 0}% 0`;
+    }
     const stand = Math.abs(Math.sin(rx * Math.PI / 180));
     if (n.shade) {
       const side = Math.abs(Math.sin(ry * Math.PI / 180));

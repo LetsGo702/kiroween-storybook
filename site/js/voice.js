@@ -1,0 +1,180 @@
+// Recorded audio on top of the procedural paper foley (audio.js):
+//   - one storyteller voice queue: never two voice clips at once; a spread's passages are read in order
+//     once the spread has settled; a page turn fades the voice out and clears the queue; rapid turning
+//     can't stack clips (settle delay + a minimum gap after any stop)
+//   - music loops that rotate through the book, crossfading; ducked under the voice
+//   - sample SFX with take rotation, also ducked under the voice
+// Everything is silent until the reader starts sound (the ribbon / first tap), like the rest of the book.
+// Every voice start/stop is logged with AudioContext times so tests can prove there is no overlap.
+
+const BASE = 'assets/audio/';
+let ctx = null, out = null, M = null, ready = false;
+let voiceBus, musicBus, sfxBus;
+const buffers = new Map(), loading = new Map();
+const takeIdx = {};
+let voiceVol = 1, musicVol = 0.55;
+
+const V = {
+  cur: null,          // { key, src, gain, start, end }
+  queue: [],          // [{ key, file, dur, kind }]
+  lastStop: -1,
+  log: [],            // { key, start, end } in ctx seconds; end updated when a clip is cut short
+  spread: null, spreadSince: 0, readSpread: null,
+  musicKey: null, music: null,
+};
+
+async function load(file) {
+  if (buffers.has(file)) return buffers.get(file);
+  if (loading.has(file)) return loading.get(file);
+  const p = fetch(BASE + file).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + file); return r.arrayBuffer(); })
+    .then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
+    .then((b) => { buffers.set(file, b); loading.delete(file); return b; })
+    .catch((e) => { loading.delete(file); throw e; });
+  loading.set(file, p);
+  return p;
+}
+
+const canOgg = (() => { try { return !!document.createElement('audio').canPlayType('audio/ogg; codecs=opus'); } catch (e) { return false; } })();
+
+export async function init(audioCtx, destination) {
+  if (ctx) return;
+  ctx = audioCtx; out = destination;
+  voiceBus = ctx.createGain(); voiceBus.gain.value = voiceVol; voiceBus.connect(out);
+  musicBus = ctx.createGain(); musicBus.gain.value = musicVol; musicBus.connect(out);
+  sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(out);
+  try {
+    const r = await fetch(BASE + 'manifest.json');
+    M = await r.json();
+    ready = true;
+  } catch (e) { ready = false; }
+}
+
+function duck(on) {
+  const t = ctx.currentTime;
+  musicBus.gain.cancelScheduledValues(t);
+  musicBus.gain.setTargetAtTime(on ? musicVol * 0.32 : musicVol, t, on ? 0.12 : 0.6);
+  sfxBus.gain.cancelScheduledValues(t);
+  sfxBus.gain.setTargetAtTime(on ? 0.55 : 1, t, on ? 0.12 : 0.5);
+}
+
+function pickTake(key, takes) {
+  const i = (takeIdx[key] = ((takeIdx[key] ?? Math.floor(Math.random() * takes.length)) + 1) % takes.length);
+  return takes[i];
+}
+
+// ------------------------------------------------------------------ voice
+async function playNext() {
+  if (!ready || V.cur || !V.queue.length) return;
+  const now = ctx.currentTime;
+  if (now - V.lastStop < 0.35) { setTimeout(playNext, (0.36 - (now - V.lastStop)) * 1000); return; }
+  const item = V.queue.shift();
+  let buf;
+  try { buf = await load(item.file); } catch (e) { setTimeout(playNext, 0); return; }
+  // the queue may have been cleared (page turned) or something else started while decoding
+  if (V.cur || item.gen !== V.gen) { if (item.gen === V.gen) V.queue.unshift(item); return; }
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const g = ctx.createGain(); g.gain.value = 1;
+  src.connect(g).connect(voiceBus);
+  const start = ctx.currentTime + 0.02;
+  src.start(start);
+  const entry = { key: item.key, start, end: start + buf.duration };
+  V.log.push(entry); if (V.log.length > 300) V.log.shift();
+  V.cur = { ...item, src, gain: g, entry };
+  duck(true);
+  src.onended = () => {
+    if (V.cur && V.cur.src === src) {
+      V.cur = null; V.lastStop = ctx.currentTime;
+      if (!V.queue.length) duck(false);
+      setTimeout(playNext, item.gapAfter ?? 380);
+    }
+  };
+}
+
+function stopVoice(fade = 0.15) {
+  V.gen = (V.gen || 0) + 1;
+  V.queue.length = 0;
+  if (!V.cur) return;
+  const { src, gain, entry } = V.cur;
+  const t = ctx.currentTime;
+  gain.gain.setTargetAtTime(0, t, fade / 3);
+  try { src.stop(t + fade); } catch (e) { /* already stopped */ }
+  entry.end = Math.min(entry.end, t + fade);
+  V.cur = null; V.lastStop = t + fade;
+  duck(false);
+}
+
+function enqueue(items) {
+  for (const it of items) V.queue.push({ ...it, gen: V.gen || 0 });
+  playNext();
+}
+
+// A one-off line (intro quip, whisper). 'skipIfBusy' drops it when the voice is speaking.
+export function line(key, { skipIfBusy = true } = {}) {
+  if (!ready || !M.lines[key]) return false;
+  if (skipIfBusy && (V.cur || V.queue.length)) return false;
+  const L = M.lines[key];
+  const tk = pickTake(key, L.takes);
+  enqueue([{ key, file: tk.file, dur: tk.duration, kind: 'line' }]);
+  return true;
+}
+
+// Called every frame with the current spread id (or null while turning / inside a transition).
+// Narration starts once the spread has been still for a moment; leaving it stops the voice.
+export function narrate(spreadId, settled, now) {
+  if (!ready || !ctx) return;
+  if (spreadId !== V.spread) {
+    if (V.spread !== null && V.cur && V.cur.kind === 'narration') stopVoice();
+    else if (V.spread !== null) { V.queue = V.queue.filter((q) => q.kind !== 'narration'); }
+    V.spread = spreadId; V.spreadSince = now;
+  }
+  if (!spreadId || !settled || V.readSpread === spreadId) return;
+  if (now - V.spreadSince < 900) return; // settle: rapid page turns never start a reading
+  const list = M.narration[spreadId];
+  if (!list) return;
+  V.readSpread = spreadId;
+  if (V.cur && V.cur.kind === 'line') stopVoice(0.25);
+  enqueue(list.map((n) => ({ key: `${spreadId}.${n.passage}`, file: n.file, dur: n.duration, kind: 'narration', gapAfter: 520 })));
+}
+// After the reader goes back to a spread, it may be read again.
+export function forget(spreadId) { if (V.readSpread === spreadId && V.spread !== spreadId) V.readSpread = null; }
+
+// ------------------------------------------------------------------ music
+export async function music(key, fade = 3) {
+  if (!ready || !M.music[key] || V.musicKey === key) return;
+  V.musicKey = key;
+  const m = M.music[key];
+  let buf;
+  try { buf = await load(canOgg ? m.file : m.fallback); } catch (e) { try { buf = await load(m.fallback); } catch (e2) { return; } }
+  if (V.musicKey !== key) return;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = buf.duration;
+  const g = ctx.createGain(); g.gain.value = 0.0001;
+  src.connect(g).connect(musicBus);
+  const t = ctx.currentTime;
+  src.start(t);
+  g.gain.setTargetAtTime(1, t, fade / 3);
+  if (V.music) { const old = V.music; old.g.gain.setTargetAtTime(0.0001, t, fade / 3); try { old.src.stop(t + fade * 2); } catch (e) { /* */ } }
+  V.music = { key, src, g };
+}
+
+// ------------------------------------------------------------------ sample SFX
+const lastSfx = {};
+export async function sfx(key, { gain = 1, minGap = 0.25 } = {}) {
+  if (!ready || !M.sfx[key]) return false;
+  const now = ctx.currentTime;
+  if (now - (lastSfx[key] ?? -9) < minGap) return true;
+  lastSfx[key] = now;
+  const tk = pickTake(key, M.sfx[key].takes);
+  try {
+    const buf = await load(tk.file);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const g = ctx.createGain(); g.gain.value = gain;
+    src.connect(g).connect(sfxBus); src.start();
+  } catch (e) { return false; }
+  return true;
+}
+
+export function setVoiceVolume(v) { voiceVol = v; if (voiceBus) voiceBus.gain.setTargetAtTime(v, ctx.currentTime, 0.08); if (v < 0.01) stopVoice(0.1); }
+export function preload(spreadId) { if (ready && M.narration[spreadId]) for (const n of M.narration[spreadId]) load(n.file).catch(() => {}); }
+export const state = () => ({ speaking: !!V.cur, key: V.cur && V.cur.key, queued: V.queue.length, log: V.log, music: V.musicKey, t: ctx ? ctx.currentTime : 0 });
+export const isReady = () => ready;
+export { stopVoice };

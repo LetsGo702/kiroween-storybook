@@ -12,6 +12,9 @@ import Hands, * as HandsMod from './hands.js';
 import * as Fx from './fx.js';
 import { placeholder } from './placeholders.js';
 import * as Tear from './tear.js';
+import * as Intro from './intro.js';
+import { spritePieces } from './sprites.js';
+import { manifest } from './assets.js';
 
 const $ = (q) => document.querySelector(q);
 const html = document.documentElement;
@@ -106,6 +109,7 @@ const views = [];
 function buildScenes() {
   SPREADS.forEach((def, i) => {
     if (def.enclosure) { views.push(null); return; }
+    if (!params.has('nosprites')) def.pieces = [...def.pieces, ...spritePieces(def.id, manifest, { low: st.tier === 'phone' })];
     const v = new SceneView(def, i, { tier: st.tier });
     v.root.hidden = true;
     v.onFound = (g, r) => secretFound(r, g);
@@ -405,6 +409,8 @@ function initInput() {
   // sound: first deliberate touch starts the paper; the ribbon sets volume
   const range = $('#sound');
   const ribbon = $('#ribbon');
+  const vr = $('#voice');
+  vr.addEventListener('input', () => { Audio.Voice.setVoiceVolume(vr.value / 100); $('#ribbonVoice').classList.toggle('heard', true); });
   range.addEventListener('input', () => {
     const v = range.value / 100;
     if (v > 0) Audio.start();
@@ -488,6 +494,8 @@ function frame(now) {
   st.t += dt;
   st.frame++;
   runTween(now);
+  const ir = Intro.update(now, Audio);
+  if (ir) html.style.setProperty('--introCopy', ir.copy.toFixed(3));
   maybeSelfTurn(now);
 
   // light: pointer > tilt > candle wander
@@ -645,7 +653,7 @@ function frame(now) {
 
   // knocks: idle knocking on the title, the ending knocks back
   updateKnocks(now, dt);
-  if (i === 0 && p < 0.1 && !st.tween) {
+  if (i === 0 && p < 0.1 && !st.tween && !Intro.state().active) {
     st.nextIdleKnock ??= now + 1600;
     if (now > st.nextIdleKnock) { knock(); st.nextIdleKnock = now + 9000; }
   }
@@ -669,6 +677,16 @@ function frame(now) {
   st.prevTurn = tNow;
   st.prevI = i; st.prevP = p;
 
+  // storyteller + music: read a spread once it has settled; any turn or transition cuts the voice
+  if (Audio.Voice.isReady()) {
+    const intro = html.classList.contains('intro-on');
+    const settled = !turning && !st.tween && !st.curlDrag && !st.backDrag && now - st.lastScrollT > 600;
+    const nid = intro ? null : (i === 6 ? (inHouse ? '07' : null) : (turning ? null : STORY[i].id));
+    Audio.Voice.narrate(nid, settled && !reduced, now);
+    Audio.Voice.music(intro ? 'bgm-storm' : i <= 1 ? 'bgm-musicbox' : i <= 4 ? 'bgm-strings' : 'bgm-choir');
+    if (nid && i < 7) Audio.Voice.preload(STORY[i + 1].id);
+    if (i === 7 && p > 0.96 && !st.saidEnd) { st.saidEnd = Audio.Voice.line('m08'); }
+  }
   Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), mothAt: mothLure(now, cur, curP), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
   monitor(dt, speed);
   requestAnimationFrame(frame);
@@ -676,6 +694,7 @@ function frame(now) {
 
 // after a few idle seconds, an ink fingertip shows the gesture once every 7 s (until the reader scrolls)
 function hintState(now, i, p) {
+  if (Intro.state().active) { st.bootT = now; return null; }
   if (reduced || !st.curlBox) return null;
   if (scrollY > 40) st.scrolledOnce = true;
   if (st.scrolledOnce) {
@@ -789,9 +808,10 @@ async function boot() {
     if (S) scrollTo(0, S.top + (a - ii) * S.h);
   }
   html.classList.add('ready');
+  if (!reduced && !params.has('nointro') && !params.has('at') && !params.has('y') && scrollY < 5) Intro.start({ tier: st.tier, book, html });
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro };
 }
 boot();

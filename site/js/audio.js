@@ -1,3 +1,4 @@
+import * as Voice from './voice.js';
 // Procedural paper foley + ambience with Web Audio. No files, no services.
 // Silent until the reader's first deliberate touch/click/key; the sewn
 // ribbon (a native range input) then sets the volume, down to silence.
@@ -140,7 +141,7 @@ function startBeds() {
   };
   crackle();
   // three detuned felt-piano notes, rarely
-  const drone = () => { if (started && ctx.state === 'running') felt([146.8, 174.6, 155.6], 1.6); droneTimer = setTimeout(drone, 26000 + Math.random() * 14000); };
+  const drone = () => { if (started && ctx.state === 'running' && !Voice.isReady()) felt([146.8, 174.6, 155.6], 1.6); droneTimer = setTimeout(drone, 26000 + Math.random() * 14000); };
   droneTimer = setTimeout(drone, 4000);
 }
 
@@ -190,7 +191,12 @@ async function renderOffline(log, duration) {
   return btoa(bin);
 }
 
+const SAMPLE = { page: ['page-turn', 0.8], knock: ['knock-three', 0.9], thread: ['thread-pull', 0.7], heart: ['heart-thump', 0.9],
+  creak: ['door-creak', 0.6], scrape: ['door-creak', 0.5], fold2: ['paper-fold', 0.7], rumble: ['thunder-roll', 0.5], shutter: ['door-creak', 0.4] };
+
 export const Audio = {
+  Voice,
+  get ctx() { return ctx; },
   record() { recLog = []; },
   log() { return recLog; },
   renderOffline,
@@ -209,7 +215,9 @@ export const Audio = {
       started = true;
       await ctx.resume();
       startBeds();
-      SFX.knock();
+      await Voice.init(ctx, master);
+      if (!Voice.isReady()) SFX.knock();
+      document.documentElement.classList.add('sound-on');
     } catch (e) { started = false; }
   },
   setVolume(v) {
@@ -219,6 +227,9 @@ export const Audio = {
   play(name) {
     if (recLog) { recLog.push({ t: performance.now() / 1000, name }); return; }
     if (!started || !ctx || ctx.state !== 'running' || volume < 0.01) return;
+    // recorded foley where it exists, procedural paper sounds for the rest
+    const sample = SAMPLE[name];
+    if (sample && Voice.isReady()) { Voice.sfx(sample[0], { gain: sample[1] }).then((ok) => { if (!ok) try { SFX[name] && SFX[name](); } catch (e) { /* */ } }); return; }
     try { SFX[name] && SFX[name](); } catch (e) { /* audio failure is silent */ }
   },
   rustle(speed) {
