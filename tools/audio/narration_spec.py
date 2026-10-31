@@ -4,6 +4,7 @@ import json, os, re, sys
 
 VOICE = 'vflhOcwDlonnVFj3wJqz'  # Voice Library "Sam - Dark and Scary" (owner's pick, 2026-10-31); was Declan 1BfrkuYXmEwp8AWqSLWk
 MODEL = 'eleven_v3'
+FORCE_CUE = '[scary]'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORY_JS = os.path.join(HERE, '..', '..', 'site', 'js', 'story.js')
@@ -62,7 +63,37 @@ def clips():
     ]
     for cid, line, cue in intro:
         items.append((cid, 'intro', 'intro', None, cue + line, line, 2))
-    return items
+    # start screen + practice, spoken by the storyteller (owner: non-developers must be guided by voice)
+    tutorial = [
+        ('t-choose', 'How will you read tonight? With your hands... with a finger... or a mouse?'),
+        ('t-hands-rec', 'Use your hands. Trust me. It is much more fun.'),
+        ('t-cam', 'Let the book see you. Allow the camera.'),
+        ('t-hand-up', 'Hold your hand up above your phone. Palm open. Let me see it.'),
+        ('t-hand-up-pc', 'Hold your hand up in front of the screen. Palm open. Let me see it.'),
+        ('t-found', 'There you are.'),
+        ('t-lost', 'Where did you go? Show me your hand again.'),
+        ('t-pinch-try', 'Now pinch your fingers together. Like this. Pinch... and let go.'),
+        ('t-pinch-ok', 'Good. Very good.'),
+        ('t-pull', 'Pinch the paper... and pull your hand back towards you. Raise the house.'),
+        ('t-pull-touch', 'Touch the paper... and drag it upward. Raise the house.'),
+        ('t-turn', 'Now pinch the corner of the page... and sweep it across.'),
+        ('t-turn-touch', 'Now swipe the page across to turn it.'),
+        ('t-grab', 'See that little ghost? Pinch it, carry it, and drop it by the candle.'),
+        ('t-grab-touch', 'See that little ghost? Grab it with your finger and drop it by the candle.'),
+        ('t-done', 'Clever thing. You are ready. Now... the story begins.'),
+        ('t-again', 'Back again? Shall I show you how, or shall we begin?'),
+    ]
+    for cid, line in tutorial:
+        items.append((cid, 'tutorial', 'tutorial', None, line, line, 1))
+    # owner, 2026-10-31: Sam must sound exactly like the [scary] test; other tags (whispers, child voices, cackles)
+    # reshape the voice too much on v3, so every line gets the single [scary] cue
+    # and exclamation points instead of full stops (owner: "it makes it spooky"); ellipses and questions stay
+    return [(c[0], c[1], c[2], c[3], FORCE_CUE + ' ' + exclaim(re.sub(r'^(\[[^\]]*\]\s*)+', '', c[4]).strip()), c[5], c[6])
+            for c in items]
+
+
+def exclaim(t):
+    return re.sub(r"(?<!\.)\.(?!\.)(?=[\s’”\"']|$)", '!', t)
 
 
 if __name__ == '__main__':
