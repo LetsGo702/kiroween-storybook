@@ -220,10 +220,10 @@ function measure() {
   book.style.transform = saved;
   st.copyRect = r; st.titleRect = rt;
   if (st.mode === 'wide') {
-    const fs = clamp(29 * st.k, 16.5, 21);
+    const fs = clamp(32 * st.k, 17, 23);
     html.style.setProperty('--fs', fs.toFixed(1) + 'px');
   }
-  const cs = st.mode === 'tall' ? 64 : clamp(rc.width * 0.6, 60, 110);
+  const cs = st.mode === 'tall' ? 76 : clamp(rc.width * 0.75, 84, 130);
   curl.style.width = curl.style.height = cs + 'px';
   st.curlBox = { x: rc.right - cs + 4, y: rc.bottom - cs + 2 };
   if (st.mode === 'tall') st.curlBox = { x: st.vw - cs - 4, y: st.vh * 0.6 - cs - 6 };
@@ -286,7 +286,7 @@ function setCopy(i, card, alpha, p) {
   const n = st.inkEls.length;
   st.inkEls.forEach((e, j) => {
     const th = 0.02 + (j / n) * 0.62;
-    const v = j === 0 || reduced ? 1 : 0.22 + 0.78 * seg(p, th, th + 0.06);
+    const v = j === 0 || reduced ? 1 : 0.42 + 0.58 * seg(p, th, th + 0.06);
     if (e._v !== v) { e._v = v; e.style.opacity = v.toFixed(2); e.style.filter = v < 0.99 ? `blur(${((1 - v) * 1.1).toFixed(2)}px)` : 'none'; }
   });
   if (st.mode === 'tall') {

@@ -138,20 +138,30 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
   const P = (i) => [clamp01((L[i].x - 0.15) / 0.7) * vw, clamp01((L[i].y - 0.12) / 0.66) * vh];
   const wob = (i, k) => Math.sin(t * 9 + i * 1.7 + k) * 1.4;
   g.save();
-  g.globalAlpha = 0.5 * alpha;
   g.lineCap = 'round'; g.lineJoin = 'round';
-  const scale = Math.max(0.6, Math.min(1.6, Math.hypot(P(0)[0] - P(9)[0], P(0)[1] - P(9)[1]) / 120));
-  // cream paper underlay, then soot ink, like a cut-paper hand puppet
-  for (const [w, col] of [[9 * scale, 'rgba(233,217,181,.45)'], [3 * scale, 'rgba(32,29,37,.9)']]) {
-    g.strokeStyle = col; g.lineWidth = w;
+  const palm = Math.hypot(P(0)[0] - P(9)[0], P(0)[1] - P(9)[1]);
+  const scale = Math.max(0.6, Math.min(1.6, palm / 120));
+  // a cut-paper hand shadow: a soft silhouette (palm + fingers as thick rounded strokes), cast in plum
+  // ink with a thin cream paper rim, plus a fading trail from the index fingertip
+  const fingers = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+  const fw = palm * 0.2;
+  const shape = (extra) => {
     g.beginPath();
-    CONNECT.forEach(([a, b], k) => {
-      const A = P(a), B = P(b);
-      g.moveTo(A[0] + wob(a, k), A[1] + wob(a, k + 2));
-      g.quadraticCurveTo((A[0] + B[0]) / 2 + wob(k, 5) * 1.5, (A[1] + B[1]) / 2 + wob(k, 7) * 1.5, B[0] + wob(b, k), B[1] + wob(b, k + 2));
-    });
-    g.stroke();
-  }
+    for (const ids of [[0, 1, 5, 9, 13, 17]]) ids.forEach((id, k) => { const q = P(id); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); });
+    g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = fw + extra;
+    for (const f of fingers) { g.beginPath(); f.forEach((id, k) => { const q = P(id); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
+  };
+  g.globalAlpha = 0.55 * alpha;
+  g.fillStyle = g.strokeStyle = 'rgba(233,217,181,.9)'; g.lineWidth = fw + 5; shape(5);
+  g.globalAlpha = 0.6 * alpha;
+  g.fillStyle = g.strokeStyle = 'rgba(52,38,60,.95)'; g.lineWidth = fw; shape(0);
+  // trail
+  H.trail = H.trail || [];
+  H.trail.push(P(8)); if (H.trail.length > 14) H.trail.shift();
+  g.globalAlpha = 0.5 * alpha; g.strokeStyle = 'rgba(255,214,150,.8)';
+  for (let k = 1; k < H.trail.length; k++) { g.lineWidth = k * 0.35 * scale; g.beginPath(); g.moveTo(...H.trail[k - 1]); g.lineTo(...H.trail[k]); g.stroke(); }
+  g.globalAlpha = 0.5 * alpha;
   // fingertips: tiny amber candle points
   for (const i of [4, 8, 12, 16, 20]) {
     const [x, y] = P(i);

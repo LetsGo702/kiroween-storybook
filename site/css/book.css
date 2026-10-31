@@ -93,7 +93,7 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 .turnshade { background: linear-gradient(90deg, rgba(255,240,210,.0), rgba(255,230,190,.35)); opacity: 0; pointer-events: none; transform: translateZ(0.3px); }
 
 /* ------------------------------------------------------------------ copy (desktop: on the left leaf) */
-#copy { position: fixed; z-index: 5; pointer-events: none; color: var(--soot); }
+#copy { position: fixed; z-index: 5; pointer-events: none; color: #17131b; }
 #copy .page { position: absolute; left: 0; right: 0; top: 0; transition: none; }
 html.wide #copy:not(.card) .page.a { position: relative; }
 #copy p { margin: 0 0 .6em; text-wrap: pretty; }
@@ -102,7 +102,7 @@ html.wide #copy:not(.card) .page.a { position: relative; }
 #copy .title span { display: block; }
 #copy .title span + span { margin-left: .5em; }
 #copy .title::after { content: ''; display: block; width: 62%; height: .09em; margin: .18em 0 0 .3em; background: var(--red); border-radius: 50%; transform: rotate(-1deg); }
-#copy .title img { display: block; width: 100%; height: auto; }
+#copy .title img { display: block; width: 76%; height: auto; }
 #margin { position: fixed; z-index: 6; pointer-events: none; text-align: right; font: italic 20px/1.25 'Fell', var(--body); color: #e2cfa6; text-shadow: 0 1px 3px rgba(0,0,0,.8); max-width: 46vw; }
 #margin p { margin: 0 0 .2em; }
 #margin .cam { color: #f0b86a; }
