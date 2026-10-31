@@ -1,0 +1,191 @@
+"""Functional QA: finish the whole book with ONLY one input method, at many viewports, and measure it.
+
+Runs
+- hands: Chrome's fake camera plays a looping clip (grab the pop-up side + pull the hand back, release,
+  then pinch the page side + sweep). Only that camera input drives the book (one tap starts the camera).
+- touch: native touch scroll gestures (CDP synthesizeScrollGesture) plus a tap on the page corner.
+- mouse: wheel scrolling plus one drag of the page corner.
+
+Measured per run: completed (reached the last spread), time, gestures attempted / succeeded / false
+triggers, time to first successful gesture, whether the grabbed paper and the ghost hand stayed on screen
+(fraction of the open pop-up's bounding box inside the viewport at peak pull), console errors.
+Each run is recorded to video (Playwright) for the usability review.
+
+usage: python tools/functional.py <out_dir> <depth_clip.y4m> [base_url] [--only hands|touch|mouse] [--sizes 844x390,...]
+"""
+import json, sys, time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+OUT = Path(sys.argv[1]); CLIP = sys.argv[2]
+BASE = next((a for a in sys.argv[3:] if a.startswith('http')), 'http://127.0.0.1:8917/')
+ONLY = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
+OUT.mkdir(parents=True, exist_ok=True)
+
+SIZES = [(390, 844, 'phone portrait'), (844, 390, 'phone landscape'), (932, 430, 'phone landscape L'),
+         (820, 1180, 'iPad portrait'), (1180, 820, 'iPad landscape'), (1024, 1366, 'iPad Pro portrait'),
+         (1366, 1024, 'iPad Pro landscape'), (1440, 900, 'desktop'), (1920, 1080, 'desktop HD')]
+if '--sizes' in sys.argv:
+    want = sys.argv[sys.argv.index('--sizes') + 1].split(',')
+    SIZES = [s for s in SIZES if f'{s[0]}x{s[1]}' in want]
+
+PROBE = '''() => {
+  const B = window.__book, H = B.Hands, D = H.dbg, r = B.locate(scrollY), st = B.st;
+  const vw = innerWidth, vh = innerHeight;
+  // projected bounding box of the visible pop-up pieces of the current book spread
+  let box = null;
+  const cur = r.i === 6 ? null : B.views[r.i];
+  if (cur && !cur.root.hidden) {
+    for (const img of cur.root.querySelectorAll('.piece > .face.front > img.art:not(.shade)')) {
+      const q = img.getBoundingClientRect();
+      if (q.width < 2 || q.height < 2) continue;
+      let el = img, hidden = false;
+      while (el && el !== cur.root) { if (getComputedStyle(el).opacity === '0') { hidden = true; break; } el = el.parentElement; }
+      if (hidden) continue;
+      box = box ? { l: Math.min(box.l, q.left), t: Math.min(box.t, q.top), r: Math.max(box.r, q.right), b: Math.max(box.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom };
+    }
+  }
+  let inside = null;
+  if (box) {
+    const a = (box.r - box.l) * (box.b - box.t);
+    const ix = Math.max(0, Math.min(vw, box.r) - Math.max(0, box.l)), iy = Math.max(0, Math.min(vh, box.b) - Math.max(0, box.t));
+    inside = a > 0 ? (ix * iy) / a : 1;
+  }
+  return { i: r.i, p: r.p, status: H.status, present: H.present, mode: H.mode, pop: st.pop || 0, hx: H.x * vw, hy: H.y * vh,
+    inside, box, nEvents: D.events.length, events: D.events.map(e => e.msg), mode2: st.mode };
+}'''
+
+
+def hands_run(pw, w, h, label):
+    args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CLIP}']
+    b = pw.chromium.launch(channel='chrome', headless=True, args=args)
+    mobile = min(w, h) < 600
+    vid = OUT / 'video' / f'hands_{w}x{h}'
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 1500 and w != 1440, is_mobile=mobile,
+                      record_video_dir=str(vid), record_video_size={'width': w, 'height': h})
+    c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
+    pg = c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
+    pg.goto(BASE + '?debug=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(800)
+    pg.mouse.click(w * 0.7, h * 0.35)  # the one allowed tap: start the camera
+    t0 = time.time()
+    try:
+        pg.wait_for_function('window.__book.Hands.status === "on"', timeout=60000)
+    except Exception:
+        pass
+    t_on = time.time()
+    grabs, cur_grab, first_ok, spreads_seen = [], None, None, set()
+    end = t_on + 95
+    while time.time() < end:
+        s = pg.evaluate(PROBE)
+        spreads_seen.add(s['i'])
+        if s['mode'] == 'grab':
+            if cur_grab is None:
+                cur_grab = {'spread': s['i'], 'peak': 0, 'inside': None, 'hand_on': True}
+            if s['pop'] >= cur_grab['peak']:
+                cur_grab['peak'] = s['pop']; cur_grab['inside'] = s['inside']
+            cur_grab['hand_on'] = cur_grab['hand_on'] and (0 <= s['hx'] <= w and 0 <= s['hy'] <= h)
+        elif cur_grab is not None:
+            grabs.append(cur_grab)
+            if cur_grab['peak'] >= 0.5 and first_ok is None: first_ok = time.time() - t_on
+            cur_grab = None
+        if s['i'] >= 1 and first_ok is None: first_ok = time.time() - t_on
+        if s['i'] == 7 and s['p'] < 0.5 and len([g for g in grabs if g['spread'] == 7]) >= 1:
+            break
+        pg.wait_for_timeout(120)
+    s = pg.evaluate(PROBE)
+    ev = s['events']
+    swipes_fwd = sum(1 for e in ev if e == 'swipe 1')
+    swipes_back = sum(1 for e in ev if e == 'swipe -1')
+    page_pinches = sum(1 for e in ev if e == 'pinch page')
+    popup_pinches = sum(1 for e in ev if e == 'pinch popup')
+    book_grabs = [g for g in grabs if g['spread'] != 6]
+    ok_grabs = [g for g in book_grabs if g['peak'] >= 0.5]
+    on_screen = [g for g in book_grabs if g['inside'] is not None]
+    res = {
+        'run': 'hands', 'viewport': f'{w}x{h}', 'label': label, 'layout': s['mode2'],
+        'completed': s['i'] == 7, 'last_spread': s['i'] + 1, 'seconds': round(time.time() - t_on, 1),
+        'camera_start_s': round(t_on - t0, 1),
+        'time_to_first_success_s': round(first_ok, 1) if first_ok is not None else None,
+        'grabs': len(book_grabs), 'grabs_raised': len(ok_grabs),
+        'grab_success_rate': round(len(ok_grabs) / len(book_grabs), 2) if book_grabs else None,
+        'page_pinches': page_pinches, 'swipes_forward': swipes_fwd,
+        'swipe_success_rate': round(min(1, swipes_fwd / page_pinches), 2) if page_pinches else None,
+        'false_triggers': swipes_back,
+        'popup_fully_on_screen_rate': round(sum(1 for g in on_screen if g['inside'] >= 0.98) / len(on_screen), 2) if on_screen else None,
+        'worst_popup_inside': round(min((g['inside'] for g in on_screen), default=1), 3),
+        'ghost_hand_on_screen': all(g['hand_on'] for g in grabs),
+        'errors': errs[:5],
+    }
+    c.close(); b.close()
+    return res
+
+
+def touch_swipe(cdp, x, y0, y1, steps=10):
+    # real touch events (Chrome turns them into native scrolling, like a finger)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y0}]})
+    for k in range(1, steps + 1):
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y0 + (y1 - y0) * k / steps}]})
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+
+
+def scroll_run(pw, w, h, label, kind):
+    b = pw.chromium.launch(channel='chrome', headless=True)
+    touch = kind == 'touch'
+    vid = OUT / 'video' / f'{kind}_{w}x{h}'
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch and min(w, h) < 600,
+                      record_video_dir=str(vid), record_video_size={'width': w, 'height': h})
+    pg = c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
+    pg.goto(BASE + '?nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(800)
+    cdp = c.new_cdp_session(pg)
+    t0 = time.time(); n = 0; first = None; corner_ok = None; back_ok = None
+    # 1. the page corner: a tap (touch) or a drag (mouse) must turn to spread 2
+    box = pg.evaluate("(() => { const r = document.querySelector('#curl').getBoundingClientRect(); return [r.left + r.width * .6, r.top + r.height * .6]; })()")
+    if touch:
+        pg.touchscreen.tap(box[0], box[1])
+    else:
+        pg.mouse.move(box[0], box[1]); pg.mouse.down(); pg.mouse.move(box[0] - 220, box[1] - 120, steps=12); pg.mouse.up()
+    pg.wait_for_timeout(2400)
+    corner_ok = pg.evaluate('window.__book.locate(scrollY).i') >= 1
+    # 2. read to the end with ordinary scrolling
+    while time.time() - t0 < 120:
+        r = pg.evaluate('(() => { const r = window.__book.locate(scrollY); return [r.i, r.p]; })()')
+        if r[0] == 7 and r[1] > 0.9: break
+        if touch:
+            touch_swipe(cdp, w * 0.6, h * 0.78, h * 0.22)
+        else:
+            pg.mouse.move(w * 0.6, h * 0.5); pg.mouse.wheel(0, h * 0.5)
+        n += 1
+        if first is None and r[0] >= 1: first = time.time() - t0
+        pg.wait_for_timeout(250)
+    done = pg.evaluate('(() => { const r = window.__book.locate(scrollY); return r.i === 7 && r.p > 0.85; })()')
+    # 3. the back corner turns back one spread
+    bb = pg.evaluate("(() => { const r = document.querySelector('#curlBack').getBoundingClientRect(); return [r.left + r.width * .4, r.top + r.height * .6, getComputedStyle(document.querySelector('#curlBack')).opacity]; })()")
+    jump = '(() => { const B = window.__book, S = B.st.sections[5]; scrollTo(0, S.top + S.h * .5); })()'
+    pg.evaluate(jump); pg.wait_for_timeout(1500); pg.evaluate(jump); pg.wait_for_timeout(800)  # let touch momentum die
+    bb = pg.evaluate("(() => { const r = document.querySelector('#curlBack').getBoundingClientRect(); return [r.left + r.width * .4, r.top + r.height * .6]; })()")
+    if touch: pg.touchscreen.tap(bb[0], bb[1])
+    else: pg.mouse.click(bb[0], bb[1])
+    pg.wait_for_timeout(2200)
+    back_ok = pg.evaluate('window.__book.locate(scrollY).i') == 4
+    res = {'run': kind, 'viewport': f'{w}x{h}', 'label': label, 'completed': bool(done), 'inputs': n,
+           'seconds': round(time.time() - t0, 1), 'corner_turn_ok': corner_ok, 'back_corner_ok': back_ok, 'errors': errs[:5]}
+    c.close(); b.close()
+    return res
+
+
+if __name__ == '__main__':
+    results = []
+    with sync_playwright() as pw:
+        for w, h, label in SIZES:
+            if ONLY in (None, 'hands'):
+                r = hands_run(pw, w, h, label); results.append(r); print(json.dumps(r), flush=True)
+            if ONLY in (None, 'touch') and (w < 1400):
+                r = scroll_run(pw, w, h, label, 'touch'); results.append(r); print(json.dumps(r), flush=True)
+            if ONLY in (None, 'mouse') and w >= 1180:
+                r = scroll_run(pw, w, h, label, 'mouse'); results.append(r); print(json.dumps(r), flush=True)
+    (OUT / 'results.json').write_text(json.dumps(results, indent=1))
+    print('done')

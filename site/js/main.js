@@ -153,15 +153,29 @@ function setupEnclosure() {
 function layout() {
   const vw = (st.vw = innerWidth), vh = (st.vh = innerHeight);
   const tall = vw / vh < 1.05 || vw < 700;
-  st.mode = tall ? 'tall' : 'wide';
+  // short landscape (phones on their side): reading leaf at the left, the pop-up page framed on the right
+  const side = !tall && (vh < 600 || vw / vh > 1.85);
+  st.mode = tall ? 'tall' : side ? 'side' : 'wide';
   html.classList.toggle('tall', tall);
-  html.classList.toggle('wide', !tall);
+  html.classList.toggle('side', side);
+  html.classList.toggle('wide', !tall && !side);
   let k, tx, ty;
-  if (!tall) {
+  if (side) {
+    st.tilt0 = 44;
+    const panelW = Math.round(clamp(vw * 0.36, 250, 420));
+    st.panelW = panelW;
+    html.style.setProperty('--panelW', panelW + 'px');
+    const theatreW = vw - panelW;
+    // the right leaf plus the height pop-ups rise into, with a margin all round for the ghost hand
+    k = Math.min((theatreW * 0.8) / 1024, vh / 1650);
+    tx = panelW + theatreW / 2 - 1536 * k;
+    ty = vh * 0.66 - 560 * k;
+    rig.style.perspectiveOrigin = '75% 45%';
+  } else if (!tall) {
     st.tilt0 = 48;
-    k = Math.min((vw * 0.94) / 2048, vh / 1180);
+    k = Math.min((vw * 0.92) / 2048, vh / 1420);
     tx = vw / 2 - 1024 * k;
-    ty = vh * 0.6 - 560 * k;
+    ty = vh * 0.66 - 560 * k;
     rig.style.perspectiveOrigin = '50% 45%';
   } else {
     st.tilt0 = 38;
@@ -237,15 +251,17 @@ function measure() {
   sb.style.top = (st.mode === 'tall' ? st.vh * 0.6 - 16 : Math.max(rb.bottom, rr.bottom) + 10) + 'px';
   const rl = $('.probe-back').getBoundingClientRect();
   curlBack.style.width = curlBack.style.height = cs + 'px';
-  curlBack.style.left = (st.mode === 'tall' ? 4 : rl.left - 4) + 'px';
-  curlBack.style.top = (st.mode === 'tall' ? st.curlBox.y : rl.bottom - cs + 2) + 'px';
+  curlBack.style.left = (st.mode === 'tall' ? 4 : st.mode === 'side' ? st.panelW + 6 : rl.left - 4) + 'px';
+  curlBack.style.top = (st.mode === 'wide' ? rl.bottom - cs + 2 : st.curlBox.y) + 'px';
+  const rr2 = $('#leafR').getBoundingClientRect();
+  st.leafC = { x: rr2.left + rr2.width / 2, y: rr2.top + rr2.height * 0.35 };
   st.copyKey = '';
   st.glowDirty = true;
 }
 
 function placeCopy(i, card) {
   copyEl.classList.toggle('card', !!card && st.mode === 'wide');
-  if (st.mode === 'tall') { copyEl.style.cssText = ''; return; }
+  if (st.mode !== 'wide') { copyEl.style.cssText = ''; return; }
   if (card) {
     const w = Math.min(st.vw * 0.36, 520);
     copyEl.style.cssText = `left:${(st.vw * 0.04).toFixed(0)}px;top:auto;bottom:${(st.vh * 0.06).toFixed(0)}px;width:${w.toFixed(0)}px;height:auto;--fs:${clamp(st.vw / 75, 16, 20).toFixed(1)}px;font-size:var(--fs)`;
@@ -289,7 +305,7 @@ function setCopy(i, card, alpha, p) {
     const v = j === 0 || reduced ? 1 : 0.42 + 0.58 * seg(p, th, th + 0.06);
     if (e._v !== v) { e._v = v; e.style.opacity = v.toFixed(2); e.style.filter = v < 0.99 ? `blur(${((1 - v) * 1.1).toFixed(2)}px)` : 'none'; }
   });
-  if (st.mode === 'tall') {
+  if (st.mode !== 'wide') {
     const ph = copyEl.clientHeight - 30, ch = pages[0].scrollHeight;
     const over = Math.max(0, ch - ph);
     pages[0].style.transform = `translateY(${(-over * seg(p, 0.45, 0.8)).toFixed(1)}px)`;
@@ -372,9 +388,11 @@ function initInput() {
   // which part of the book a pinch lands on: the pop-up leaf (right page / phone theatre) or the rest
   Hands.grabTest = (sx, sy) => {
     const x = sx * st.vw, y = sy * st.vh;
-    if (st.mode === 'tall') return y < st.vh * 0.6 ? 'popup' : 'page';
+    // generous: anywhere over the pop-up half of the book, including the air above it
+    if (st.mode === 'tall') return y < st.vh * 0.7 ? 'popup' : 'page';
+    if (st.mode === 'side') return x > st.panelW - 30 ? 'popup' : 'page';
     const r = $('#leafR').getBoundingClientRect();
-    return x > r.left - 20 && y < r.bottom + 20 ? 'popup' : 'page';
+    return x > r.left - r.width * 0.15 ? 'popup' : 'page';
   };
   HandsMod.on('pinch', () => { Audio.play('fold'); bloomAt(Hands.x * st.vw, Hands.y * st.vh, 1.3); });
 
@@ -524,6 +542,7 @@ function frame(now) {
   rig.style.visibility = bookOn ? 'visible' : 'hidden';
   rig.style.opacity = bookA < 1 ? bookA.toFixed(3) : '';
   const zs = i === 6 ? lerp(0.55, 1, ease(seg(zout, 0.3, 1))) : 1 + 2.2 * zin * zin;
+  st.grabZ = smooth(st.grabZ || 0, Hands.mode === 'grab' && !reduced ? 1 : 0, dt, 3);
   const endZ = i === 7 && !reduced ? 1 + 0.45 * ease(seg(p, 0.84, 0.99)) : 1;
   const pz = st.mode === 'tall' ? lerp(SPREADS[i].phoneZoom || 1, (SPREADS[Math.min(7, i + (turning ? 1 : 0))].phoneZoom || 1), turning ? rot : 0) : 1;
   st.pz = pz;
@@ -531,6 +550,13 @@ function frame(now) {
   else if (endZ !== 1) rig.style.transform = st.rigBase + ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
   else if (pz === 1 || zs !== 1) rig.style.transform = st.rigBase + (zs !== 1 ? ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)` : '');
   if (endZ !== 1) st.glowDirty = true;
+  if (st.grabZ > 0.002 && st.leafC) {
+    // bring the grabbed pop-up toward the middle of its stage and lean in a little
+    const g2 = st.grabZ, cx = st.mode === 'side' ? st.panelW + (st.vw - st.panelW) / 2 : st.vw / 2;
+    const ox = (cx - st.leafC.x) * 0.45 * g2, oy = (st.vh * 0.62 - st.leafC.y) * 0.45 * g2;
+    rig.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px) ` + rig.style.transform + ` translate(1536px, 600px) scale(${(1 + 0.08 * g2).toFixed(4)}) translate(-1536px, -600px)`;
+    st.glowDirty = true;
+  }
   enc.classList.toggle('on', encA > 0.01);
   enc.style.opacity = encA.toFixed(3);
   st.encIntro = i === 6 ? 1 : zin;
@@ -588,7 +614,7 @@ function frame(now) {
   if (inHouse) setCopy(6, true, i === 6 ? 1 - seg(zout, 0.1, 0.35) : tearOn ? seg(t, 0.86, 1) : seg(zin, 0.75, 0.95), i === 6 ? p : 0);
   else if (turnIdx >= 0) {
     if (rot < 0.5) setCopy(turnIdx, false, 1 - seg(rot, 0.36, 0.5), 1);
-    else setCopy(cur, false, st.mode === 'tall' ? seg(rot, 0.5, 0.7) : seg(rot, 0.985, 1), 0);
+    else setCopy(cur, false, st.mode !== 'wide' ? seg(rot, 0.5, 0.7) : seg(rot, 0.985, 1), 0);
   } else if (i === 6) setCopy(7, false, seg(zout, 0.6, 0.9), 0);
   else setCopy(cur, false, i === 7 && st.mode === 'wide' ? 1 - seg(p, 0.9, 0.985) : 1, curP);
 

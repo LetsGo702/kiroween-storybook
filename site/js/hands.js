@@ -184,14 +184,14 @@ function loop() {
   H.pinchAmt = Math.max(0, Math.min(1, (TUNE.pinchOff + 0.2 - pinchS) / (TUNE.pinchOff + 0.2 - TUNE.pinchOn)));
   const px = (L[4].x + L[8].x) / 2, py = (L[4].y + L[8].y) / 2;
   // the light follows the index fingertip, mapped from the camera's comfortable middle
-  H.x = clamp01((L[8].x - 0.15) / 0.7);
-  H.y = clamp01((L[8].y - 0.12) / 0.66);
+  H.x = EDGE + clamp01((L[8].x - 0.15) / 0.7) * (1 - 2 * EDGE);
+  H.y = EDGE + clamp01((L[8].y - 0.12) / 0.66) * (1 - 2 * EDGE);
   if (lastPx) H.dbg.vx = H.dbg.vx * 0.6 + (((px - lastPx.x) * ar / palm) / Math.max(0.001, (now - lastPx.t) / 1000)) * 0.4;
   lastPx = { x: px, t: now };
   const pinched = H.pinch ? pinchS < TUNE.pinchOff : pinchS < TUNE.pinchOn;
   if (pinched && !H.pinch) {
     H.pinch = true;
-    const sx = clamp01((px - 0.15) / 0.7), sy = clamp01((py - 0.12) / 0.66);
+    const sx = EDGE + clamp01((px - 0.15) / 0.7) * (1 - 2 * EDGE), sy = EDGE + clamp01((py - 0.12) / 0.66) * (1 - 2 * EDGE);
     const target = H.grabTest ? H.grabTest(sx, sy) : 'page';
     pinchStart = { x: px, y: py, t: now, palm, wz: wl ? wl[0].z : 0, target, base: H.pop };
     H.mode = target === 'popup' ? 'grab' : null;
@@ -230,6 +230,7 @@ function release(why) {
   H.pinch = false; pinchStart = null; H.mode = null; H.pop = 0;
 }
 
+const EDGE = 0.07; // the hand cursor stays this far inside the viewport
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 // ------------------------------------------------------------------ the ink "ghost hand"
@@ -237,7 +238,7 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
   // (g is reassigned below while drawing into the silhouette layer)
   if (!H.present || !H.lm) return;
   const L = H.lm;
-  const P0 = (i) => [clamp01((L[i].x - 0.15) / 0.7) * vw, clamp01((L[i].y - 0.12) / 0.66) * vh];
+  const P0 = (i) => [(EDGE + clamp01((L[i].x - 0.15) / 0.7) * (1 - 2 * EDGE)) * vw, (EDGE + clamp01((L[i].y - 0.12) / 0.66) * (1 - 2 * EDGE)) * vh];
   // keep the shadow hand modest: shrink it around the index fingertip (the candle point)
   const c0 = P0(8), raw = Math.hypot(P0(0)[0] - P0(9)[0], P0(0)[1] - P0(9)[1]) || 1, sf = Math.min(1, Math.min(vw, vh) * 0.11 / raw);
   const P = (i) => { const q = P0(i); return [c0[0] + (q[0] - c0[0]) * sf, c0[1] + (q[1] - c0[1]) * sf]; };
