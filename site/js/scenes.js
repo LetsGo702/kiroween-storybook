@@ -104,10 +104,10 @@ const terrace = (id, a, back, x, y, w, h, hinge, from, fill, chimney) => ({
     const up = fold(s.p, from, from + 0.18, -82);
     // Turn around to look behind: blank paper backs. Scroll alone reveals it;
     // the light (cursor / tilt) leans further.
-    const look = ease(seg(s.p, 0.46, 0.56)) - ease(seg(s.p, 0.6, 0.7));
+    const look = ease(seg(s.p, 0.42, 0.5)) - ease(seg(s.p, 0.62, 0.7));
     const sign = hinge === 'L' ? -1 : 1;
     const lean = s.lx * 28 * seg(s.p, 0.4, 0.46);
-    return { rx: up, ry: sign * 150 * look + lean };
+    return { rx: up, ry: sign * 165 * look + lean };
   },
   children: [
     { id: id + '-arms', armsShadow: true, x: w * 0.3, y: h * 0.3, w: w * 0.4, h: w * 0.4, z: 1.5,

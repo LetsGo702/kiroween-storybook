@@ -122,8 +122,22 @@ export class SceneView {
       if (def.back) {
         const bk = el('div', 'face back', e);
         const BL = resolve(def.backA);
-        const bph = placeholder(def.back[0], Math.round(w), Math.round(h), def.back[1] || {});
-        artImg(bk, BL, bph, w, h, this.tier);
+        const CB = resolve('G05');
+        if (!BL && L && CB && !def.full) {
+          // blank reverse stock, cut to the front's own silhouette
+          const [cx, cy, cw, ch] = contentBox(L);
+          const src = url(L, this.tier);
+          bk.classList.add('cardback');
+          bk.style.backgroundImage = `url("${url(CB, this.tier)}")`;
+          for (const k of ['maskImage', 'webkitMaskImage']) bk.style[k] = `url("${src}")`;
+          const ms = `${(w / cw).toFixed(1)}px ${(h / ch).toFixed(1)}px`, mp = `${(-cx / cw * w).toFixed(1)}px ${(-cy / ch * h).toFixed(1)}px`;
+          bk.style.maskSize = bk.style.webkitMaskSize = ms;
+          bk.style.maskPosition = bk.style.webkitMaskPosition = mp;
+          bk.style.maskRepeat = bk.style.webkitMaskRepeat = 'no-repeat';
+        } else {
+          const bph = placeholder(def.back[0], Math.round(w), Math.round(h), def.back[1] || {});
+          artImg(bk, BL, bph, w, h, this.tier);
+        }
         node.back = bk;
       }
       if (def.heart) {
@@ -299,7 +313,7 @@ export class SceneView {
         if (g.dwell > 0.55) { g.found = true; g.el.classList.add('found'); this.onFound && this.onFound(g, r); }
       }
       if (g.found) v = Math.max(v, 0.82 * (s.k > 0.5 ? 1 : 0));
-      g.el.style.opacity = (v * 0.92).toFixed(3);
+      g.el.style.opacity = Math.max(v * 0.92, s.k > 0.5 && s.p > 0.1 ? 0.1 : 0).toFixed(3);
       g.el.style.filter = v > 0.02 ? `blur(${((1 - v) * 2.4).toFixed(2)}px)` : 'none';
     }
     for (const g of this.glows) {

@@ -85,7 +85,7 @@ function copyHTML(i, mode) {
 function marginHTML(i) {
   const s = STORY[i];
   let h = s.margin ? `<p>${s.margin}</p>` : '';
-  if (i === 7) h += `<p class="cam">${st.found ? `You read ${st.found} of 7 lines written in the dark.` : 'Some lines are only written in the dark. Hold your light closer.'}</p>`;
+  if (i === 7) h += `<p class="cam">${st.found ? `You read ${st.found} of the 7 lines written in the dark.` : 'Seven lines were written in the dark. Hold your light closer.'}</p>`;
   if (i === 0 && HandsMod.available()) h += `<p class="cam">${camLine()}</p>`;
   return h;
 }
@@ -176,7 +176,8 @@ function layout() {
   enc.style.setProperty('--dh', dh.toFixed(0) + 'px');
   enc.style.setProperty('--dw', dw.toFixed(0) + 'px');
   enc.style.setProperty('--depth', '640px');
-  rig.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+  st.rigBase = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+  rig.style.transform = st.rigBase;
   // scroll lengths
   let y = 0;
   st.sections.forEach((s, i) => {
@@ -200,6 +201,8 @@ function measure() {
   const saved = book.style.transform;
   book.style.transform = bookTransform(0, 0);
   const r = $('.probe').getBoundingClientRect();
+  const rtl = $('.probe-tl').getBoundingClientRect(), rtr = $('.probe-tr').getBoundingClientRect();
+  st.copyL = rtl.left; st.copyW = rtr.left - rtl.left;
   const rt = $('.probe-title').getBoundingClientRect();
   const rc = $('.probe-corner').getBoundingClientRect();
   const rg = $('.probe-gutter').getBoundingClientRect();
@@ -218,6 +221,10 @@ function measure() {
   if (st.mode === 'wide') marginEl.style.cssText = `right:${(st.vw - st.curlBox.x + 10).toFixed(0)}px;top:${(rc.bottom + 6).toFixed(0)}px;`;
   else marginEl.style.cssText = `right:${(cs + 14)}px;top:${(st.curlBox.y + cs - 44).toFixed(0)}px;`;
   curl.style.top = st.curlBox.y + 'px';
+  const rb = $('#leafL').getBoundingClientRect(), rr = $('#leafR').getBoundingClientRect();
+  const sb = $('#stitches');
+  sb.style.left = ((rb.right + rr.left) / 2 - 90) + 'px';
+  sb.style.top = (st.mode === 'tall' ? st.vh * 0.6 - 16 : Math.max(rb.bottom, rr.bottom) + 10) + 'px';
   const rl = $('.probe-back').getBoundingClientRect();
   curlBack.style.width = curlBack.style.height = cs + 'px';
   curlBack.style.left = (st.mode === 'tall' ? 4 : rl.left - 4) + 'px';
@@ -236,7 +243,7 @@ function placeCopy(i, card) {
   }
   const r = st.copyRect, rt = st.titleRect;
   const top = i === 0 ? rt.top : r.top;
-  copyEl.style.cssText = `left:${r.left.toFixed(0)}px;top:${top.toFixed(0)}px;width:${r.width.toFixed(0)}px;`;
+  copyEl.style.cssText = `left:${st.copyL.toFixed(0)}px;top:${top.toFixed(0)}px;width:${st.copyW.toFixed(0)}px;`;
   if (i === 0) copyEl.querySelectorAll('.title').forEach((t) => (t.style.fontSize = (rt.height * 0.36).toFixed(0) + 'px'));
 }
 
@@ -274,7 +281,7 @@ function setCopy(i, card, alpha, p) {
   if (st.mode === 'tall') {
     const ph = copyEl.clientHeight - 30, ch = pages[0].scrollHeight;
     const over = Math.max(0, ch - ph);
-    pages[0].style.transform = `translateY(${(-over * seg(p, 0.3, 0.78)).toFixed(1)}px)`;
+    pages[0].style.transform = `translateY(${(-over * seg(p, 0.45, 0.8)).toFixed(1)}px)`;
   } else pages[0].style.transform = '';
 }
 
@@ -303,6 +310,7 @@ function initInput() {
   addEventListener('wheel', cancelTween, { passive: true });
   addEventListener('keydown', (e) => {
     cancelTween();
+    if (!e.target.closest('input,textarea') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); turnBy(e.key === 'ArrowRight' ? 1 : -1); }
     if ((e.key === 'm' || e.key === 'M') && !e.target.closest('input,textarea')) {
       const r = $('#sound');
       r.value = +r.value > 0 ? 0 : 60;
@@ -477,22 +485,30 @@ function frame(now) {
   const rot = reduced ? (t > 0.5 ? 1 : 0) : ease(seg(t, 0.2, 1));
   const collapse = seg(t, 0, 0.2);
 
-  // sweeps: the passing paper leaf that hides the jump into / out of the house
-  let sw = 0;
-  if (i === 5 && turning) sw = seg(t, 0.35, 1);
-  if (i === 6 && turning) sw = seg(t, 0, 0.85);
-  const inHouse = (i === 5 && sw > 0.5) || (i === 6 && sw <= 0.5);
-  sweep.style.visibility = sw > 0 && sw < 1 && !reduced ? 'visible' : 'hidden';
-  if (sw > 0 && sw < 1) sweep.style.transform = `translateX(${(lerp(1.1, -1.45, ease(sw)) * st.vw).toFixed(0)}px) rotate(-7deg)`;
+  // into the house and out again: the book zooms through the doorway while the room closes in
+  // around the candle (06 turn), then the room flies past as the last page comes up (07 turn)
+  let zin = 0, zout = 0;
+  if (i === 5 && turning) zin = reduced ? (t > 0.5 ? 1 : 0) : ease(seg(t, 0.3, 1));
+  if (i === 6 && turning) zout = reduced ? (t > 0.5 ? 1 : 0) : ease(seg(t, 0, 0.9));
+  const sw = i === 6 ? (turning ? zout : 0) : zin; // kept for copy timing
+  const encA = i === 6 ? 1 - seg(zout, 0.35, 0.75) : seg(zin, 0.35, 0.8);
+  const inHouse = encA > 0.5;
+  sweep.style.visibility = 'hidden';
 
   // which book spread is on the right leaf, and which (if any) is turning over it
   let cur = i, curP = p, turnIdx = -1;
   if (i === 6) { cur = 7; curP = 0; }
   if (turning && i <= 5) { turnIdx = i; cur = nextBook(i); curP = 0; }
-  const bookOn = !inHouse;
+  const bookA = i === 6 ? seg(zout, 0.4, 0.85) : 1 - seg(zin, 0.55, 0.92);
+  const bookOn = bookA > 0.01;
   rig.style.visibility = bookOn ? 'visible' : 'hidden';
-  enc.classList.toggle('on', inHouse || (i === 6));
-  enc.style.opacity = inHouse ? 1 : 0;
+  rig.style.opacity = bookA < 1 ? bookA.toFixed(3) : '';
+  const zs = i === 6 ? lerp(0.55, 1, ease(seg(zout, 0.3, 1))) : 1 + 2.2 * zin * zin;
+  rig.style.transform = st.rigBase + (zs !== 1 ? ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)` : '');
+  enc.classList.toggle('on', encA > 0.01);
+  enc.style.opacity = encA.toFixed(3);
+  st.encIntro = i === 6 ? 1 : zin;
+  st.encOutro = zout;
 
   // scene visibility (current + turning + next for preload)
   views.forEach((v, j) => showScene(v, bookOn && (j === cur || j === turnIdx)));
@@ -532,12 +548,15 @@ function frame(now) {
   if (enc.classList.contains('on')) updateEnclosure(i === 6 ? p : 0, s);
 
   // copy
-  if (inHouse) setCopy(6, true, 1, i === 6 ? p : 0);
+  if (inHouse) setCopy(6, true, i === 6 ? 1 - seg(zout, 0.1, 0.35) : seg(zin, 0.75, 0.95), i === 6 ? p : 0);
   else if (turnIdx >= 0) {
     if (rot < 0.5) setCopy(turnIdx, false, 1 - seg(rot, 0.36, 0.5), 1);
     else setCopy(cur, false, st.mode === 'tall' ? seg(rot, 0.5, 0.7) : seg(rot, 0.985, 1), 0);
-  } else if (i === 6) setCopy(7, false, seg(sw, 0.5, 0.75), 0);
+  } else if (i === 6) setCopy(7, false, seg(zout, 0.6, 0.9), 0);
   else setCopy(cur, false, 1, curP);
+
+  // stitch marks along the book's foot: how far the house has been sewn
+  updateStitches(i, p);
 
   // page corner: lifts as the turn approaches, waves once in a while when idle
   const idleWave = now - st.lastScrollT > 5000 && i < 7 ? Math.max(0, Math.sin(st.t * 1.6)) ** 8 : 0;
@@ -591,6 +610,14 @@ function hintState(now, i, p) {
   return { x: st.curlBox.x + cs * 0.55, y: st.curlBox.y + cs * 0.6, phase };
 }
 
+const stitchEls = [];
+function updateStitches(i, p) {
+  const box = $('#stitches');
+  if (!stitchEls.length) for (let k = 0; k < 8; k++) { const d = document.createElement('i'); box.appendChild(d); stitchEls.push(d); }
+  const prog = i + p;
+  stitchEls.forEach((d, k) => { const v = clamp(prog - k); d.style.setProperty('--v', v.toFixed(3)); d.classList.toggle('now', k === i); });
+}
+
 function smokeSources(v, p) {
   if (!v || !v.smokers || p < 0.55) return null;
   return v.smokers.map((n) => st.glowRects.get(n)).filter(Boolean).map((r) => ({ x: r.x + r.w * 0.5, y: r.y + r.h * 0.12 }));
@@ -606,7 +633,7 @@ function measureGlows(v) {
 
 function updateEnclosure(p, s) {
   const u = reduced ? 1 : ease(seg(p, 0.0, 0.42));
-  const sc = lerp(0.62, 1.08, u);
+  const sc = lerp(0.62, 1.08, u) * lerp(0.42, 1, st.encIntro ?? 1) * (1 + 0.3 * (st.encOutro || 0));
   const room = enc.querySelector('.room');
   room.style.transform = `translate(${(s.lx * 16).toFixed(1)}px, ${(s.ly * 10).toFixed(1)}px) scale(${sc.toFixed(3)})`;
   const world = enc.querySelector('.world');
