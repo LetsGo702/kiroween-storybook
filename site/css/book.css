@@ -69,6 +69,7 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 .piece .face.front::after { content: ''; }
 .piece.glow { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), #fff3c4 0%, #ffcf6a 22%, #e7a13f 48%, rgba(180,90,30,.0) 78%); background-size: 160% 160%; background-position: 50% 50%; border-radius: 6px; box-shadow: 0 0 40px 12px rgba(231,161,63,.35); }
 .piece .halo { position: absolute; left: -60%; top: -50%; width: 220%; height: 200%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,200,110,.75), rgba(231,161,63,.25) 55%, transparent); opacity: 0; transform: translateZ(-2px); }
+.piece.secret { font: italic 50px/1.1 'Fell', Georgia, serif; color: #7a1f18; white-space: nowrap; opacity: 0; transform-origin: 0 50%; rotate: var(--rot); pointer-events: none; text-shadow: 0 0 1px rgba(122,31,24,.6); }
 .piece.arms svg { width: 100%; height: 100%; display: block; }
 .cast { position: absolute; transform-origin: 50% 100%; opacity: 0; pointer-events: none; }
 .cast img.art { position: absolute; max-width: none; filter: brightness(0) blur(7px); }
@@ -195,3 +196,11 @@ html.js #story .sr-copy { position: absolute; width: 1px; height: 1px; overflow:
   #lamp { animation: none; }
   #copy p.ink { transition: opacity .08s linear; }
 }
+
+/* phone: the house closes around the theatre above the reading leaf */
+html.tall #enclosure { perspective-origin: 50% 29%; }
+html.tall #enclosure .box { top: 29%; }
+html.tall #enclosure .world { inset: -6% -30% 36% -30%; }
+html.tall #enclosure .w-nib { width: 22%; left: 52%; bottom: 14%; }
+html.tall #copy .title { font-size: 1.45em; }
+html.tall #margin .cam { display: none; }

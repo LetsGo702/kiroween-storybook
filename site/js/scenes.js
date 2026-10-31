@@ -21,6 +21,7 @@ const s01 = {
   ground: { a: '01a', tint: '#7a5a3a' },
   len: 2.3,
   pieces: [
+    { id: 'secret', secret: 'don’t let it in', x: 560, y: 900, w: 440, h: 50, band: 1, z: 0.8, rot: -5 },
     { id: 'night', a: '01b', ph: ['moonTrees'], x: 150, y: 20, w: 720, h: 360, band: 2, anim: stand(0.1, 0.36, -78), cast: true },
     {
       id: 'house', group: true, x: 312, y: 248, w: 400, h: 612, band: 3, contact: true, cast: 'house',
@@ -62,6 +63,7 @@ const s02 = {
   slip: 0.94,
   len: 2.4,
   pieces: [
+    { id: 'secret', secret: 'it cannot leave without one of you', x: 60, y: 930, w: 440, h: 50, band: 1, z: 0.8, rot: -3 },
     {
       id: 'hall', a: '02b', ph: ['hall'], x: 120, y: 30, w: 780, h: 520, band: 2, anim: stand(0.1, 0.34, -80), cast: true,
       children: [
@@ -117,6 +119,7 @@ const s03 = {
   ground: { a: '03a', tint: '#51445F' },
   len: 2.5,
   pieces: [
+    { id: 'secret', secret: 'every window is the same window', x: 520, y: 960, w: 440, h: 50, band: 1, z: 0.8, rot: -4 },
     { id: 'sky', a: '03b', ph: ['sky'], x: 60, y: 20, w: 900, h: 300, band: 2, anim: stand(0.08, 0.3, -76), cast: true },
     terrace('hA', '03c', '03f', 110, 160, 250, 380, 'L', 0.12, '#201D25'),
     terrace('hB', '03d', '03g', 420, 260, 270, 400, 'R', 0.2, '#54716C'),
@@ -187,6 +190,7 @@ const s04 = {
   slip: 0.94,
   len: 2.7,
   pieces: [
+    { id: 'secret', secret: 'a heart needs a body', x: 620, y: 940, w: 440, h: 50, band: 1, z: 0.8, rot: -6 },
     { id: 'tall', a: '04b', ph: ['tallBack'], x: 60, y: 0, w: 900, h: 560, band: 2, anim: stand(0.1, 0.34, -80), cast: true },
     { id: 'chimney', a: '04i', ph: ['chimney'], x: 760, y: 40, w: 180, h: 230, band: 5,
       anim: (s) => ({ rx: fold(s.p, 0.5, 0.62, -84), sy: 1 + 0.04 * S(s.t * 0.9) * seg(s.p, 0.62, 0.7) }) },
@@ -208,6 +212,7 @@ const s05 = {
   ground: { a: '05a', tint: '#54716C' },
   len: 2.4,
   pieces: [
+    { id: 'secret', secret: 'the eighth one is for you', x: 60, y: 945, w: 440, h: 50, band: 1, z: 0.8, rot: -3 },
     { id: 'back', a: '05b', ph: ['portraits', { n: 3 }], x: 180, y: 40, w: 660, h: 400, band: 2, anim: stand(0.1, 0.32, -80), cast: true },
     { id: 'mid', a: '05c', ph: ['portraits', { n: 2 }], x: 40, y: 300, w: 470, h: 350, band: 3, anim: stand(0.16, 0.38, -82), cast: true, contact: true },
     { id: 'front', a: '05d', ph: ['portraits', { n: 2 }], x: 560, y: 380, w: 440, h: 330, band: 4, anim: stand(0.22, 0.44, -82), cast: true, contact: true },
@@ -234,6 +239,7 @@ const s06 = {
   ground: { a: '06a', tint: '#201D25' },
   len: 2.5,
   pieces: [
+    { id: 'secret', secret: 'whoever holds it open, stays', x: 560, y: 915, w: 440, h: 50, band: 1, z: 0.8, rot: -4 },
     { id: 'outside', a: '06b', ph: ['outside'], x: 322, y: 120, w: 380, h: 380, band: 2, anim: stand(0.3, 0.46, -84), fitArt: false, cast: true },
     { id: 'roof', a: '06e', ph: ['roofUnder'], x: 70, y: -190, w: 880, h: 440, band: 1, cast: true, fitArt: false,
       anim: (s) => ({ rx: fold(s.p, 0.12, 0.36, -82) - 0 * ease(seg(s.p, 0.36, 0.5)) - 3 * Math.max(0, S(s.t * 9)) * seg(s.p, 0.06, 0.1) * (1 - seg(s.p, 0.12, 0.14)) }) },
@@ -289,6 +295,7 @@ const s08 = {
   len: 2.4,
   last: true,
   pieces: [
+    { id: 'secret', secret: 'three knocks means someone is home', x: 40, y: 965, w: 440, h: 50, band: 1, z: 0.8, rot: -3 },
     { id: 'neighbors', a: '08b', ph: ['neighbors'], x: 40, y: 60, w: 940, h: 420, band: 2, anim: stand(0.08, 0.3, -80), cast: true },
     {
       id: 'house', group: true, x: 300, y: 150, w: 320, h: 490, band: 3, contact: true, cast: 'house',

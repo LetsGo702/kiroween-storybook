@@ -99,6 +99,12 @@ export class SceneView {
     if (def.glow) {
       e.classList.add('glow');
       this.glows.push(node);
+    } else if (def.secret) {
+      // invisible ink: only legible inside the reader's candle-light
+      e.classList.add('secret', 'flat');
+      e.textContent = def.secret;
+      e.style.setProperty('--rot', (def.rot ?? -4) + 'deg');
+      (this.secrets ||= []).push(node);
     } else if (def.armsShadow) {
       e.classList.add('arms');
       e.innerHTML = '<svg viewBox="0 0 100 100"><g fill="#201D25" opacity=".82"><ellipse cx="50" cy="38" rx="10" ry="12"/><path d="M36 100 L40 55 Q50 48 60 55 L64 100Z"/>' +
@@ -279,8 +285,17 @@ export class SceneView {
     for (const c of n.kids) this.apply(c, s, k, false);
   }
 
-  // Window glows: brighten and lean toward the reader's light.
+  // Window glows: brighten and lean toward the reader's light. Secret ink: appears only near it.
   updateGlow(s, rects) {
+    for (const g of this.secrets || []) {
+      const r = rects && rects.get(g);
+      if (!r) continue;
+      const dx = s.lpx - (r.x + r.w / 2), dy = s.lpy - (r.y + r.h / 2);
+      const near = clamp(1.2 - Math.hypot(dx * 0.7, dy) / (s.vw * 0.16));
+      const v = near * near * (s.k > 0.5 ? 1 : 0) * (s.p > 0.1 ? 1 : 0);
+      g.el.style.opacity = (v * 0.92).toFixed(3);
+      g.el.style.filter = v > 0.02 ? `blur(${((1 - v) * 2.4).toFixed(2)}px)` : 'none';
+    }
     for (const g of this.glows) {
       const r = rects && rects.get(g);
       let near = 0.4, gx = 50, gy = 50;

@@ -161,7 +161,7 @@ function layout() {
     rig.style.perspectiveOrigin = '75% 45%';
   }
   st.k = k;
-  const dh = vh * (tall ? 0.5 : 0.72), dw = dh * (tall ? 0.78 : 0.62);
+  const dh = vh * (tall ? 0.4 : 0.72), dw = dh * (tall ? 0.72 : 0.62);
   enc.style.setProperty('--dh', dh.toFixed(0) + 'px');
   enc.style.setProperty('--dw', dw.toFixed(0) + 'px');
   enc.style.setProperty('--depth', '640px');
@@ -259,7 +259,7 @@ function setCopy(i, card, alpha, p) {
   if (st.mode === 'tall') {
     const ph = copyEl.clientHeight - 30, ch = pages[0].scrollHeight;
     const over = Math.max(0, ch - ph);
-    pages[0].style.transform = `translateY(${(-over * seg(p, 0.08, 0.74)).toFixed(1)}px)`;
+    pages[0].style.transform = `translateY(${(-over * seg(p, 0.3, 0.78)).toFixed(1)}px)`;
   } else pages[0].style.transform = '';
 }
 
@@ -427,10 +427,17 @@ function frame(now) {
   if (reduced) { tx = st.vw * 0.6; ty = st.vh * 0.4; }
   st.lpx = smooth(st.lpx || tx, tx, dt, idle ? 1.5 : 7);
   st.lpy = smooth(st.lpy || ty, ty, dt, idle ? 1.5 : 7);
+  // the ending: your light is drawn into the house's window, and stays there
+  const loc0 = locate(scrollY);
+  st.capture = loc0.i === 7 ? (reduced ? 0 : ease(seg(loc0.p, 0.82, 0.97))) : 0;
+  if (st.capture > 0 && views[7]) {
+    const gr = st.glowRects.get(views[7].glows[0]);
+    if (gr) { st.lpx = lerp(st.lpx, gr.x + gr.w / 2, st.capture); st.lpy = lerp(st.lpy, gr.y + gr.h / 2, st.capture); }
+  }
   st.lx = clamp((st.lpx / st.vw) * 2 - 1, -1, 1);
   st.ly = clamp((st.lpy / st.vh) * 2 - 1, -1, 1);
   st.dx = smooth(st.dx, reduced ? 0 : st.tdx, dt, st.drag ? 14 : 4);
-  lightEl.style.transform = `translate3d(${st.lpx.toFixed(1)}px, ${st.lpy.toFixed(1)}px, 0)`;
+  lightEl.style.transform = `translate3d(${st.lpx.toFixed(1)}px, ${st.lpy.toFixed(1)}px, 0) scale(${(1 - 0.3 * (st.capture || 0)).toFixed(3)})`;
 
   // story position
   const y = scrollY;
@@ -538,14 +545,25 @@ function frame(now) {
   st.prevTurn = tNow;
   st.prevI = i; st.prevP = p;
 
-  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6 });
+  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p) });
   monitor(dt, speed);
   requestAnimationFrame(frame);
 }
 
+// after a few idle seconds, an ink fingertip shows the gesture once every 7 s (until the reader scrolls)
+function hintState(now, i, p) {
+  if (reduced || st.scrolledOnce || !st.curlBox) return null;
+  if (scrollY > 40) { st.scrolledOnce = true; return null; }
+  const idle = (now - Math.max(st.lastPointer > 0 ? 0 : 0, st.bootT || 0)) / 1000 - 2.5;
+  if (idle < 0) return null;
+  const phase = (idle % 7) / 2.4;
+  const cs = parseFloat(curl.style.width) || 80;
+  return { x: st.curlBox.x + cs * 0.55, y: st.curlBox.y + cs * 0.6, phase };
+}
+
 function measureGlows(v) {
   st.glowRects = new Map();
-  for (const g of v.glows) {
+  for (const g of [...v.glows, ...(v.secrets || [])]) {
     const r = g.el.getBoundingClientRect();
     st.glowRects.set(g, { x: r.left, y: r.top, w: r.width, h: r.height });
   }
@@ -606,6 +624,7 @@ async function boot() {
     if (S) scrollTo(0, S.top + (a - ii) * S.h);
   }
   html.classList.add('ready');
+  st.bootT = performance.now();
   requestAnimationFrame(frame);
   window.__book = { st, views, locate, Hands };
 }

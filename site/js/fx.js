@@ -148,8 +148,9 @@ function drawMoth(dt, s) {
   if (!m.x) { m.x = s.lpx + 80; m.y = s.lpy - 60; }
   // orbit the light, drawn in by warmth, with erratic darts
   const t = s.t + m.seed;
-  const ox = s.lpx + Math.cos(t * 1.7) * 70 + Math.sin(t * 3.1) * 26;
-  const oy = s.lpy + Math.sin(t * 2.3) * 46 + Math.cos(t * 4.2) * 14 - 10;
+  const R = s.mothR ?? 1;
+  const ox = s.lpx + (Math.cos(t * 1.7) * 70 + Math.sin(t * 3.1) * 26) * R;
+  const oy = s.lpy + (Math.sin(t * 2.3) * 46 + Math.cos(t * 4.2) * 14 - 10) * R;
   const ax = (ox - m.x) * 3.2 - m.vx * 1.9, ay = (oy - m.y) * 3.2 - m.vy * 1.9;
   m.vx += ax * dt; m.vy += ay * dt;
   if (Math.random() < dt * 0.8) { m.vx += (Math.random() - 0.5) * 240; m.vy += (Math.random() - 0.5) * 200; }
@@ -157,7 +158,7 @@ function drawMoth(dt, s) {
   m.a = Math.atan2(m.vy, m.vx) * 0.25;
   m.flap += dt * (22 + Math.hypot(m.vx, m.vy) * 0.03);
   const f = Math.abs(Math.sin(m.flap));
-  const sz = tier === 'phone' ? 0.8 : 1;
+  const sz = (tier === 'phone' ? 0.8 : 1) * (0.25 + 0.75 * R);
   // its shadow falls on the page, away from the candle
   const sx = m.x + (m.x - s.lpx) * 0.35 + 14, sy = m.y + (m.y - s.lpy) * 0.35 + 24;
   for (const pass of [0, 1]) {
@@ -196,6 +197,25 @@ function drawMoth(dt, s) {
   }
 }
 
+// a fingertip drawn in ink that demonstrates "draw the paper upward" from the page corner
+function drawHint(h) {
+  const ph = h.phase; // 0..1
+  if (ph <= 0 || ph >= 1) return;
+  const e = ph < 0.5 ? ph / 0.5 : 1;
+  const fade = Math.sin(Math.PI * ph);
+  const x = h.x - e * 30, y = h.y - e * 120;
+  g.save();
+  g.globalAlpha = 0.75 * fade;
+  g.strokeStyle = 'rgba(233,217,181,.9)'; g.lineWidth = 2; g.lineCap = 'round';
+  g.setLineDash([3, 6]);
+  g.beginPath(); g.moveTo(h.x, h.y); g.quadraticCurveTo(h.x - 6, h.y - 60 * e, x, y); g.stroke();
+  g.setLineDash([]);
+  g.fillStyle = 'rgba(32,29,37,.85)'; g.strokeStyle = 'rgba(233,217,181,.9)'; g.lineWidth = 2;
+  g.beginPath(); g.ellipse(x, y, 9, 12, -0.2, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x - 7, y + 8); g.quadraticCurveTo(x - 8, y + 34, x - 2, y + 46); g.moveTo(x + 7, y + 8); g.quadraticCurveTo(x + 9, y + 30, x + 8, y + 46); g.stroke();
+  g.restore();
+}
+
 export function frame(dt, s) {
   if (!cv) return;
   if (W !== s.vw || H !== s.vh) resize(s.vw, s.vh);
@@ -206,5 +226,6 @@ export function frame(dt, s) {
   drawBlooms(dt);
   if (!s.low) drawEmbers(dt, s);
   if (s.moth) drawMoth(dt, s);
+  if (s.hint) drawHint(s.hint);
   drawGhost(g, W, H, s.t);
 }
