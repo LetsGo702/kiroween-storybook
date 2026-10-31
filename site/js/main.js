@@ -11,6 +11,7 @@ import { clamp, seg, ease, lerp, smooth } from './timeline.js';
 import Hands, * as HandsMod from './hands.js';
 import * as Fx from './fx.js';
 import { placeholder } from './placeholders.js';
+import * as Tear from './tear.js';
 
 const $ = (q) => document.querySelector(q);
 const html = document.documentElement;
@@ -279,6 +280,7 @@ function setCopy(i, card, alpha, p) {
     st.copyScroll = 0;
   }
   pages[0].style.opacity = alpha.toFixed(3);
+  copyEl.style.opacity = card ? alpha.toFixed(3) : '';
   marginEl.style.opacity = alpha.toFixed(3);
   // paragraphs ink themselves in as the construction rises (all present from the start)
   const n = st.inkEls.length;
@@ -491,16 +493,17 @@ function frame(now) {
   const { i, p } = locate(y);
   const turning = i < 7 && p > TURN;
   const t = turning ? (p - TURN) / (1 - TURN) : 0;
-  const rot = reduced ? (t > 0.5 ? 1 : 0) : ease(seg(t, 0.2, 1));
+  const rot = reduced ? (t > 0.5 ? 1 : 0) : (i === 5 && Tear.isReady()) ? 0 : ease(seg(t, 0.2, 1));
   const collapse = seg(t, 0, 0.2);
 
   // into the house and out again: the book zooms through the doorway while the room closes in
   // around the candle (06 turn), then the room flies past as the last page comes up (07 turn)
   let zin = 0, zout = 0;
-  if (i === 5 && turning) zin = reduced ? (t > 0.5 ? 1 : 0) : ease(seg(t, 0.3, 1));
+  const tearOn = Tear.isReady() && !reduced;
+  if (i === 5 && turning) zin = reduced ? (t > 0.5 ? 1 : 0) : tearOn ? ease(seg(t, 0.2, 0.5)) : ease(seg(t, 0.3, 1));
   if (i === 6 && turning) zout = reduced ? (t > 0.5 ? 1 : 0) : ease(seg(t, 0, 0.9));
   const sw = i === 6 ? (turning ? zout : 0) : zin; // kept for copy timing
-  const encA = i === 6 ? 1 - seg(zout, 0.35, 0.75) : seg(zin, 0.35, 0.8);
+  const encA = i === 6 ? 1 - seg(zout, 0.35, 0.75) : tearOn && i === 5 && turning ? (t >= 0.49 ? 1 : 0) : seg(zin, 0.35, 0.8);
   const inHouse = encA > 0.5;
   sweep.style.visibility = 'hidden';
 
@@ -508,7 +511,7 @@ function frame(now) {
   let cur = i, curP = p, turnIdx = -1;
   if (i === 6) { cur = 7; curP = 0; }
   if (turning && i <= 5) { turnIdx = i; cur = nextBook(i); curP = 0; }
-  const bookA = i === 6 ? seg(zout, 0.4, 0.85) : 1 - seg(zin, 0.55, 0.92);
+  const bookA = i === 6 ? seg(zout, 0.4, 0.85) : tearOn && i === 5 && turning ? 1 - seg(t, 0.44, 0.5) : 1 - seg(zin, 0.55, 0.92);
   const bookOn = bookA > 0.01;
   rig.style.visibility = bookOn ? 'visible' : 'hidden';
   rig.style.opacity = bookA < 1 ? bookA.toFixed(3) : '';
@@ -523,6 +526,15 @@ function frame(now) {
   enc.classList.toggle('on', encA > 0.01);
   enc.style.opacity = encA.toFixed(3);
   st.encIntro = i === 6 ? 1 : zin;
+  // the torn page: spread 06's doorway rips open down its red seam and you fall through
+  if (!reduced && (i === 5 || i === 4)) Tear.prepare(new URL('assets/flat/F06.webp', location.href).href);
+  if (Tear.isReady()) {
+    const ta = i === 5 && turning ? seg(t, 0.445, 0.49) : 0;
+    const tp = i === 5 && turning ? seg(t, 0.5, 1) : 1;
+    Tear.render(tp, ta, st.vw, st.vh);
+    if (st.prevTear < 0.08 && tp >= 0.08 && ta > 0.5) Audio.play('tear');
+    st.prevTear = tp;
+  }
   st.encOutro = zout;
 
   // scene visibility (current + turning + next for preload)
@@ -565,7 +577,7 @@ function frame(now) {
   if (enc.classList.contains('on')) updateEnclosure(i === 6 ? p : 0, s);
 
   // copy
-  if (inHouse) setCopy(6, true, i === 6 ? 1 - seg(zout, 0.1, 0.35) : seg(zin, 0.75, 0.95), i === 6 ? p : 0);
+  if (inHouse) setCopy(6, true, i === 6 ? 1 - seg(zout, 0.1, 0.35) : tearOn ? seg(t, 0.86, 1) : seg(zin, 0.75, 0.95), i === 6 ? p : 0);
   else if (turnIdx >= 0) {
     if (rot < 0.5) setCopy(turnIdx, false, 1 - seg(rot, 0.36, 0.5), 1);
     else setCopy(cur, false, st.mode === 'tall' ? seg(rot, 0.5, 0.7) : seg(rot, 0.985, 1), 0);
@@ -741,6 +753,6 @@ async function boot() {
   html.classList.add('ready');
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands };
+  window.__book = { st, views, locate, Hands, Audio, turnBy };
 }
 boot();
