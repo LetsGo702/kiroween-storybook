@@ -177,10 +177,46 @@ def scroll_run(pw, w, h, label, kind):
     return res
 
 
+def audio_run(pw):
+    # sound + narration timing: no two voice clips overlap, rapid page turns never stack clips,
+    # and the intro's lightning never exceeds 3 flashes in any second
+    b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required'])
+    c = b.new_context(viewport={'width': 1440, 'height': 900}); pg = c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.wait_for_function('window.__book'); pg.wait_for_timeout(300)
+    # pull the sound ribbon (does not skip the intro)
+    pg.evaluate("(() => { const r = document.querySelector('#sound'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()")
+    pg.wait_for_timeout(15000)  # watch the whole intro
+    intro = pg.evaluate('window.__book.Intro.state()')
+    fl = intro['flashes']
+    max_flash = max((sum(1 for t in fl if s0 <= t < s0 + 1000) for s0 in fl), default=0)
+    pg.wait_for_timeout(9000)   # spread 01 settles and is read
+    t_rapid = pg.evaluate('window.__book.Audio.Voice.state().t')
+    for k in range(1, 6):        # five page turns in 1.25 s
+        pg.evaluate(f'(() => {{ const B = window.__book, S = B.st.sections[{k}]; B.st.tween = null; scrollTo(0, S.top + S.h * .3); }})()')
+        pg.wait_for_timeout(250)
+    t_land = pg.evaluate('window.__book.Audio.Voice.state().t')
+    pg.wait_for_timeout(9000)
+    st = pg.evaluate('window.__book.Audio.Voice.state()')
+    log = sorted(st['log'], key=lambda e: e['start'])
+    overlaps = sum(1 for a, b2 in zip(log, log[1:]) if b2['start'] < a['end'] - 0.01)
+    during = [e['key'] for e in log if t_rapid < e['start'] < t_land + 0.5]
+    after = [e['key'] for e in log if e['start'] >= t_land]
+    res = {'run': 'audio', 'viewport': '1440x900', 'voice_clips': len(log), 'overlaps': overlaps,
+           'clips_started_during_rapid_turns': during, 'first_clips_after_landing': after[:3],
+           'intro_flashes': len(fl), 'max_flashes_per_second': max_flash, 'intro_completed': not intro['active'],
+           'music': st['music'], 'errors': errs[:5]}
+    c.close(); b.close()
+    return res
+
+
 if __name__ == '__main__':
     results = []
     with sync_playwright() as pw:
+        if ONLY in (None, 'audio'):
+            r = audio_run(pw); results.append(r); print(json.dumps(r), flush=True)
         for w, h, label in SIZES:
+            if ONLY == 'audio': break
             if ONLY in (None, 'hands'):
                 r = hands_run(pw, w, h, label); results.append(r); print(json.dumps(r), flush=True)
             if ONLY in (None, 'touch') and (w < 1400):

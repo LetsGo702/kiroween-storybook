@@ -62,8 +62,9 @@ export function start({ tier, book, html }) {
   els = { cover, words, dust, fx, html, wordImgs: [...words.querySelectorAll('img')], lc: cover.querySelector('.lc'), lo: cover.querySelector('.lo'),
     lock: cover.querySelector('.ilock'), key: cover.querySelector('.ikey'), rain: fx.querySelector('.irain'), flash: fx.querySelector('.iflash'),
     dim: fx.querySelector('.idim'), cat: fx.querySelector('.cat'), spider: fx.querySelector('.spider') };
-  const skip = () => skipNow();
-  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, skip, { passive: true, once: true });
+  // touching the sound ribbons starts the audio without skipping the show
+  const skip = (e) => { if (e && e.target && e.target.closest && e.target.closest('.ribbon')) return; skipNow(); };
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, skip, { passive: true });
   addEventListener('scroll', () => { if (scrollY > 4) skipNow(); }, { passive: true });
   return true;
 }

@@ -20,7 +20,7 @@ const V = {
   lastStop: -1,
   log: [],            // { key, start, end } in ctx seconds; end updated when a clip is cut short
   spread: null, spreadSince: 0, readSpread: null,
-  musicKey: null, music: null,
+  musicKey: null, music: null, gen: 0,
 };
 
 async function load(file) {
