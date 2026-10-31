@@ -2,15 +2,15 @@
 performance cues, not spoken). Variation lines get several takes so the engine can rotate them."""
 import json, os, re, sys
 
-VOICE = '1BfrkuYXmEwp8AWqSLWk'  # Voice Library "Declan - Horror, Narrator": old, raspy, weathered storyteller
+VOICE = 'vflhOcwDlonnVFj3wJqz'  # Voice Library "Sam - Dark and Scary" (owner's pick, 2026-10-31); was Declan 1BfrkuYXmEwp8AWqSLWk
 MODEL = 'eleven_v3'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORY_JS = os.path.join(HERE, '..', '..', 'site', 'js', 'story.js')
 
-# per-paragraph performance cue, keyed (spread, index); default is a slow raspy storyteller read
+# per-paragraph performance cue, keyed (spread, index); default is the owner-approved [scary] read (Sam)
 CUES = {
-    ('01', 0): '[slowly, raspy]', ('01', 1): '[whispers]', ('01', 3): '[ominous, slow]',
+    ('01', 0): '[scary, slowly]', ('01', 1): '[whispers]', ('01', 3): '[ominous, slow]',
     ('02', 1): '[in a small frightened child voice]', ('02', 3): '[in a small urgent child whisper]',
     ('03', 1): '[slowly]', ('03', 2): '[in a small child voice]',
     ('04', 1): '[whispers, childlike]', ('04', 3): '[ominous]', ('04', 4): '[pleading child voice]',
@@ -36,7 +36,7 @@ def clips():
     items = []
     for sid, paras, margin in story():
         for i, p in enumerate(paras):
-            cue = CUES.get((sid, i), '[storyteller, raspy]')
+            cue = CUES.get((sid, i), '[scary]')
             items.append((f'n{sid}-{i + 1:02d}', 'narration', sid, i, f'{cue} {p}', p, 1))
         if margin:
             items.append((f'm{sid}', 'margin', sid, None, f'[whispers] {margin}', margin, 3))
@@ -51,13 +51,13 @@ def clips():
     for cid, kind, disp, spoken in short:
         items.append((cid, kind, None, None, spoken, disp, 3))
     intro = [
-        ('i-visitor', 'Ah... a visitor. Come closer, dearie. The book has been waiting for you.', '[raspy, delighted] '),
+        ('i-visitor', 'Ah... a visitor. Come closer, dearie. The book has been waiting for you.', '[scary, delighted] '),
         ('i-storm', 'Dreadful night for reading. Perfect night for it, too.', '[chuckles darkly] '),
         ('i-key', 'Turn the key... if you dare.', '[whispers] '),
-        ('i-lock', 'Mind the lock. It bites. Only a little.', '[amused, raspy] '),
+        ('i-lock', 'Mind the lock. It bites. Only a little.', '[scary, amused] '),
         ('i-hear', 'Shh. Do you hear it? Something inside is knocking.', '[whispers] '),
         ('i-paper', "Don't be frightened. It's only paper. Mostly.", '[sly] '),
-        ('i-welcome', 'Welcome... to the Last House on the Page.', '[slow, grand, raspy] '),
+        ('i-welcome', 'Welcome... to the Last House on the Page.', '[scary, slow, grand] '),
         ('i-begin', 'Heh heh heh... let us begin.', '[cackles softly] '),
     ]
     for cid, line, cue in intro:
