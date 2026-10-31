@@ -9,6 +9,7 @@
 
 const BASE = 'assets/audio/';
 let ctx = null, out = null, M = null, ready = false;
+let REV = '';  // cache-buster from the manifest, so re-generated clips with the same names are re-fetched
 let voiceBus, musicBus, sfxBus;
 const buffers = new Map(), loading = new Map();
 const takeIdx = {};
@@ -26,7 +27,7 @@ const V = {
 async function load(file) {
   if (buffers.has(file)) return buffers.get(file);
   if (loading.has(file)) return loading.get(file);
-  const p = fetch(BASE + file).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + file); return r.arrayBuffer(); })
+  const p = fetch(BASE + file + REV).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + file); return r.arrayBuffer(); })
     .then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
     .then((b) => { buffers.set(file, b); loading.delete(file); return b; })
     .catch((e) => { loading.delete(file); throw e; });
@@ -43,8 +44,9 @@ export async function init(audioCtx, destination) {
   musicBus = ctx.createGain(); musicBus.gain.value = musicVol; musicBus.connect(out);
   sfxBus = ctx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(out);
   try {
-    const r = await fetch(BASE + 'manifest.json');
+    const r = await fetch(BASE + 'manifest.json', { cache: 'no-cache' });
     M = await r.json();
+    REV = '?v=' + encodeURIComponent(((M.voice && M.voice.id) || '') + '-' + (M.bytes || ''));
     ready = true;
   } catch (e) { ready = false; }
 }
