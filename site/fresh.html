@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last House on the Page</title>
+<!-- Visit /fresh once to drop every cached file (Clear-Site-Data in _headers), then reopen the book. -->
+<script>
+  (async () => {
+    try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
+    location.replace('/?fresh=' + Date.now());
+  })();
+</script>

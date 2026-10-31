@@ -10,5 +10,6 @@
   Cache-Control: public, max-age=604800
 /*
   Permissions-Policy: camera=(self)
-/assets/audio/*
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: no-cache
+/fresh*
+  Clear-Site-Data: "cache"
