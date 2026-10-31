@@ -5,7 +5,7 @@ music: Ogg Opus 48 kbps stereo + MP3 64 kbps fallback, -24 LUFS, seamless loops"
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import master as M
-from narration_spec import VOICE
+from narration_spec import VOICE, MODEL
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W = os.path.join(HERE, 'work')
@@ -47,7 +47,7 @@ man = {
               'several takes to rotate. Voice mastered to -16 LUFS integrated (TP -1.5), music -24 LUFS, SFX per cue. '
               'Music files are seamless loops: loop the whole decoded buffer (Ogg Opus first, MP3 fallback may carry '
               'encoder padding, so prefer Web Audio loopStart=0/loopEnd=duration).'),
-    'voice': {'id': VOICE, 'name': 'Declan - Horror, Narrator (ElevenLabs Voice Library)', 'model': 'eleven_v3'},
+    'voice': {'id': VOICE, 'name': 'Sam - Dark and Scary (ElevenLabs Voice Library)', 'model': MODEL},
     'narration': narr,
     'lines': groups,
     'music': {k: {kk: v[kk] for kk in ('file', 'fallback', 'loop', 'duration', 'lufs')} for k, v in sorted(music.items())},

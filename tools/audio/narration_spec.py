@@ -3,7 +3,7 @@ performance cues, not spoken). Variation lines get several takes so the engine c
 import json, os, re, sys
 
 VOICE = 'vflhOcwDlonnVFj3wJqz'  # Voice Library "Sam - Dark and Scary" (owner's pick, 2026-10-31); was Declan 1BfrkuYXmEwp8AWqSLWk
-MODEL = 'eleven_v3'
+MODEL = 'eleven_v4'  # owner's ElevenLabs test uses Eleven v4; v3 made Sam sound like someone else
 FORCE_CUE = '[scary]'
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -16,7 +16,7 @@ WORK = os.path.join(HERE, 'work', 'voice')
 OUT = os.path.join(HERE, '..', '..', 'site', 'assets', 'audio', 'voice')
 os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 META = os.path.join(WORK, 'meta.json')
-SETTINGS = {'stability': 0.5, 'similarity_boost': 0.8}
+SETTINGS = {'stability': 0.5, 'similarity_boost': 0.75}  # owner's UI settings
 cost = {'chars': 0}
 
 
