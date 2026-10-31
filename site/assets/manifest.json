@@ -22,8 +22,8 @@
   ]
  },
  "totals": {
-  "desktopBytes": 10909230,
-  "phoneBytes": 3557944,
+  "desktopBytes": 10966006,
+  "phoneBytes": 3569740,
   "layers": 91
  },
  "layers": [
@@ -1203,17 +1203,17 @@
    "hinge": "flat",
    "fold": "printed flat on the receiving plane; no fold",
    "pivot": [
-    0.6973,
+    0.7129,
     0.5
    ],
    "content": [
-    865,
+    872,
     0,
-    1126,
+    1176,
     1024
    ],
-   "bytes": 464666,
-   "phoneBytes": 159718,
+   "bytes": 561718,
+   "phoneBytes": 183432,
    "note": "crosshatched hall floor + chalk scores"
   },
   {
@@ -1725,17 +1725,17 @@
    "hinge": "F",
    "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
    "pivot": [
-    0.8955,
+    0.8799,
     0.9746
    ],
    "content": [
-    106,
+    123,
     26,
-    811,
+    778,
     972
    ],
-   "bytes": 216584,
-   "phoneBytes": 71546,
+   "bytes": 207084,
+   "phoneBytes": 69184,
    "note": "low-tier composite of open left fan"
   },
   {
@@ -1754,17 +1754,17 @@
    "hinge": "F",
    "fold": "rib-fan blade: rotates about the shared low root pivot to 12/28/44/60/76deg (blade 1..5)",
    "pivot": [
-    0.083,
+    0.1533,
     0.9746
    ],
    "content": [
-    85,
+    157,
     26,
-    854,
+    710,
     972
    ],
-   "bytes": 200114,
-   "phoneBytes": 66300,
+   "bytes": 169338,
+   "phoneBytes": 56744,
    "note": "low-tier composite of open right fan"
   },
   {

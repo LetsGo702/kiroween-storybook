@@ -1,4 +1,4 @@
-"""Derived layers: 03f-h blank house backs (from approved fronts) and 04k/l low-tier fan composites.
+﻿"""Derived layers: 03f-h blank house backs (from approved fronts) and 04k/l low-tier fan composites.
 
 usage: python art/tools/derived.py backs|fans
 """
@@ -61,21 +61,32 @@ def fans():
     angles = [12, 28, 44, 60, 76]  # degrees from the page plane, blade 1..5
     for side, stem in [("L", "fan-L-low"), ("R", "fan-R-low")]:
         W = H = 1024
-        can = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        pivot = (W * 0.88, H * 0.95) if side == "L" else (W * 0.12, H * 0.95)
+        can = Image.new("RGBA", (3 * W, 3 * H), (0, 0, 0, 0))
+        pivot = (1.5 * W, 1.5 * H)
         for i, ang in enumerate(angles, 1):
             b = Image.open(P.PROC / "04" / f"rib-{side}{i}.png").convert("RGBA")
             a = np.asarray(b.getchannel("A"), np.float32) / 255
             x0, y0, x1, y1 = P.bbox(a)
             b = b.crop((x0, y0, x1, y1))
-            s = (0.62 + 0.07 * i) * H / b.height
+            s = (0.55 + 0.07 * i) * H / b.height
             b = b.resize((max(1, round(b.width * s)), round(b.height * s)), Image.LANCZOS)
-            # rotate around blade root (bottom centre); left fan leans left
-            tilt = (90 - ang) * (1 if side == "L" else -1)
-            pad = Image.new("RGBA", (b.height * 2, b.height * 2), (0, 0, 0, 0))
-            pad.paste(b, (b.height - b.width // 2, 0))  # root at pad centre
+            # blade root = centroid of the lowest 7% of the blade (the punched pivot disc)
+            ba = np.asarray(b.getchannel("A"), np.float32) / 255
+            y0r = int(b.height * 0.93)
+            ys, xs = np.nonzero(ba[y0r:] > 0.5)
+            rx, ry = float(xs.mean()), float(ys.mean() + y0r)
+            # rotate about the root; left fan leans left, right fan leans right
+            # chord (root -> tip) set to the authored angle, so differently curved blades fan evenly
+            ty, tx = np.nonzero(ba[: max(2, int(b.height * 0.05))] > 0.5)
+            cx_, cy_ = float(tx.mean()), float(ty.mean())
+            chord = math.degrees(math.atan2(rx - cx_, ry - cy_))  # + = tip leans left of vertical
+            target = (90 - ang) * (1 if side == "L" else -1)  # + = lean left
+            tilt = target - chord
+            R = int(b.height * 1.1)
+            pad = Image.new("RGBA", (2 * R, 2 * R), (0, 0, 0, 0))
+            pad.paste(b, (round(R - rx), round(R - ry)))  # root at pad centre
             r = pad.rotate(tilt, resample=Image.BICUBIC)
-            can.alpha_composite(r, (round(pivot[0] - b.height), round(pivot[1] - b.height)))
+            can.alpha_composite(r, (round(pivot[0] - R), round(pivot[1] - R)))
         a = np.asarray(can.getchannel("A"), np.float32) / 255
         x0, y0, x1, y1 = P.bbox(a)
         can = can.crop((x0, y0, x1, y1))
