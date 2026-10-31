@@ -83,5 +83,20 @@
                    },
     "hw/web-corner":  {
                           "cover":  true
-                      }
+                      },
+    "hw/tomb-row":  {
+                        "model":  "birefnet-massive"
+                    },
+    "hw/spider":  {
+                      "model":  "birefnet-massive"
+                  },
+    "intro/lock-open":  {
+                            "model":  "birefnet-massive"
+                        },
+    "01/orange-sleeve":  {
+                             "model":  "birefnet-massive"
+                         },
+    "03/house-A":  {
+                       "model":  "birefnet-massive"
+                   }
 }

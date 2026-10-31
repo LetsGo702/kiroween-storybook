@@ -22,8 +22,8 @@
   ]
  },
  "totals": {
-  "desktopBytes": 13917900,
-  "phoneBytes": 4496106,
+  "desktopBytes": 13935896,
+  "phoneBytes": 4498968,
   "layers": 134
  },
  "layers": [
@@ -391,17 +391,17 @@
    "hinge": "none",
    "fold": "no hinge (shared texture / skin)",
    "pivot": [
-    0.498,
+    0.4863,
     0.5
    ],
    "content": [
-    12,
-    6,
-    486,
-    116
+    8,
+    15,
+    482,
+    98
    ],
-   "bytes": 26592,
-   "phoneBytes": 10838,
+   "bytes": 20038,
+   "phoneBytes": 8142,
    "note": "moth sheet: 4 frames of 128x128 left to right (open, half up, up, half down)"
   },
   {
@@ -661,8 +661,8 @@
     102,
     244
    ],
-   "bytes": 9640,
-   "phoneBytes": 3926,
+   "bytes": 9528,
+   "phoneBytes": 3934,
    "note": "Nib's sleeve + hand peeking"
   },
   {
@@ -1038,8 +1038,8 @@
     350,
     742
    ],
-   "bytes": 69292,
-   "phoneBytes": 23254,
+   "bytes": 70050,
+   "phoneBytes": 23926,
    "note": "soot terrace front"
   },
   {
@@ -1125,8 +1125,8 @@
     350,
     742
    ],
-   "bytes": 37242,
-   "phoneBytes": 15100,
+   "bytes": 37774,
+   "phoneBytes": 15730,
    "note": "blank reverse of house-A"
   },
   {
@@ -2885,17 +2885,17 @@
    "hinge": "none",
    "fold": "no hinge (shared texture / skin)",
    "pivot": [
-    0.4834,
-    0.4961
+    0.4844,
+    0.5
    ],
    "content": [
-    6,
-    27,
-    483,
-    73
+    8,
+    29,
+    480,
+    70
    ],
-   "bytes": 12796,
-   "phoneBytes": 6098,
+   "bytes": 12202,
+   "phoneBytes": 5772,
    "note": "4 frames 128x128: spread, up, folded, down (flap loop 1-2-3-4)"
   },
   {
@@ -2915,16 +2915,16 @@
    "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
    "pivot": [
     0.4928,
-    0.9492
+    0.9414
    ],
    "content": [
-    19,
-    13,
-    719,
-    230
+    20,
+    15,
+    717,
+    226
    ],
-   "bytes": 46972,
-   "phoneBytes": 18074,
+   "bytes": 46304,
+   "phoneBytes": 17174,
    "note": "3 frames 256x256: still, look back, caw"
   },
   {
@@ -2943,17 +2943,17 @@
    "hinge": "none",
    "fold": "no hinge (shared texture / skin)",
    "pivot": [
-    0.5,
+    0.5007,
     0.5
    ],
    "content": [
-    29,
-    13,
-    710,
-    230
+    31,
+    15,
+    707,
+    226
    ],
-   "bytes": 39192,
-   "phoneBytes": 15198,
+   "bytes": 38306,
+   "phoneBytes": 14866,
    "note": "3 frames 256x256: wings up, level, down"
   },
   {
@@ -2981,8 +2981,8 @@
     120,
     350
    ],
-   "bytes": 13176,
-   "phoneBytes": 5088,
+   "bytes": 12018,
+   "phoneBytes": 4646,
    "note": "spider on a thread; pivot at thread top for bobbing"
   },
   {
@@ -3117,17 +3117,17 @@
    "hinge": "none",
    "fold": "no hinge (shared texture / skin)",
    "pivot": [
-    0.4974,
+    0.4983,
     0.5
    ],
    "content": [
-    29,
-    10,
-    515,
-    172
+    31,
+    12,
+    512,
+    168
    ],
-   "bytes": 18594,
-   "phoneBytes": 8054,
+   "bytes": 17094,
+   "phoneBytes": 7764,
    "note": "3 frames 192x192: drift left, straight, drift right"
   },
   {
@@ -3208,13 +3208,13 @@
     0.9766
    ],
    "content": [
-    45,
+    38,
     6,
-    677,
+    691,
     244
    ],
-   "bytes": 66406,
-   "phoneBytes": 22414,
+   "bytes": 92458,
+   "phoneBytes": 28166,
    "note": "row of four little tombstones"
   },
   {
@@ -3266,13 +3266,13 @@
     0.5
    ],
    "content": [
-    6,
-    3,
-    178,
-    90
+    9,
+    8,
+    172,
+    80
    ],
-   "bytes": 6840,
-   "phoneBytes": 3280,
+   "bytes": 5846,
+   "phoneBytes": 3102,
    "note": "3 frames 64x96: lean left, tall, lean right (flicker)"
   },
   {
@@ -3321,16 +3321,16 @@
    "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
    "pivot": [
     0.4948,
-    0.9609
+    0.9531
    ],
    "content": [
-    27,
-    25,
-    516,
-    221
+    29,
+    28,
+    512,
+    216
    ],
-   "bytes": 42710,
-   "phoneBytes": 16256,
+   "bytes": 41114,
+   "phoneBytes": 15658,
    "note": "3 frames 192x256: tail curled, tail up, slow blink"
   },
   {
@@ -3349,17 +3349,17 @@
    "hinge": "none",
    "fold": "no hinge (shared texture / skin)",
    "pivot": [
-    0.4913,
+    0.4922,
     0.5
    ],
    "content": [
-    17,
-    5,
-    532,
-    86
+    19,
+    8,
+    529,
+    80
    ],
-   "bytes": 16488,
-   "phoneBytes": 7556,
+   "bytes": 14952,
+   "phoneBytes": 6878,
    "note": "6 single falling leaves 96x96 (not an animation; pick + spin)"
   },
   {
@@ -3582,15 +3582,15 @@
    "fold": "no hinge (shared texture / skin)",
    "pivot": [
     0.5,
-    0.4987
+    0.5
    ],
    "content": [
     6,
     61,
     244,
-    261
+    262
    ],
-   "bytes": 19906,
+   "bytes": 19848,
    "phoneBytes": 6706,
    "note": "brass clasp lock, sprung open"
   },
@@ -3813,17 +3813,17 @@
    "hinge": "none",
    "fold": "no hinge (shared texture / skin)",
    "pivot": [
-    0.5495,
-    0.498
+    0.5482,
+    0.5
    ],
    "content": [
     89,
     35,
-    666,
-    185
+    664,
+    186
    ],
-   "bytes": 26196,
-   "phoneBytes": 9716,
+   "bytes": 32506,
+   "phoneBytes": 11956,
    "note": "3 frames 256x256: puff small -> wide drift"
   },
   {
@@ -3915,53 +3915,579 @@
   }
  ],
  "frames": {
+  "shared/moths": {
+   "count": 4,
+   "cellWidth": 128,
+   "cellHeight": 128,
+   "padding": 8,
+   "anchor": "center",
+   "anchorInCell": [
+    64.0,
+    64.0
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      8,
+      29,
+      112,
+      70
+     ]
+    },
+    {
+     "cell": [
+      128,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      147,
+      26,
+      90,
+      76
+     ]
+    },
+    {
+     "cell": [
+      256,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      298,
+      15,
+      44,
+      98
+     ]
+    },
+    {
+     "cell": [
+      384,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      406,
+      29,
+      84,
+      69
+     ]
+    }
+   ]
+  },
   "hw/bats": {
    "count": 4,
-   "frameWidth": 128,
-   "frameHeight": 128,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 128,
+   "cellHeight": 128,
+   "padding": 8,
+   "anchor": "center",
+   "anchorInCell": [
+    64.0,
+    64.0
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      8,
+      37,
+      112,
+      54
+     ]
+    },
+    {
+     "cell": [
+      128,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      152,
+      29,
+      80,
+      70
+     ]
+    },
+    {
+     "cell": [
+      256,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      302,
+      31,
+      35,
+      66
+     ]
+    },
+    {
+     "cell": [
+      384,
+      0,
+      128,
+      128
+     ],
+     "content": [
+      408,
+      33,
+      80,
+      61
+     ]
+    }
+   ]
   },
   "hw/crow-perched": {
    "count": 3,
-   "frameWidth": 256,
-   "frameHeight": 256,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 256,
+   "cellHeight": 256,
+   "padding": 15,
+   "anchor": "bottom",
+   "anchorInCell": [
+    128.0,
+    241
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      20,
+      16,
+      215,
+      225
+     ]
+    },
+    {
+     "cell": [
+      256,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      295,
+      15,
+      177,
+      226
+     ]
+    },
+    {
+     "cell": [
+      512,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      543,
+      19,
+      194,
+      222
+     ]
+    }
+   ]
   },
   "hw/crow-flying": {
    "count": 3,
-   "frameWidth": 256,
-   "frameHeight": 256,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 256,
+   "cellHeight": 256,
+   "padding": 15,
+   "anchor": "center",
+   "anchorInCell": [
+    128.0,
+    128.0
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      31,
+      15,
+      194,
+      226
+     ]
+    },
+    {
+     "cell": [
+      256,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      277,
+      49,
+      213,
+      157
+     ]
+    },
+    {
+     "cell": [
+      512,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      542,
+      55,
+      196,
+      145
+     ]
+    }
+   ]
   },
   "hw/ghost-wisp": {
    "count": 3,
-   "frameWidth": 192,
-   "frameHeight": 192,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 192,
+   "cellHeight": 192,
+   "padding": 12,
+   "anchor": "center",
+   "anchorInCell": [
+    96.0,
+    96.0
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      192,
+      192
+     ],
+     "content": [
+      31,
+      22,
+      130,
+      147
+     ]
+    },
+    {
+     "cell": [
+      192,
+      0,
+      192,
+      192
+     ],
+     "content": [
+      237,
+      12,
+      101,
+      168
+     ]
+    },
+    {
+     "cell": [
+      384,
+      0,
+      192,
+      192
+     ],
+     "content": [
+      417,
+      22,
+      126,
+      147
+     ]
+    }
+   ]
   },
   "hw/flame": {
    "count": 3,
-   "frameWidth": 64,
-   "frameHeight": 96,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 64,
+   "cellHeight": 96,
+   "padding": 8,
+   "anchor": "bottom",
+   "anchorInCell": [
+    32.0,
+    88
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      64,
+      96
+     ],
+     "content": [
+      9,
+      15,
+      45,
+      73
+     ]
+    },
+    {
+     "cell": [
+      64,
+      0,
+      64,
+      96
+     ],
+     "content": [
+      76,
+      8,
+      39,
+      80
+     ]
+    },
+    {
+     "cell": [
+      128,
+      0,
+      64,
+      96
+     ],
+     "content": [
+      138,
+      19,
+      43,
+      69
+     ]
+    }
+   ]
   },
   "hw/cat": {
    "count": 3,
-   "frameWidth": 192,
-   "frameHeight": 256,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 192,
+   "cellHeight": 256,
+   "padding": 12,
+   "anchor": "bottom",
+   "anchorInCell": [
+    96.0,
+    244
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      192,
+      256
+     ],
+     "content": [
+      29,
+      28,
+      134,
+      216
+     ]
+    },
+    {
+     "cell": [
+      192,
+      0,
+      192,
+      256
+     ],
+     "content": [
+      204,
+      35,
+      168,
+      209
+     ]
+    },
+    {
+     "cell": [
+      384,
+      0,
+      192,
+      256
+     ],
+     "content": [
+      418,
+      33,
+      123,
+      211
+     ]
+    }
+   ]
   },
   "hw/leaves": {
    "count": 6,
-   "frameWidth": 96,
-   "frameHeight": 96,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 96,
+   "cellHeight": 96,
+   "padding": 8,
+   "anchor": "center",
+   "anchorInCell": [
+    48.0,
+    48.0
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      96,
+      96
+     ],
+     "content": [
+      19,
+      8,
+      57,
+      80
+     ]
+    },
+    {
+     "cell": [
+      96,
+      0,
+      96,
+      96
+     ],
+     "content": [
+      112,
+      10,
+      64,
+      76
+     ]
+    },
+    {
+     "cell": [
+      192,
+      0,
+      96,
+      96
+     ],
+     "content": [
+      220,
+      13,
+      40,
+      70
+     ]
+    },
+    {
+     "cell": [
+      288,
+      0,
+      96,
+      96
+     ],
+     "content": [
+      324,
+      8,
+      23,
+      79
+     ]
+    },
+    {
+     "cell": [
+      384,
+      0,
+      96,
+      96
+     ],
+     "content": [
+      406,
+      14,
+      51,
+      68
+     ]
+    },
+    {
+     "cell": [
+      480,
+      0,
+      96,
+      96
+     ],
+     "content": [
+      507,
+      20,
+      41,
+      56
+     ]
+    }
+   ]
   },
   "intro/dust": {
    "count": 3,
-   "frameWidth": 256,
-   "frameHeight": 256,
-   "layout": "horizontal strip, frame i at x = i*frameWidth"
+   "cellWidth": 256,
+   "cellHeight": 256,
+   "padding": 15,
+   "anchor": "center",
+   "anchorInCell": [
+    128.0,
+    128.0
+   ],
+   "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+   "frames": [
+    {
+     "cell": [
+      0,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      89,
+      91,
+      78,
+      73
+     ]
+    },
+    {
+     "cell": [
+      256,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      311,
+      68,
+      145,
+      119
+     ]
+    },
+    {
+     "cell": [
+      512,
+      0,
+      256,
+      256
+     ],
+     "content": [
+      527,
+      35,
+      226,
+      186
+     ]
+    }
+   ]
   }
  },
  "placements": [

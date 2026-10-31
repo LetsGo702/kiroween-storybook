@@ -71,8 +71,8 @@ def main():
         "reuse": REUSE,
         "totals": {"desktopBytes": total, "phoneBytes": phone, "layers": len(layers)},
         "layers": layers,
-        "frames": {f"{sp}/{st}": {"count": n, "frameWidth": fw, "frameHeight": fh, "layout": "horizontal strip, frame i at x = i*frameWidth"}
-                   for st, (sp, n, fw, fh, _m, _a) in SHEETS.items()},
+        "frames": {f"{sp}/{st}": json.loads((P.PROC / sp / f"{st}.frames.json").read_text())
+                   for st, (sp, *_r) in SHEETS.items() if (P.PROC / sp / f"{st}.frames.json").exists()},
         "placements": PLACE,
         "flat": [{"spread": f"0{i}", "file": f"flat/F0{i}.webp", "width": 1024, "height": 512,
                   "portrait": f"flat/F0{i}-portrait.webp", "portraitWidth": 768, "portraitHeight": 1024,

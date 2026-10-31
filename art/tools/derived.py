@@ -274,7 +274,8 @@ def moths():
     P.finish("shared", row("shared", "moths"), sheet, True)
 
 
-SHEETS = {  # stem: (spread, n frames, frame w, frame h, mode, anchor)
+SHEETS = {  # stem: (spread, n frames, cell w, cell h, unused, anchor)  anchor: 'bottom' = feet on a shared baseline
+    "moths": ("shared", 4, 128, 128, "cut", "center"),
     "bats": ("hw", 4, 128, 128, "cut", "center"),
     "crow-perched": ("hw", 3, 256, 256, "cut", "bottom"),
     "crow-flying": ("hw", 3, 256, 256, "cut", "center"),
@@ -284,36 +285,75 @@ SHEETS = {  # stem: (spread, n frames, frame w, frame h, mode, anchor)
     "leaves": ("hw", 6, 96, 96, "cut", "center"),
     "dust": ("intro", 3, 256, 256, "cut", "center"),
 }
+SHEET_PAD = 8  # minimum empty px around every figure inside its cell
+
+
+def _blobs(alpha, n):
+    m = cv2.dilate((alpha > 0.15).astype(np.uint8), np.ones((7, 7), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    ids = sorted(range(1, k), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:n]
+    return lab, st, sorted(ids, key=lambda i: st[i, cv2.CC_STAT_LEFT])
 
 
 def sheet(stem):
-    """Row of n poses -> n x (fw x fh) frame strip. Blobs found by connected components (dilated so thin parts
-    join), the n largest kept and ordered left to right; one shared scale so poses stay registered."""
-    sp, n, fw, fh, mode, anchor = SHEETS[stem]
-    img, _ = P.prepare(P.SRC / sp / f"{stem}.png", mode, P.OVERRIDES.get(f"{sp}/{stem}", {}), fit_it=False)
-    a = np.asarray(img.getchannel("A"), np.float32) / 255
-    m = cv2.dilate((a > 0.08).astype(np.uint8), np.ones((7, 7), np.uint8))
-    k, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
-    blobs = sorted(range(1, k), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:n]
-    blobs = sorted(blobs, key=lambda i: st[i, cv2.CC_STAT_LEFT])
-    if len(blobs) < n:
-        print(f"  WARNING {stem}: found {len(blobs)} of {n} frames")
+    """Row of n poses -> strip of n fixed cells (cell i at x = i*cellW). Each figure is isolated on its own with
+    rembg birefnet-massive (run per figure crop, masked to that figure's blob so no neighbour can leak in),
+    edge colour unmixed from the white/transparent ground, one shared scale for all frames, >= SHEET_PAD px
+    empty padding inside every cell, and the anchor (baseline or centre) at the same cell position each frame."""
+    sp, n, fw, fh, _mode, anchor = SHEETS[stem]
+    raw = Image.open(P.SRC / sp / f"{stem}.png").convert("RGBA")
+    ra = np.asarray(raw.getchannel("A"), np.float32) / 255
+    white = Image.new("RGBA", raw.size, (255, 255, 255, 255)); white.alpha_composite(raw)
+    rgbw = white.convert("RGB")
+    if ra.min() < 0.5:   # generator gave real alpha: find figures from it
+        locate = ra
+    else:                # opaque on white: find figures with a quick general pass
+        locate = P.rembg_alpha(rgbw, "birefnet-general")
+    lab, st, ids = _blobs(locate, n)
+    if len(ids) < n:
+        raise SystemExit(f"{stem}: found {len(ids)} of {n} figures")
     crops = []
-    for i in blobs:
+    for i in ids:
         x, y, w, h = st[i, :4]
-        c = img.crop((x, y, x + w, y + h))
-        mask = Image.fromarray(((lab[y:y + h, x:x + w] == i) * 255).astype(np.uint8))
-        c.putalpha(Image.fromarray(np.minimum(np.asarray(c.getchannel("A")), np.asarray(mask))))
-        crops.append(c.crop(P.bbox(np.asarray(c.getchannel("A"), np.float32) / 255)))
-    pad = max(3, round(min(fw, fh) * 0.05))
+        mg = 40
+        x0, y0 = max(0, x - mg), max(0, y - mg)
+        x1, y1 = min(raw.width, x + w + mg), min(raw.height, y + h + mg)
+        sub = rgbw.crop((x0, y0, x1, y1))
+        am = P.rembg_alpha(sub, "birefnet-massive")
+        own = cv2.dilate((lab[y0:y1, x0:x1] == i).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32)
+        a = am * own
+        a = np.where(a < 0.04, 0, a)
+        if ra.min() < 0.5:  # generator alpha: intersect, and keep its straight (un-matted) colours
+            a = np.minimum(a, ra[y0:y1, x0:x1])
+            rgb = np.asarray(raw.crop((x0, y0, x1, y1)).convert("RGB"), np.float32) / 255
+        else:
+            rgb = P.unmix(np.asarray(sub, np.float32) / 255, a, np.array([1.0, 1.0, 1.0]))
+        rgb = P.bleed(rgb, a)
+        c = P.to_rgba(rgb, a)
+        crops.append(c.crop(P.bbox(a)))
+    pad = max(SHEET_PAD, round(min(fw, fh) * 0.06))
     s = min(min((fw - 2 * pad) / c.width, (fh - 2 * pad) / c.height) for c in crops)
     out = Image.new("RGBA", (fw * n, fh), (0, 0, 0, 0))
+    frames = []
     for j, c in enumerate(crops):
         c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS)
-        y = fh - pad - c.height if anchor == "bottom" else (fh - c.height) // 2
-        out.alpha_composite(c, (j * fw + (fw - c.width) // 2, y))
+        cx = j * fw + (fw - c.width) // 2
+        cy = fh - pad - c.height if anchor == "bottom" else (fh - c.height) // 2
+        out.alpha_composite(c, (cx, cy))
+        frames.append({"cell": [j * fw, 0, fw, fh], "content": [cx, cy, c.width, c.height]})
+    # hard guarantee: nothing inside the padding band of any cell
+    oa = np.asarray(out)[..., 3]
+    for j in range(n):
+        cell = oa[:, j * fw:(j + 1) * fw]
+        band = np.ones_like(cell, bool); band[pad:fh - pad, pad:fw - pad] = False
+        assert cell[band].max() == 0, f"{stem} frame {j} touches its padding"
     (P.PROC / sp).mkdir(parents=True, exist_ok=True)
     out.save(P.PROC / sp / f"{stem}.png")
+    ap = [fw / 2, fh - pad] if anchor == "bottom" else [fw / 2, fh / 2]
+    meta = {"count": n, "cellWidth": fw, "cellHeight": fh, "padding": pad, "anchor": anchor, "anchorInCell": ap,
+            "layout": "horizontal strip, frame i occupies [i*cellWidth, 0, cellWidth, cellHeight]; no overlap",
+            "frames": frames}
+    (P.PROC / sp / f"{stem}.frames.json").write_text(json.dumps(meta))
     P.finish(sp, row(sp, stem), out, True)
 
 

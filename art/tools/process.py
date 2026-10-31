@@ -193,7 +193,14 @@ def prepare(src, mode, ov, W=None, H=None, hinge="flat", fit_it=True):
             col, a = rgb, key_alpha(rgb, bg, *ov.get("key", [0.035, 0.10]))
             col = unmix(col, a, bg)
         else:  # cut
-            if has_alpha:
+            if has_alpha and ov.get("model"):  # re-isolate a generator cutout with a rembg model (halo fix)
+                white = Image.new("RGBA", im.size, (255, 255, 255, 255)); white.alpha_composite(im)
+                wrgb = np.asarray(white.convert("RGB"), np.float32) / 255
+                a = np.minimum(rembg_alpha(white.convert("RGB"), ov["model"]), a0)
+                if ov.get("erode"):
+                    a = cv2.erode(a, np.ones((3, 3), np.uint8), iterations=int(ov["erode"]))
+                col = rgb  # generator colours are straight (un-matted); keep them
+            elif has_alpha:
                 a = a0
                 col = rgb
             else:
