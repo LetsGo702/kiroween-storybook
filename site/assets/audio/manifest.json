@@ -594,6 +594,17 @@
     }
    ]
   },
+  "t-rotate": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Turn your phone sideways. The book only opens that way.",
+   "takes": [
+    {
+     "file": "voice/t-rotate.mp3",
+     "duration": 4.29
+    }
+   ]
+  },
   "t-turn": {
    "kind": "tutorial",
    "spread": "tutorial",
@@ -1065,5 +1076,5 @@
    ]
   }
  },
- "bytes": 7008751
+ "bytes": 7034933
 }

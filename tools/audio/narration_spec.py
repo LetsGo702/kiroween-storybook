@@ -82,6 +82,7 @@ def clips():
         ('t-grab-touch', 'See that little ghost? Grab it with your finger and drop it by the candle.'),
         ('t-done', 'Clever thing. You are ready. Now... the story begins.'),
         ('t-again', 'Back again? Shall I show you how, or shall we begin?'),
+        ('t-rotate', 'Turn your phone sideways. The book only opens that way.'),
     ]
     for cid, line in tutorial:
         items.append((cid, 'tutorial', 'tutorial', None, line, line, 1))
