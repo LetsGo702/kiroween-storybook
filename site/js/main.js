@@ -1,0 +1,580 @@
+// The Last House on the Page — book engine.
+// Native scroll is the single source of story position. Everything else
+// (light, drag, tilt, time) is decoration layered on a pure timeline.
+
+import { STORY, TITLE } from './story.js';
+import { SPREADS } from './scenes.js';
+import { SceneView } from './sceneview.js';
+import { loadManifest, resolve, url } from './assets.js';
+import { Audio } from './audio.js';
+import { clamp, seg, ease, lerp, smooth } from './timeline.js';
+
+const $ = (q) => document.querySelector(q);
+const html = document.documentElement;
+const stage = $('#stage'), rig = $('#rig'), book = $('#book'), scenesEl = $('#scenes');
+const copyEl = $('#copy'), pages = [...copyEl.querySelectorAll('.page')];
+const curl = $('#curl'), curlPaper = $('.curl-paper'), lightEl = $('#light');
+const enc = $('#enclosure'), sweep = $('#sweep'), turnShadow = $('#turnShadow');
+const groundL = $('.groundL'), dust = $('#dust');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TURN = 0.82;
+
+const params = new URLSearchParams(location.search);
+const st = {
+  vw: innerWidth, vh: innerHeight, mode: 'wide', tier: 'desktop', k: 1,
+  i: 0, p: 0, t: 0, lx: 0, ly: 0, lpx: 0, lpy: 0, tlx: 0, tly: 0, dx: 0, tdx: 0,
+  lastPointer: -1e9, tilt: null, sections: [], scrollY: 0, lastScrollT: 0, touching: false,
+  tween: null, knocks: [0, 0, 0], knockQueue: [], frameDts: [], low: false, glowRects: new Map(),
+  copyKey: '', prevI: 0, prevP: 0, cueT: {}, prevTurn: 0, frame: 0,
+};
+if (params.has('low')) st.low = true;
+
+// ------------------------------------------------------------------ paper texture (procedural, once)
+function paperTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#e8d8b3'; g.fillRect(0, 0, 256, 256);
+  const img = g.getImageData(0, 0, 256, 256), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 18;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.9;
+  }
+  g.putImageData(img, 0, 0);
+  g.globalAlpha = 0.05;
+  for (let i = 0; i < 70; i++) {
+    g.strokeStyle = Math.random() < 0.5 ? '#8a6b45' : '#fff8e6';
+    const x = Math.random() * 256, y = Math.random() * 256, dx = (Math.random() - 0.5) * 30, dy = (Math.random() - 0.5) * 30;
+    for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
+      g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + dx, y + oy + dy); g.stroke();
+    }
+  }
+  return `url(${c.toDataURL('image/jpeg', 0.82)})`;
+}
+
+// ------------------------------------------------------------------ story DOM (screen-reader copy + scroll length)
+function buildStory() {
+  const art = $('#story article');
+  STORY.forEach((s, i) => {
+    const sec = document.createElement('section');
+    sec.id = 'spread-' + s.id;
+    sec.setAttribute('aria-labelledby', 'h-' + s.id);
+    sec.innerHTML = `<div class="sr-copy"><h2 id="h-${s.id}">${i === 0 ? TITLE.join(' ') : s.heading}</h2>` +
+      s.paras.map((p) => `<p>${p}</p>`).join('') + `<p><em>${s.visual}</em></p>` + (s.margin ? `<p>${s.margin}</p>` : '') + '</div>';
+    art.appendChild(sec);
+    st.sections.push({ el: sec, top: 0, h: 0 });
+  });
+}
+
+function copyHTML(i, mode) {
+  const s = STORY[i];
+  let h = '';
+  if (i === 0) {
+    const G = resolve('G12');
+    h += G ? `<h2 class="title"><img alt="${TITLE.join(' ')}" src="${url(G, st.tier)}"></h2>`
+      : `<h2 class="title"><span>${TITLE[0]}</span><span>${TITLE[1]}</span></h2>`;
+  }
+  h += s.paras.map((p, j) => `<p class="ink${j === s.paras.length - 1 ? ' last' : ''}" data-j="${j}">${p}</p>`).join('');
+  if (s.margin) h += `<p class="margin">${s.margin}</p>`;
+  return h;
+}
+
+// ------------------------------------------------------------------ scenes
+const views = [];
+function buildScenes() {
+  SPREADS.forEach((def, i) => {
+    if (def.enclosure) { views.push(null); return; }
+    const v = new SceneView(def, i, { tier: st.tier });
+    v.root.hidden = true;
+    scenesEl.appendChild(v.root);
+    views.push(v);
+  });
+  // verso of each turning leaf shows the next book spread's left page
+  views.forEach((v, i) => {
+    if (!v) return;
+    const n = nextBook(i);
+    if (n == null) return;
+    v.setVerso(`<div class="vcopy">${copyHTML(n).replace(/class="ink[^"]*"/g, (m, o) => m)}</div>`, views[n].groundLeftStyle());
+  });
+}
+const nextBook = (i) => (i >= 7 ? null : i === 5 ? 7 : i === 6 ? 7 : i + 1);
+
+// ------------------------------------------------------------------ enclosure setup
+function setupEnclosure() {
+  const d = SPREADS[6];
+  const L = Object.fromEntries(d.layers.map((l) => [l.kind, resolve(l.a)]));
+  const img = (l, fallback) => (l ? url(l, st.tier) : fallback);
+  const ph = (shape, w, h, o) => import('./placeholders.js').then((m) => m.placeholder(shape, w, h, o));
+  (async () => {
+    enc.querySelector('.w-img').src = img(L.world, await ph('outside', 1024, 512));
+    enc.querySelector('.w-gate').style.backgroundImage = `url("${img(L.gate, await ph('gate', 768, 256))}")`;
+    enc.querySelector('.w-nib-front').src = img(L.nib, await ph('nib', 256, 384, {}));
+    enc.querySelector('.w-nib-back').src = img(L.nib, await ph('nib', 256, 384, {}));
+    enc.querySelector('.wl').style.backgroundImage = `url("${img(L.wallL, await ph('wall', 384, 512, {}))}")`;
+    enc.querySelector('.wr').style.backgroundImage = `url("${img(L.wallR, await ph('wall', 384, 512, { dark: true }))}")`;
+    enc.querySelector('.roof').style.backgroundImage = `url("${img(L.roof, await ph('roofUnder', 768, 384))}")`;
+  })();
+  enc.querySelector('.box').appendChild(enc.querySelector('.loop'));
+}
+
+// ------------------------------------------------------------------ layout
+function layout() {
+  const vw = (st.vw = innerWidth), vh = (st.vh = innerHeight);
+  const tall = vw / vh < 1.05 || vw < 700;
+  st.mode = tall ? 'tall' : 'wide';
+  html.classList.toggle('tall', tall);
+  html.classList.toggle('wide', !tall);
+  let k, tx, ty;
+  if (!tall) {
+    st.tilt0 = 46;
+    k = Math.min((vw * 0.9) / 2048, vh / 1300);
+    tx = vw / 2 - 1024 * k;
+    ty = vh * 0.6 - 560 * k;
+    rig.style.perspectiveOrigin = '50% 45%';
+  } else {
+    st.tilt0 = 38;
+    const panel = Math.round(vh * 0.4);
+    html.style.setProperty('--panel', panel + 'px');
+    const theatre = vh - panel;
+    k = Math.min((vw * 1.12) / 1024, (theatre * 0.98) / 1000);
+    tx = vw / 2 - 1500 * k;
+    ty = theatre * 0.6 - 560 * k;
+    rig.style.perspectiveOrigin = '75% 45%';
+  }
+  st.k = k;
+  const dh = vh * (tall ? 0.5 : 0.72), dw = dh * (tall ? 0.78 : 0.62);
+  enc.style.setProperty('--dh', dh.toFixed(0) + 'px');
+  enc.style.setProperty('--dw', dw.toFixed(0) + 'px');
+  enc.style.setProperty('--depth', '640px');
+  rig.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+  // scroll lengths
+  let y = 0;
+  st.sections.forEach((s, i) => {
+    const len = (SPREADS[i].len || 2.2) * (tall ? 1.15 : 1);
+    s.h = Math.round(len * vh);
+    s.el.style.height = s.h + 'px';
+    s.top = y;
+    y += s.h;
+  });
+  st.end = y;
+  book.style.transform = bookTransform(0, 0);
+  requestAnimationFrame(measure);
+}
+
+function bookTransform(lx, ly) {
+  const tilt = st.tilt0 + ly * 2;
+  return `rotateX(${tilt.toFixed(2)}deg) rotateY(${(lx * 2.5).toFixed(2)}deg)`;
+}
+
+function measure() {
+  const saved = book.style.transform;
+  book.style.transform = bookTransform(0, 0);
+  const r = $('.probe').getBoundingClientRect();
+  const rt = $('.probe-title').getBoundingClientRect();
+  const rc = $('.probe-corner').getBoundingClientRect();
+  book.style.transform = saved;
+  st.copyRect = r; st.titleRect = rt;
+  if (st.mode === 'wide') {
+    const fs = clamp(34 * st.k * 0.98, 16.5, 23);
+    html.style.setProperty('--fs', fs.toFixed(1) + 'px');
+  }
+  const cs = st.mode === 'tall' ? 64 : clamp(rc.width * 0.6, 60, 110);
+  curl.style.width = curl.style.height = cs + 'px';
+  st.curlBox = { x: rc.right - cs + 4, y: rc.bottom - cs + 2 };
+  if (st.mode === 'tall') st.curlBox = { x: st.vw - cs - 4, y: st.vh * 0.6 - cs - 6 };
+  curl.style.left = st.curlBox.x + 'px';
+  curl.style.top = st.curlBox.y + 'px';
+  st.copyKey = '';
+  st.glowDirty = true;
+}
+
+function placeCopy(i, card) {
+  copyEl.classList.toggle('card', !!card && st.mode === 'wide');
+  if (st.mode === 'tall') { copyEl.style.cssText = ''; return; }
+  if (card) {
+    const w = Math.min(st.vw * 0.36, 520);
+    copyEl.style.cssText = `left:${(st.vw * 0.04).toFixed(0)}px;top:auto;bottom:${(st.vh * 0.06).toFixed(0)}px;width:${w.toFixed(0)}px;height:auto;--fs:${clamp(st.vw / 75, 16, 20).toFixed(1)}px;font-size:var(--fs)`;
+    return;
+  }
+  const r = st.copyRect, rt = st.titleRect;
+  const top = i === 0 ? rt.top : r.top;
+  copyEl.style.cssText = `left:${r.left.toFixed(0)}px;top:${top.toFixed(0)}px;width:${r.width.toFixed(0)}px;height:${(r.bottom - top).toFixed(0)}px;`;
+  if (i === 0) copyEl.querySelectorAll('.title').forEach((t) => (t.style.fontSize = (rt.height * 0.36).toFixed(0) + 'px'));
+}
+
+// ------------------------------------------------------------------ position
+function locate(y) {
+  const S = st.sections;
+  for (let i = 0; i < S.length; i++) {
+    const s = S[i];
+    if (y < s.top + s.h || i === S.length - 1) return { i, p: clamp((y - s.top) / s.h) };
+  }
+  return { i: 0, p: 0 };
+}
+
+// ------------------------------------------------------------------ copy rendering
+function setCopy(i, card, alpha, p) {
+  const key = i + (card ? 'c' : '') + st.mode;
+  if (st.copyKey !== key) {
+    st.copyKey = key;
+    pages[0].innerHTML = copyHTML(i);
+    placeCopy(i, card);
+    st.inkEls = [...pages[0].querySelectorAll('p.ink')];
+    st.copyScroll = 0;
+  }
+  pages[0].style.opacity = alpha.toFixed(3);
+  // paragraphs ink themselves in as the construction rises (all present from the start)
+  const n = st.inkEls.length;
+  st.inkEls.forEach((e, j) => {
+    const th = 0.02 + (j / n) * 0.62;
+    const v = j === 0 || reduced ? 1 : 0.22 + 0.78 * seg(p, th, th + 0.06);
+    if (e._v !== v) { e._v = v; e.style.opacity = v.toFixed(2); e.style.filter = v < 0.99 ? `blur(${((1 - v) * 1.1).toFixed(2)}px)` : 'none'; }
+  });
+  if (st.mode === 'tall') {
+    const ph = copyEl.clientHeight - 30, ch = pages[0].scrollHeight;
+    const over = Math.max(0, ch - ph);
+    pages[0].style.transform = `translateY(${(-over * seg(p, 0.08, 0.74)).toFixed(1)}px)`;
+  } else pages[0].style.transform = '';
+}
+
+// ------------------------------------------------------------------ input
+function onPointerMove(e) {
+  st.lastPointer = performance.now();
+  st.tlx = e.clientX; st.tly = e.clientY;
+  if (st.drag && e.pointerId === st.drag.id) {
+    st.tdx = clamp((e.clientX - st.drag.x) / (st.vw * 0.35), -1, 1);
+  }
+}
+function initInput() {
+  addEventListener('pointermove', onPointerMove, { passive: true });
+  stage.addEventListener('pointerdown', (e) => {
+    st.drag = { id: e.pointerId, x: e.clientX };
+    st.touching = true;
+    st.lastPointer = performance.now();
+    st.tlx = e.clientX; st.tly = e.clientY;
+  });
+  const end = (e) => { if (st.drag && e.pointerId === st.drag.id) st.drag = null; st.touching = false; st.tdx = 0; };
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+  addEventListener('touchstart', () => { st.touching = true; cancelTween(); }, { passive: true });
+  addEventListener('touchend', () => { st.touching = false; st.lastScrollT = performance.now(); }, { passive: true });
+  addEventListener('wheel', cancelTween, { passive: true });
+  addEventListener('keydown', (e) => {
+    cancelTween();
+    if ((e.key === 'm' || e.key === 'M') && !e.target.closest('input,textarea')) {
+      const r = $('#sound');
+      r.value = +r.value > 0 ? 0 : 60;
+      r.dispatchEvent(new Event('input'));
+    }
+  });
+  addEventListener('scroll', () => { st.lastScrollT = performance.now(); }, { passive: true });
+
+  // the page corner: drag it toward the gutter to turn pages yourself
+  curl.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    cancelTween();
+    curl.setPointerCapture(e.pointerId);
+    st.curlDrag = { x: e.clientX, y: e.clientY, s: scrollY };
+  });
+  curl.addEventListener('pointermove', (e) => {
+    if (!st.curlDrag) return;
+    const d = (st.curlDrag.x - e.clientX) + (st.curlDrag.y - e.clientY) * 0.6;
+    scrollTo(0, st.curlDrag.s + d * 2);
+  });
+  const cend = () => { st.curlDrag = null; st.lastScrollT = performance.now(); };
+  curl.addEventListener('pointerup', cend);
+  curl.addEventListener('pointercancel', cend);
+
+  // tilt: decorative only, never requests permission
+  addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null) return;
+    st.tilt = { x: clamp(e.gamma / 25, -1, 1), y: clamp(((e.beta || 45) - 45) / 25, -1, 1), t: performance.now() };
+  });
+
+  // sound: first deliberate touch starts the paper; the ribbon sets volume
+  const range = $('#sound');
+  const ribbon = $('#ribbon');
+  range.addEventListener('input', () => {
+    const v = range.value / 100;
+    if (v > 0) Audio.start();
+    Audio.setVolume(v);
+    ribbon.classList.toggle('heard', v > 0);
+  });
+  const first = (e) => {
+    if (e.target === range) return;
+    removeEventListener('pointerup', first);
+    removeEventListener('keydown', first);
+    if (+range.value === 0) { range.value = 55; }
+    Audio.setVolume(range.value / 100);
+    Audio.start();
+    ribbon.classList.add('heard');
+  };
+  addEventListener('pointerup', first);
+  addEventListener('keydown', first);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) Audio.suspend(); else { Audio.resume(); last = performance.now(); }
+  });
+}
+
+// ------------------------------------------------------------------ the book turns its own pages
+function cancelTween() { st.tween = null; }
+function maybeSelfTurn(now) {
+  if (reduced || st.tween || st.touching || st.curlDrag || now - st.lastScrollT < 320) return;
+  const { i, p } = locate(scrollY);
+  if (i >= 7 || p <= TURN) return;
+  const t = (p - TURN) / (1 - TURN);
+  if (t < 0.04 || t > 0.985) return;
+  const S = st.sections[i];
+  const to = t > 0.3 ? S.top + S.h + 1 : S.top + S.h * TURN;
+  st.tween = { from: scrollY, to, t0: now, dur: 650 + 600 * Math.abs(to - scrollY) / (S.h * 0.18) };
+}
+function runTween(now) {
+  const w = st.tween;
+  if (!w) return;
+  const t = clamp((now - w.t0) / w.dur);
+  scrollTo(0, lerp(w.from, w.to, ease(t)));
+  if (t >= 1) { st.tween = null; st.lastScrollT = now; }
+}
+
+// ------------------------------------------------------------------ knocks
+function knock(at = 0) {
+  const now = performance.now() + at;
+  for (let j = 0; j < 3; j++) st.knockQueue.push(now + j * 340);
+  setTimeout(() => Audio.play('knock'), at);
+}
+function updateKnocks(now, dt) {
+  st.knocks = st.knocks.map((v) => Math.max(0, v - dt * 3.2));
+  st.knockQueue = st.knockQueue.filter((t) => {
+    if (now >= t) { const j = st.knocks.indexOf(Math.min(...st.knocks)); st.knocks[(st.kIdx = ((st.kIdx || 0) + 1) % 3)] = 1; return false; }
+    return true;
+  });
+}
+
+// ------------------------------------------------------------------ dust (at most a few slow fibres in the light)
+const motes = [];
+function initDust() {
+  const n = st.tier === 'phone' ? 7 : 14;
+  for (let i = 0; i < n; i++) motes.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, vx: (Math.random() - 0.5) * 0.004, vy: -0.002 - Math.random() * 0.006, ph: Math.random() * 6 });
+}
+function drawDust(dt) {
+  const c = dust, g = c.getContext('2d');
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  if (c.width !== Math.round(st.vw * dpr)) { c.width = Math.round(st.vw * dpr); c.height = Math.round(st.vh * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, st.vw, st.vh);
+  if (st.low || reduced) return;
+  for (const m of motes) {
+    m.x += m.vx * dt + Math.sin(st.t * 0.4 + m.ph) * 0.0004;
+    m.y += m.vy * dt;
+    if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
+    const px = m.x * st.vw, py = m.y * st.vh;
+    const d = Math.hypot(px - st.lpx, py - st.lpy) / Math.max(st.vw, st.vh);
+    const a = clamp(0.75 - d * 2.4) * 0.8 + 0.05;
+    g.fillStyle = `rgba(255,226,170,${a.toFixed(3)})`;
+    g.beginPath(); g.arc(px, py, m.r, 0, 6.283); g.fill();
+  }
+}
+
+// ------------------------------------------------------------------ frame
+let last = performance.now();
+const shown = new Set();
+function showScene(v, on) {
+  if (!v) return;
+  if (on && v.root.hidden) { v.root.hidden = false; v.hydrate(); st.glowDirty = true; }
+  if (!on && !v.root.hidden) v.root.hidden = true;
+}
+
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  st.t += dt;
+  st.frame++;
+  runTween(now);
+  maybeSelfTurn(now);
+
+  // light: pointer > tilt > candle wander
+  const idle = now - st.lastPointer > 4500;
+  let tx = st.tlx, ty = st.tly;
+  if (st.tilt && now - st.tilt.t < 1000 && idle) { tx = st.vw * (0.5 + st.tilt.x * 0.4); ty = st.vh * (0.45 + st.tilt.y * 0.35); }
+  else if (idle) { tx = st.vw * (0.62 + 0.18 * Math.sin(st.t * 0.23)); ty = st.vh * (0.36 + 0.1 * Math.sin(st.t * 0.31 + 1)); }
+  if (reduced) { tx = st.vw * 0.6; ty = st.vh * 0.4; }
+  st.lpx = smooth(st.lpx || tx, tx, dt, idle ? 1.5 : 7);
+  st.lpy = smooth(st.lpy || ty, ty, dt, idle ? 1.5 : 7);
+  st.lx = clamp((st.lpx / st.vw) * 2 - 1, -1, 1);
+  st.ly = clamp((st.lpy / st.vh) * 2 - 1, -1, 1);
+  st.dx = smooth(st.dx, reduced ? 0 : st.tdx, dt, st.drag ? 14 : 4);
+  lightEl.style.transform = `translate3d(${st.lpx.toFixed(1)}px, ${st.lpy.toFixed(1)}px, 0)`;
+
+  // story position
+  const y = scrollY;
+  const speed = Math.abs(y - st.scrollY) / st.vh / Math.max(dt, 0.008);
+  st.scrollY = y;
+  Audio.rustle(speed * 0.5);
+  const { i, p } = locate(y);
+  const turning = i < 7 && p > TURN;
+  const t = turning ? (p - TURN) / (1 - TURN) : 0;
+  const rot = reduced ? (t > 0.5 ? 1 : 0) : ease(seg(t, 0.2, 1));
+  const collapse = seg(t, 0, 0.2);
+
+  // sweeps: the passing paper leaf that hides the jump into / out of the house
+  let sw = 0;
+  if (i === 5 && turning) sw = seg(t, 0.35, 1);
+  if (i === 6 && turning) sw = seg(t, 0, 0.85);
+  const inHouse = (i === 5 && sw > 0.5) || (i === 6 && sw <= 0.5);
+  sweep.style.visibility = sw > 0 && sw < 1 && !reduced ? 'visible' : 'hidden';
+  if (sw > 0 && sw < 1) sweep.style.transform = `translateX(${(lerp(1.1, -1.45, ease(sw)) * st.vw).toFixed(0)}px) rotate(-7deg)`;
+
+  // which book spread is on the right leaf, and which (if any) is turning over it
+  let cur = i, curP = p, turnIdx = -1;
+  if (i === 6) { cur = 7; curP = 0; }
+  if (turning && i <= 5) { turnIdx = i; cur = nextBook(i); curP = 0; }
+  const bookOn = !inHouse;
+  rig.style.visibility = bookOn ? 'visible' : 'hidden';
+  enc.classList.toggle('on', inHouse || (i === 6));
+  enc.style.opacity = inHouse ? 1 : 0;
+
+  // scene visibility (current + turning + next for preload)
+  views.forEach((v, j) => showScene(v, bookOn && (j === cur || j === turnIdx)));
+  const pre = views[nextBook(cur)];
+  if (pre && !pre.hydrated) pre.hydrate();
+
+  const s = { p: reduced ? Math.max(curP, 0.8) : curP, lx: reduced ? 0 : st.lx, ly: reduced ? 0 : st.ly, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
+  if (bookOn) {
+    const vc = views[cur];
+    if (vc) {
+      vc.root.style.transform = 'translateZ(0px)';
+      vc.update(s);
+      if (st.glowDirty || st.frame % 30 === 0) { measureGlows(vc); st.glowDirty = false; }
+      vc.updateGlow(s, st.glowRects);
+    }
+    if (turnIdx >= 0) {
+      const vt = views[turnIdx];
+      const ps = reduced ? 0.8 : p;
+      vt.root.style.transform = `translateZ(2px) rotateY(${(-180 * rot).toFixed(2)}deg)`;
+      vt.update({ ...s, p: ps, k: 1 - collapse });
+      vt.updateGlow({ ...s, k: 1 - collapse }, st.glowRects);
+      vt.turnShade.style.opacity = (Math.sin(rot * Math.PI) * 0.9).toFixed(3);
+      turnShadow.style.opacity = (Math.sin(rot * Math.PI) * (1 - rot) * 1.4).toFixed(3);
+    } else turnShadow.style.opacity = 0;
+    // left leaf ground: the spread whose left page is showing
+    const leftIdx = turnIdx >= 0 ? turnIdx : cur;
+    const gl = views[leftIdx] && views[leftIdx].groundLeftStyle();
+    if (groundL._g !== gl) { groundL._g = gl; groundL.style.backgroundImage = gl || 'none'; }
+    book.style.transform = bookTransform(reduced ? 0 : st.lx * 0.6 + st.dx * 0.5, reduced ? 0 : st.ly * 0.5);
+  }
+
+  // enclosure (spread 07)
+  if (enc.classList.contains('on')) updateEnclosure(i === 6 ? p : 0, s);
+
+  // copy
+  if (inHouse) setCopy(6, true, 1, i === 6 ? p : 0);
+  else if (turnIdx >= 0) {
+    if (rot < 0.5) setCopy(turnIdx, false, 1 - seg(rot, 0.36, 0.5), 1);
+    else setCopy(cur, false, st.mode === 'tall' ? seg(rot, 0.5, 0.7) : seg(rot, 0.985, 1), 0);
+  } else if (i === 6) setCopy(7, false, seg(sw, 0.5, 0.75), 0);
+  else setCopy(cur, false, 1, curP);
+
+  // page corner: lifts as the turn approaches, waves once in a while when idle
+  const idleWave = now - st.lastScrollT > 5000 && i < 7 ? Math.max(0, Math.sin(st.t * 1.6)) ** 8 : 0;
+  const lift = turning ? 0 : seg(p, 0.6, TURN) * 0.7 + idleWave * 0.6 + (st.curlDrag ? 0.5 : 0) + 0.12;
+  curlPaper.style.transform = `scale(${(0.55 + lift * 0.9).toFixed(3)})`;
+  curl.style.opacity = turning || inHouse || i === 7 ? 0 : 1;
+  curl.style.pointerEvents = turning || i === 7 ? 'none' : 'auto';
+
+  // knocks: idle knocking on the title, the ending knocks back
+  updateKnocks(now, dt);
+  if (i === 0 && p < 0.1 && !st.tween) {
+    st.nextIdleKnock ??= now + 1600;
+    if (now > st.nextIdleKnock) { knock(); st.nextIdleKnock = now + 9000; }
+  }
+  if (i === 7 && p > 0.64 && p < 0.95) {
+    if (st.prevI !== 7 || st.prevP <= 0.64) { knock(); st.nextEndKnock = now + 8000; }
+    else if (now > (st.nextEndKnock || 0)) { knock(); st.nextEndKnock = now + 8000; }
+  }
+
+  // sound cues: forward threshold crossings, 250 ms debounce
+  if (st.prevI === i && p > st.prevP) {
+    for (const c of SPREADS[i].cues || []) {
+      if (st.prevP < c.at && p >= c.at && now - (st.cueT[i + ':' + c.at] || 0) > 250) {
+        st.cueT[i + ':' + c.at] = now;
+        if (c.snd !== 'knock') Audio.play(c.snd);
+      }
+    }
+  }
+  const tNow = turning ? t : 0;
+  if ((st.prevTurn < 0.22 && tNow >= 0.22) || (st.prevTurn > 0.8 && tNow <= 0.8 && tNow > 0)) Audio.play('page');
+  st.prevTurn = tNow;
+  st.prevI = i; st.prevP = p;
+
+  drawDust(dt * 60);
+  monitor(dt, speed);
+  requestAnimationFrame(frame);
+}
+
+function measureGlows(v) {
+  st.glowRects = new Map();
+  for (const g of v.glows) {
+    const r = g.el.getBoundingClientRect();
+    st.glowRects.set(g, { x: r.left, y: r.top, w: r.width, h: r.height });
+  }
+}
+
+function updateEnclosure(p, s) {
+  const u = reduced ? 1 : ease(seg(p, 0.0, 0.42));
+  const sc = lerp(0.62, 1.08, u);
+  const room = enc.querySelector('.room');
+  room.style.transform = `translate(${(s.lx * 16).toFixed(1)}px, ${(s.ly * 10).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+  const world = enc.querySelector('.world');
+  world.style.transform = `translate(${(-s.lx * 28).toFixed(1)}px, ${(-s.ly * 14).toFixed(1)}px) scale(${lerp(0.82, 1.06, u).toFixed(3)})`;
+  const turn = ease(seg(p, 0.32, 0.46));
+  const nib = enc.querySelector('.w-nib');
+  nib.style.transform = `rotateY(${(180 - 180 * turn).toFixed(1)}deg) translateY(${(Math.sin(st.t * 1.4) * 2).toFixed(1)}px)`;
+  enc.querySelector('.w-nib-shadow').style.transform = `scaleX(${(0.6 + 0.4 * u).toFixed(2)}) skewX(-30deg)`;
+  const loop = enc.querySelector('.loop-thread');
+  loop.style.opacity = seg(p, 0.55, 0.7).toFixed(2);
+  loop.style.strokeDashoffset = (-(seg(p, 0.55, 1) * 12)).toFixed(2);
+}
+
+// ------------------------------------------------------------------ adaptive quality
+function monitor(dt, speed) {
+  if (st.low) return;
+  if (speed > 0.05 || st.tween) st.frameDts.push(dt * 1000);
+  if (st.frameDts.length >= 120) {
+    const a = st.frameDts.slice().sort((x, y) => x - y);
+    const med = a[a.length >> 1];
+    st.frameDts.length = 0;
+    if (med > 25) { st.low = true; html.classList.add('low'); }
+  }
+}
+
+// ------------------------------------------------------------------ boot
+async function boot() {
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  st.tier = Math.min(innerWidth, innerHeight) < 600 || coarse ? 'phone' : 'desktop';
+  if (params.get('tier')) st.tier = params.get('tier');
+  document.documentElement.style.setProperty('--paper', paperTexture());
+  buildStory();
+  await loadManifest();
+  const desk = resolve('G01');
+  if (desk) { $('#desk').style.backgroundImage = `url("${url(desk, st.tier)}")`; $('#desk').classList.add('art'); }
+  const leafLA = resolve('G03'), leafRA = resolve('G04');
+  if (leafLA) $('#leafL').style.backgroundImage = `url("${url(leafLA, st.tier)}")`;
+  if (leafRA) $('#leafR').style.backgroundImage = `url("${url(leafRA, st.tier)}")`;
+  buildScenes();
+  setupEnclosure();
+  layout();
+  initInput();
+  initDust();
+  st.lpx = st.vw * 0.62; st.lpy = st.vh * 0.36; st.tlx = st.lpx; st.tly = st.lpy;
+  addEventListener('resize', () => { clearTimeout(st.rz); st.rz = setTimeout(layout, 120); });
+  if (params.has('y')) scrollTo(0, +params.get('y'));
+  if (params.has('at')) {
+    // debug/QA: ?at=3.5 jumps to spread index 3, progress .5
+    const a = +params.get('at'), ii = Math.floor(a), S = st.sections[ii];
+    if (S) scrollTo(0, S.top + (a - ii) * S.h);
+  }
+  html.classList.add('ready');
+  requestAnimationFrame(frame);
+  window.__book = { st, views, locate };
+}
+boot();
