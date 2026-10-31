@@ -80,6 +80,8 @@ def hands_run(pw, w, h, label):
     while time.time() < end:
         s = pg.evaluate(PROBE)
         spreads_seen.add(s['i'])
+        if s['mode'] == 'swipe' and cur_grab is not None:
+            cur_grab['converted'] = True
         if s['mode'] == 'grab':
             if cur_grab is None:
                 cur_grab = {'spread': s['i'], 'peak': 0, 'inside': None, 'hand_on': True}
@@ -100,7 +102,7 @@ def hands_run(pw, w, h, label):
     swipes_back = sum(1 for e in ev if e == 'swipe -1')
     page_pinches = sum(1 for e in ev if e == 'pinch page')
     popup_pinches = sum(1 for e in ev if e == 'pinch popup')
-    book_grabs = [g for g in grabs if g['spread'] != 6]
+    book_grabs = [g for g in grabs if g['spread'] != 6 and not g.get('converted')]
     ok_grabs = [g for g in book_grabs if g['peak'] >= 0.5]
     on_screen = [g for g in book_grabs if g['inside'] is not None]
     res = {
@@ -116,6 +118,7 @@ def hands_run(pw, w, h, label):
         'popup_fully_on_screen_rate': round(sum(1 for g in on_screen if g['inside'] >= 0.98) / len(on_screen), 2) if on_screen else None,
         'worst_popup_inside': round(min((g['inside'] for g in on_screen), default=1), 3),
         'ghost_hand_on_screen': all(g['hand_on'] for g in grabs),
+        'offscreen_spreads': sorted({g['spread'] + 1 for g in on_screen if g['inside'] < 0.98}),
         'errors': errs[:5],
     }
     c.close(); b.close()
@@ -139,7 +142,8 @@ def scroll_run(pw, w, h, label, kind):
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
-    pg.goto(BASE + '?nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(800)
+    pg.goto(BASE + '?nocam=1'); pg.wait_for_function('window.__book')
+    pg.wait_for_function('!window.__book.Intro.state().active', timeout=30000); pg.wait_for_timeout(500)  # a first-timer watches the intro
     cdp = c.new_cdp_session(pg)
     t0 = time.time(); n = 0; first = None; corner_ok = None; back_ok = None
     # 1. the page corner: a tap (touch) or a drag (mouse) must turn to spread 2
@@ -173,6 +177,58 @@ def scroll_run(pw, w, h, label, kind):
     back_ok = pg.evaluate('window.__book.locate(scrollY).i') == 4
     res = {'run': kind, 'viewport': f'{w}x{h}', 'label': label, 'completed': bool(done), 'inputs': n,
            'seconds': round(time.time() - t0, 1), 'corner_turn_ok': corner_ok, 'back_corner_ok': back_ok, 'errors': errs[:5]}
+    c.close(); b.close()
+    return res
+
+
+LAYOUT_PROBE = '''() => {
+  const B = window.__book, vw = innerWidth, vh = innerHeight, r = B.locate(scrollY);
+  const inV = (q, m = 0) => q.left >= -m && q.top >= -m && q.right <= vw + m && q.bottom <= vh + m;
+  // prose: every paragraph of the current passage fully visible (not clipped by the leaf, panel or mask)
+  const copy = document.querySelector('#copy'), cr = copy.getBoundingClientRect();
+  const st = getComputedStyle(copy), clipBox = st.overflow === 'hidden' ? cr : { left: 0, top: 0, right: vw, bottom: vh };
+  const paras = [...document.querySelectorAll('#copy .page.a p')];
+  const clipped = paras.filter((p) => { const q = p.getBoundingClientRect(); return q.bottom > Math.min(clipBox.bottom - 6, vh) || q.top < Math.max(clipBox.top, 0) || q.right > vw; }).length;
+  const hint = [...document.querySelectorAll('#margin p')].map((p) => p.getBoundingClientRect()).filter((q) => q.width > 0);
+  const hintOk = hint.every((q) => inV(q));
+  const v = B.views[r.i]; let box = null;
+  if (v) for (const el of v.root.querySelectorAll('.piece > .face.front > img.art:not(.shade), .piece > .face.front > .sheet')) {
+    const q = el.getBoundingClientRect(); if (q.width < 2) continue;
+    box = box ? { l: Math.min(box.l, q.left), t: Math.min(box.t, q.top), r: Math.max(box.r, q.right), b: Math.max(box.b, q.bottom) } : { l: q.left, t: q.top, r: q.right, b: q.bottom };
+  }
+  const popOk = !box || (box.l >= -2 && box.t >= -2 && box.r <= vw + 2 && box.b <= vh + 2);
+  return { i: r.i, paras: paras.length, clipped, hintOk, popOk, box, counts: B.Fx.counts(), sheets: document.querySelectorAll('.piece .sheet').length, moths: document.querySelectorAll('canvas#dust').length };
+}'''
+
+
+def layout_run(pw, w, h, label):
+    # prose not clipped, hint on screen, open pop-up on screen, for every spread; sprite/particle systems
+    # are created exactly once and survive resize + orientation change without duplicating
+    b = pw.chromium.launch(channel='chrome', headless=True)
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=min(w, h) < 1100, is_mobile=min(w, h) < 600)
+    pg = c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '?nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(900)
+    fails = []
+    shots = OUT / 'layout'; shots.mkdir(exist_ok=True)
+    for k in range(8):
+        if k == 6: continue
+        for p in (0.15, 0.7):
+            pg.evaluate(f'(() => {{ const B = window.__book, S = B.st.sections[{k}]; B.st.tween = null; B.st.lastScrollT = performance.now() + 1e9; scrollTo(0, S.top + S.h * {p}); }})()')
+            pg.wait_for_timeout(900)
+            r = pg.evaluate(LAYOUT_PROBE)
+            if r['clipped'] and p == 0.7: fails.append(f'spread {k + 1}: {r["clipped"]} paragraph(s) clipped')
+            if not r['hintOk']: fails.append(f'spread {k + 1} p{p}: margin hint off screen')
+            if not r['popOk'] and p == 0.7: fails.append(f'spread {k + 1}: pop-up off screen {r["box"]}')
+        pg.screenshot(path=str(shots / f'{w}x{h}_s{k + 1}.png'))
+    c0 = pg.evaluate(LAYOUT_PROBE)
+    pg.set_viewport_size({'width': h, 'height': w}); pg.wait_for_timeout(800)
+    pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(800)
+    c1 = pg.evaluate(LAYOUT_PROBE)
+    stable = lambda c: (c['counts']['moths'], c['counts']['embers'], c['counts']['inits'], c['sheets'], c['moths'])
+    dup = stable(c0) != stable(c1) or c1['counts']['inits'] != 1 or c1['moths'] != 1
+    res = {'run': 'layout', 'viewport': f'{w}x{h}', 'label': label, 'problems': fails, 'systems_after_rotate_ok': not dup,
+           'counts': c1['counts'], 'errors': errs[:5]}
     c.close(); b.close()
     return res
 
@@ -217,6 +273,8 @@ if __name__ == '__main__':
             r = audio_run(pw); results.append(r); print(json.dumps(r), flush=True)
         for w, h, label in SIZES:
             if ONLY == 'audio': break
+            if ONLY in (None, 'layout'):
+                r = layout_run(pw, w, h, label); results.append(r); print(json.dumps(r), flush=True)
             if ONLY in (None, 'hands'):
                 r = hands_run(pw, w, h, label); results.append(r); print(json.dumps(r), flush=True)
             if ONLY in (None, 'touch') and (w < 1400):

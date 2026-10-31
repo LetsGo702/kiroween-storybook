@@ -238,7 +238,7 @@ html.tall .ribbon.heard input { height: 64px; opacity: .65; }
 
 /* short landscape (phones on their side): the reading leaf runs down the left */
 html.side #copy { left: 0; top: 0; bottom: 0; width: var(--panelW, 320px); padding: 16px 16px 14px max(16px, env(safe-area-inset-left));
-  font-size: 15.5px; line-height: 1.42; background: var(--paper); background-size: 512px 512px; box-shadow: 18px 0 30px rgba(0,0,0,.5); overflow: hidden;
+  font-size: var(--sideFs, 15.5px); line-height: 1.38; background: var(--paper); background-size: 512px 512px; box-shadow: 18px 0 30px rgba(0,0,0,.5); overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
 html.side #copy .page { left: max(16px, env(safe-area-inset-left)); right: 16px; top: 14px; }
 html.side #copy .title img { width: 70%; }

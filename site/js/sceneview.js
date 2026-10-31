@@ -283,7 +283,7 @@ export class SceneView {
       const amp = (BAND_AMP[n.band] || 0) * 1.6 * k;
       tx += (s.lx * 0.6 + s.dx) * amp;
       ty += s.ly * amp * 0.35;
-      if (s.pop) tz += s.pop * (40 + (n.band || 0) * 34) * k;
+      if (s.pop) tz += s.pop * (16 + (n.band || 0) * 12) * k;
     }
     const sx = 1 + ((a.sx ?? 1) - 1) * k, sy = 1 + ((a.sy ?? 1) - 1) * k;
     n.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,${((top ? n.z : n.z * k) + tz).toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)` + (sx !== 1 || sy !== 1 ? ` scale(${sx.toFixed(3)},${sy.toFixed(3)})` : '');

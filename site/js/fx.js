@@ -13,10 +13,27 @@ let cv, g, pool, pg, W = 0, H = 0, dpr = 1, tier = 'desktop';
 const embers = [], blooms = [], crawlers = [];
 const moth = { x: 0, y: 0, vx: 0, vy: 0, a: 0, flap: 0, seed: Math.random() * 10, rest: 0 };
 
-let silImg = null, mothImg = null;
+let silImg = null, mothImg = null, mothFrames = null;
+// cut an n-frame horizontal strip into separate padded canvases (+ a soft dark silhouette for shadows)
+export function cutFrames(img, n) {
+  const fw = Math.floor(img.naturalWidth / n), fh = img.naturalHeight, pad = 2;
+  return Array.from({ length: n }, (_, k) => {
+    const art = document.createElement('canvas'); art.width = fw + pad * 2; art.height = fh + pad * 2;
+    // inset the source rect by 1px so sampling never reaches the next frame
+    art.getContext('2d').drawImage(img, k * fw + 1, 1, fw - 2, fh - 2, pad + 1, pad + 1, fw - 2, fh - 2);
+    const sh = document.createElement('canvas'); sh.width = art.width; sh.height = art.height;
+    const c = sh.getContext('2d');
+    c.drawImage(art, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#140c12'; c.fillRect(0, 0, sh.width, sh.height);
+    return { art, shadow: sh };
+  });
+}
+export const counts = () => ({ moths: 1, embers: embers.length, blooms: blooms.length, crawlers: crawlers.length, inits: initCount });
+let initCount = 0;
 function loadImg(src) { if (!src) return null; const i = new Image(); i.decoding = 'async'; i.src = src; return i; }
 export function init(canvas, opts) {
+  if (cv) return; // one moth, one ember system, whatever happens on resize/orientation change
   cv = canvas; g = cv.getContext('2d');
+  initCount++;
   silImg = loadImg(opts.silhouette); mothImg = loadImg(opts.moths);
   tier = opts.tier;
   pool = document.createElement('canvas');
@@ -164,17 +181,16 @@ function drawMoth(dt, s) {
   const f = Math.abs(Math.sin(m.flap));
   const sz = (tier === 'phone' ? 0.8 : 1) * (0.25 + 0.75 * R);
   // its shadow falls on the page, away from the candle
-  const sx = m.x + (m.x - s.lpx) * 0.35 + 14, sy = m.y + (m.y - s.lpy) * 0.35 + 24;
+  const sx = m.x + (m.x - s.lpx) * 0.1 + 6, sy = m.y + (m.y - s.lpy) * 0.1 + 12;
   if (mothImg && mothImg.complete && mothImg.naturalWidth) {
-    const fr = Math.floor((m.flap / Math.PI) * 2) % 4, fw = mothImg.naturalWidth / 4, fh = mothImg.naturalHeight;
-    const S = 44 * sz;
-    for (const pass of [0, 1]) {
-      g.save();
-      g.translate(pass ? m.x : sx, pass ? m.y : sy); g.rotate(m.a);
-      if (!pass) { g.globalAlpha = 0.2; g.filter = tier === 'phone' ? 'brightness(0)' : 'brightness(0) blur(3px)'; }
-      g.drawImage(mothImg, fr * fw, 0, fw, fh, -S / 2, -S / 2, S * (pass ? 1 : 1.25), S * (pass ? 1 : 1.25));
-      g.restore();
-    }
+    // frames are cut once into their own canvases (no neighbouring-frame bleed when scaled), and the
+    // shadow is a pre-made silhouette, so no canvas filter is needed (Safari ignores ctx.filter)
+    if (!mothFrames) mothFrames = cutFrames(mothImg, 4);
+    const fr = Math.floor((m.flap / Math.PI) * 2) % 4, S = 44 * sz, F = mothFrames[fr];
+    g.save(); g.translate(sx, sy); g.rotate(m.a); g.globalAlpha = tier === "phone" ? 0.07 : 0.1;
+    g.drawImage(F.shadow, -S * 0.62, -S * 0.62, S * 1.25, S * 1.25); g.restore();
+    g.save(); g.translate(m.x, m.y); g.rotate(m.a);
+    g.drawImage(F.art, -S / 2, -S / 2, S, S); g.restore();
     return;
   }
   for (const pass of [0, 1]) {
@@ -182,7 +198,7 @@ function drawMoth(dt, s) {
     g.translate(pass ? m.x : sx, pass ? m.y : sy);
     g.rotate(m.a);
     g.scale(sz * (pass ? 1 : 1.25), sz * (pass ? 1 : 1.25));
-    if (!pass) { g.globalAlpha = 0.18; g.filter = tier === 'phone' ? 'none' : 'blur(3px)'; }
+    if (!pass) { g.globalAlpha = 0.14; }
     g.fillStyle = pass ? '#2a2229' : '#140c12';
     for (const side of [-1, 1]) {
       g.save();

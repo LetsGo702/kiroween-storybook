@@ -169,6 +169,20 @@ function layout() {
     const panelW = Math.round(clamp(vw * 0.36, 250, 420));
     st.panelW = panelW;
     html.style.setProperty('--panelW', panelW + 'px');
+    // the whole passage fits the side leaf: shrink the type a little before anything is cut off
+    const probe = document.createElement('div');
+    probe.className = 'page';
+    probe.style.cssText = `position:absolute;visibility:hidden;left:16px;width:${panelW - 32}px;top:0;`;
+    copyEl.appendChild(probe);
+    let fsz = 15.5;
+    for (; fsz > 12.5; fsz -= 0.5) {
+      probe.style.fontSize = fsz + 'px'; probe.style.lineHeight = '1.38';
+      let need = 0;
+      for (let j = 0; j < STORY.length; j++) { probe.innerHTML = copyHTML(j); need = Math.max(need, probe.scrollHeight); }
+      if (need <= vh - 34) break;
+    }
+    probe.remove();
+    html.style.setProperty('--sideFs', fsz + 'px');
     const theatreW = vw - panelW;
     // the right leaf plus the height pop-ups rise into, with a margin all round for the ghost hand
     k = Math.min((theatreW * 0.8) / 1024, vh / 1650);
@@ -193,6 +207,7 @@ function layout() {
     probe.remove();
     const panel = Math.round(clamp(need + 44, vh * 0.36, vh * 0.54));
     html.style.setProperty('--panel', panel + 'px');
+    st.panel = panel;
     const theatre = vh - panel;
     k = Math.min((vw * 1.12) / 1024, (theatre * 0.98) / 1000);
     tx = vw / 2 - 1500 * k;
@@ -217,12 +232,44 @@ function layout() {
   });
   st.end = y;
   book.style.transform = bookTransform(0, 0);
-  requestAnimationFrame(measure);
+  st.cam = null;
+  requestAnimationFrame(() => { computeFrames(); measure(); });
 }
 
 function bookTransform(lx, ly) {
   const tilt = st.tilt0 + ly * 2;
   return `rotateX(${tilt.toFixed(2)}deg) rotateY(${(lx * 2.5).toFixed(2)}deg)`;
+}
+
+// Measure every spread's fully open, fully pulled construction once per layout (invisible: done
+// synchronously between frames) and derive the camera framing that keeps it inside the safe area.
+function computeFrames() {
+  const vw = st.vw, vh = st.vh, saveRig = rig.style.transform, saveBook = book.style.transform;
+  rig.style.transform = st.rigBase; book.style.transform = bookTransform(0, 0);
+  const leafR = $('#leafR').getBoundingClientRect(), leafL = $('#leafL').getBoundingClientRect();
+  let safe;
+  if (st.mode === 'wide') safe = { l: vw * 0.03, r: vw * 0.97, t: vh * 0.04, b: vh - 58 };
+  else if (st.mode === 'side') safe = { l: st.panelW + 14, r: vw - 64, t: 10, b: vh - 34 };
+  else safe = { l: 10, r: vw - 10, t: 12, b: vh - st.panel - 30 };
+  const zmax = st.mode === 'wide' ? 1.3 : st.mode === 'side' ? 1.9 : 1.4;
+  st.frames = views.map((v) => {
+    if (!v) return null;
+    const wasHidden = v.root.hidden;
+    v.root.hidden = false; v.root.style.transform = 'translateZ(0px)';
+    v.update({ p: 0.66, pop: 1, lx: 0, ly: 0, t: 0, k: 1, dx: 0, knocks: [0, 0, 0], knock: 0, dt: 0 });
+    let b = { l: leafR.left, t: leafR.top, r: leafR.right, b: leafR.bottom };
+    if (st.mode === 'wide') b = { l: Math.min(b.l, leafL.left), t: Math.min(b.t, leafL.top), r: b.r, b: Math.max(b.b, leafL.bottom) };
+    for (const el of v.root.querySelectorAll('.piece > .face.front > img.art:not(.shade), .piece > .face.front > .sheet')) {
+      const q = el.getBoundingClientRect();
+      if (q.width < 2 || q.height < 2) continue;
+      b.l = Math.min(b.l, q.left); b.t = Math.min(b.t, q.top); b.r = Math.max(b.r, q.right); b.b = Math.max(b.b, q.bottom);
+    }
+    v.root.hidden = wasHidden;
+    const z = clamp(Math.min((safe.r - safe.l) / (b.r - b.l), (safe.b - safe.t) / (b.b - b.t)), 0.45, zmax);
+    const ox = (safe.l + safe.r) / 2 - z * (b.l + b.r) / 2, oy = (safe.t + safe.b) / 2 - z * (b.t + b.b) / 2;
+    return { z, ox, oy, box: b, safe };
+  });
+  rig.style.transform = saveRig; book.style.transform = saveBook;
 }
 
 function measure() {
@@ -238,7 +285,7 @@ function measure() {
   book.style.transform = saved;
   st.copyRect = r; st.titleRect = rt;
   if (st.mode === 'wide') {
-    const fs = clamp(32 * st.k, 17, 23);
+    const fs = clamp(32 * st.k * (st.cam ? st.cam.z : 1), 17, 23);
     html.style.setProperty('--fs', fs.toFixed(1) + 'px');
   }
   const cs = st.mode === 'tall' ? 76 : clamp(rc.width * 0.75, 84, 130);
@@ -246,8 +293,8 @@ function measure() {
   st.curlBox = { x: rc.right - cs + 4, y: rc.bottom - cs + 2 };
   if (st.mode === 'tall') st.curlBox = { x: st.vw - cs - 4, y: st.vh * 0.6 - cs - 6 };
   curl.style.left = st.curlBox.x + 'px';
-  if (st.mode === 'wide') marginEl.style.cssText = `right:${(st.vw - st.curlBox.x + 10).toFixed(0)}px;top:${(rc.bottom + 6).toFixed(0)}px;`;
-  else marginEl.style.cssText = `right:${(cs + 14)}px;top:${(st.curlBox.y + cs - 44).toFixed(0)}px;`;
+  if (st.mode === 'wide') marginEl.style.cssText = `right:${Math.max(10, st.vw - st.curlBox.x + 10).toFixed(0)}px;top:${Math.min(st.vh - 48, rc.bottom + 6).toFixed(0)}px;`;
+  else marginEl.style.cssText = `right:${(cs + 14)}px;top:${Math.min(st.vh - 50, st.curlBox.y + cs - 44).toFixed(0)}px;`;
   curl.style.top = st.curlBox.y + 'px';
   const rb = $('#leafL').getBoundingClientRect(), rr = $('#leafR').getBoundingClientRect();
   const sb = $('#stitches');
@@ -259,7 +306,8 @@ function measure() {
   curlBack.style.top = (st.mode === 'wide' ? rl.bottom - cs + 2 : st.curlBox.y) + 'px';
   const rr2 = $('#leafR').getBoundingClientRect();
   st.leafC = { x: rr2.left + rr2.width / 2, y: rr2.top + rr2.height * 0.35 };
-  st.copyKey = '';
+  const ck2 = [r.left, r.top, r.width].map((v) => Math.round(v)).join();
+  if (ck2 !== st.copyGeom) { st.copyGeom = ck2; st.copyKey = ''; }
   st.glowDirty = true;
 }
 
@@ -363,14 +411,15 @@ function initInput() {
     scrollTo(0, st.curlDrag.s + d * 2);
   });
   const cend = (e) => {
-    if (st.curlDrag && e && e.type === 'pointerup' && Math.hypot(e.clientX - st.curlDrag.x, e.clientY - st.curlDrag.y) < 6) turnBy(1);
+    // a tap, or a real drag of the corner toward the gutter, turns the page; a tiny wobble does nothing
+    if (st.curlDrag && e && e.type === 'pointerup') { const d = Math.hypot(e.clientX - st.curlDrag.x, e.clientY - st.curlDrag.y); if (d < 6 || d > 40) { const from = st.curlDrag.s; st.curlDrag = null; scrollTo(0, from); turnBy(1); } }
     st.curlDrag = null; st.lastScrollT = performance.now();
   };
   // the left corner turns back
   curlBack.addEventListener('pointerdown', (e) => { e.stopPropagation(); cancelTween(); curlBack.setPointerCapture(e.pointerId); st.backDrag = { x: e.clientX, y: e.clientY, s: scrollY }; });
   curlBack.addEventListener('pointermove', (e) => { if (!st.backDrag) return; const d = (e.clientX - st.backDrag.x) + (st.backDrag.y - e.clientY) * 0.3; scrollTo(0, st.backDrag.s - d * 2); });
   const bend = (e) => {
-    if (st.backDrag && e.type === 'pointerup' && Math.hypot(e.clientX - st.backDrag.x, e.clientY - st.backDrag.y) < 6) turnBy(-1);
+    if (st.backDrag && e.type === 'pointerup') { const d = Math.hypot(e.clientX - st.backDrag.x, e.clientY - st.backDrag.y); if (d < 6 || d > 40) { const from = st.backDrag.s; st.backDrag = null; scrollTo(0, from); turnBy(-1); } }
     st.backDrag = null; st.lastScrollT = performance.now();
   };
   curlBack.addEventListener('pointerup', bend);
@@ -552,19 +601,22 @@ function frame(now) {
   const zs = i === 6 ? lerp(0.55, 1, ease(seg(zout, 0.3, 1))) : 1 + 2.2 * zin * zin;
   st.grabZ = smooth(st.grabZ || 0, Hands.mode === 'grab' && !reduced ? 1 : 0, dt, 3);
   const endZ = i === 7 && !reduced ? 1 + 0.45 * ease(seg(p, 0.84, 0.99)) : 1;
-  const pz = st.mode === 'tall' ? lerp(SPREADS[i].phoneZoom || 1, (SPREADS[Math.min(7, i + (turning ? 1 : 0))].phoneZoom || 1), turning ? rot : 0) : 1;
-  st.pz = pz;
-  if (pz !== 1 && endZ === 1 && zs === 1) rig.style.transform = st.rigBase + ` translate(1536px, 760px) scale(${pz.toFixed(4)}) translate(-1536px, -760px)`;
-  else if (endZ !== 1) rig.style.transform = st.rigBase + ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
-  else if (pz === 1 || zs !== 1) rig.style.transform = st.rigBase + (zs !== 1 ? ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)` : '');
+  // auto-framing camera: each spread is framed so its fully raised pop-up (and the room a pulled
+  // pop-up rises into) fits the safe area of this layout; turns blend between the two framings
+  const fA = st.frames && st.frames[turnIdx >= 0 ? turnIdx : cur], fB = st.frames && st.frames[cur];
+  const fz = fA && fB ? lerp(fA.z, fB.z, turnIdx >= 0 ? rot : 0) : 1, fox = fA && fB ? lerp(fA.ox, fB.ox, turnIdx >= 0 ? rot : 0) : 0, foy = fA && fB ? lerp(fA.oy, fB.oy, turnIdx >= 0 ? rot : 0) : 0;
+  const ck = st.cam ? 2.6 : 1e9;
+  st.cam = st.cam || { z: fz, ox: fox, oy: foy };
+  st.cam.z = smooth(st.cam.z, fz, dt, ck); st.cam.ox = smooth(st.cam.ox, fox, dt, ck); st.cam.oy = smooth(st.cam.oy, foy, dt, ck);
+  const camPre = `translate(${st.cam.ox.toFixed(1)}px, ${st.cam.oy.toFixed(1)}px) scale(${st.cam.z.toFixed(4)}) `;
+  let rigX = '';
+  if (endZ !== 1) rigX = ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
+  else if (zs !== 1) rigX = ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)`;
+  rig.style.transform = camPre + st.rigBase + rigX;
   if (endZ !== 1) st.glowDirty = true;
-  if (st.grabZ > 0.002 && st.leafC) {
-    // bring the grabbed pop-up toward the middle of its stage and lean in a little
-    const g2 = st.grabZ, cx = st.mode === 'side' ? st.panelW + (st.vw - st.panelW) / 2 : st.vw / 2;
-    const ox = (cx - st.leafC.x) * 0.45 * g2, oy = (st.vh * 0.62 - st.leafC.y) * 0.45 * g2;
-    rig.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px) ` + rig.style.transform + ` translate(1536px, 600px) scale(${(1 + 0.08 * g2).toFixed(4)}) translate(-1536px, -600px)`;
-    st.glowDirty = true;
-  }
+  const moved = Math.abs(st.cam.z - fz) > 0.002 || Math.abs(st.cam.ox - fox) > 1 || Math.abs(st.cam.oy - foy) > 1;
+  if ((moved && st.frame % 6 === 0) || st.camWasMoving && !moved) measure();
+  st.camWasMoving = moved;
   enc.classList.toggle('on', encA > 0.01);
   enc.style.opacity = encA.toFixed(3);
   st.encIntro = i === 6 ? 1 : zin;
@@ -812,6 +864,6 @@ async function boot() {
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx };
 }
 boot();
