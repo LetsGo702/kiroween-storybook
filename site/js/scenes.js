@@ -116,6 +116,7 @@ const terrace = (id, a, back, x, y, w, h, hinge, from, fill, chimney) => ({
 });
 const s03 = {
   id: '03',
+  phoneZoom: 0.94,
   ground: { a: '03a', tint: '#51445F' },
   len: 2.5,
   pieces: [
@@ -186,6 +187,7 @@ function fan(side) {
 }
 const s04 = {
   id: '04',
+  phoneZoom: 0.84,
   ground: { a: '04a', tint: '#201D25' },
   slip: 0.94,
   len: 2.7,
@@ -209,6 +211,7 @@ const s04 = {
 // ----------------------------------------------------------------- 05 gallery
 const s05 = {
   id: '05',
+  phoneZoom: 0.92,
   ground: { a: '05a', tint: '#54716C' },
   len: 2.4,
   pieces: [
@@ -291,6 +294,7 @@ const s07 = {
 // ----------------------------------------------------------------- 08 ending
 const s08 = {
   id: '08',
+  phoneZoom: 0.9,
   ground: { a: '08a', tint: '#E7A13F' },
   len: 2.4,
   last: true,
@@ -318,5 +322,8 @@ const s08 = {
   knocks: { at: [[410, 690], [460, 705], [510, 690]], from: 0.64 },
   cues: [{ at: 0.12, snd: 'fold' }, { at: 0.3, snd: 'fold2' }, { at: 0.45, snd: 'steps' }, { at: 0.64, snd: 'knock' }, { at: 0.8, snd: 'chime' }],
 };
+
+// the seven lines written in the dark, in reading order
+export const SECRETS = ["don’t let it in", "it cannot leave without one of you", "every window is the same window", "a heart needs a body", "the eighth one is for you", "whoever holds it open, stays", "three knocks means someone is home"];
 
 export const SPREADS = [s01, s02, s03, s04, s05, s06, s07, s08];

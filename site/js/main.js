@@ -3,7 +3,7 @@
 // (light, drag, tilt, time) is decoration layered on a pure timeline.
 
 import { STORY, TITLE } from './story.js';
-import { SPREADS } from './scenes.js';
+import { SPREADS, SECRETS } from './scenes.js';
 import { SceneView } from './sceneview.js';
 import { loadManifest, resolve, url } from './assets.js';
 import { Audio } from './audio.js';
@@ -107,7 +107,7 @@ function buildScenes() {
     if (def.enclosure) { views.push(null); return; }
     const v = new SceneView(def, i, { tier: st.tier });
     v.root.hidden = true;
-    v.onFound = (g, r) => secretFound(r);
+    v.onFound = (g, r) => secretFound(r, g);
     scenesEl.appendChild(v.root);
     views.push(v);
   });
@@ -121,7 +121,8 @@ function buildScenes() {
 }
 const nextBook = (i) => (i >= 7 ? null : i === 5 ? 7 : i === 6 ? 7 : i + 1);
 
-function secretFound(r) {
+function secretFound(r, g) {
+  if (g && g.def) { const k = SECRETS.indexOf(g.def.secret); if (k >= 0) (st.foundSet ||= new Set()).add(k); }
   st.found = (st.found || 0) + 1;
   Audio.play('thread');
   Fx.bloom(r.x + r.w / 2, r.y + r.h / 2, [182, 64, 55], 0.8);
@@ -513,8 +514,11 @@ function frame(now) {
   rig.style.opacity = bookA < 1 ? bookA.toFixed(3) : '';
   const zs = i === 6 ? lerp(0.55, 1, ease(seg(zout, 0.3, 1))) : 1 + 2.2 * zin * zin;
   const endZ = i === 7 && !reduced ? 1 + 0.45 * ease(seg(p, 0.84, 0.99)) : 1;
-  if (endZ !== 1) rig.style.transform = st.rigBase + ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
-  else rig.style.transform = st.rigBase + (zs !== 1 ? ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)` : '');
+  const pz = st.mode === 'tall' ? lerp(SPREADS[i].phoneZoom || 1, (SPREADS[Math.min(7, i + (turning ? 1 : 0))].phoneZoom || 1), turning ? rot : 0) : 1;
+  st.pz = pz;
+  if (pz !== 1 && endZ === 1 && zs === 1) rig.style.transform = st.rigBase + ` translate(1536px, 760px) scale(${pz.toFixed(4)}) translate(-1536px, -760px)`;
+  else if (endZ !== 1) rig.style.transform = st.rigBase + ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
+  else if (pz === 1 || zs !== 1) rig.style.transform = st.rigBase + (zs !== 1 ? ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)` : '');
   if (endZ !== 1) st.glowDirty = true;
   enc.classList.toggle('on', encA > 0.01);
   enc.style.opacity = encA.toFixed(3);
@@ -568,6 +572,17 @@ function frame(now) {
   } else if (i === 6) setCopy(7, false, seg(zout, 0.6, 0.9), 0);
   else setCopy(cur, false, i === 7 && st.mode === 'wide' ? 1 - seg(p, 0.9, 0.985) : 1, curP);
 
+  // the lines found in the dark are sewn together into one warning on the last page
+  const warn = $('#warning');
+  const wa = i === 7 ? seg(p, 0.88, 0.97) : 0;
+  if (wa > 0 && !warn._built) {
+    warn._built = true;
+    warn.innerHTML = SECRETS.map((t, k) => `<p class="${st.foundSet && st.foundSet.has(k) ? 'got' : ''}">${st.foundSet && st.foundSet.has(k) ? t : '… … …'}</p>`).join('');
+  }
+  if (wa === 0) warn._built = false;
+  warn.style.opacity = wa.toFixed(3);
+  if (wa > 0 && st.mode === 'wide') { const r = st.copyRect; warn.style.cssText += `;left:${st.copyL}px;top:${(r.top + 10).toFixed(0)}px;width:${st.copyW}px`; }
+
   // stitch marks along the book's foot: how far the house has been sewn
   updateStitches(i, p);
   $('#stitches').style.opacity = i === 7 ? (1 - seg(p, 0.84, 0.9)).toFixed(2) : 1;
@@ -615,8 +630,15 @@ function frame(now) {
 
 // after a few idle seconds, an ink fingertip shows the gesture once every 7 s (until the reader scrolls)
 function hintState(now, i, p) {
-  if (reduced || st.scrolledOnce || !st.curlBox) return null;
-  if (scrollY > 40) { st.scrolledOnce = true; return null; }
+  if (reduced || !st.curlBox) return null;
+  if (scrollY > 40) st.scrolledOnce = true;
+  if (st.scrolledOnce) {
+    // later: only after 9 s without any input, and only while there is still something to unfold
+    const quiet = (now - Math.max(st.lastScrollT, st.lastPointer)) / 1000 - 9;
+    if (quiet < 0 || p > 0.8 || i === 6 || i === 7 || Hands.present) return null;
+    const cs = parseFloat(curl.style.width) || 80;
+    return { x: st.curlBox.x + cs * 0.55, y: st.curlBox.y + cs * 0.6, phase: (quiet % 6.5) / 2.6 };
+  }
   const idle = (now - (st.bootT || 0)) / 1000 - 1.2;
   if (idle < 0) return null;
   const phase = (idle % 6.5) / 2.6;

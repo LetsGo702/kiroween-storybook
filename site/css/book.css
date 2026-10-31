@@ -225,3 +225,10 @@ html.tall #copy .title::after { display: none; }
 /* staircase: risers in shadow, treads catching the lamp, a crease at every fold */
 .piece.riser > .face.front { filter: brightness(.66) saturate(.9); box-shadow: inset 0 -3px 0 rgba(15,8,15,.55); }
 .piece.tread > .face.front { filter: brightness(1.12); box-shadow: inset 0 3px 0 rgba(15,8,15,.45), inset 0 -2px 0 rgba(255,240,205,.65); }
+
+/* the last page: whatever you read in the dark, sewn together */
+#warning { position: fixed; z-index: 6; opacity: 0; pointer-events: none; font: italic 26px/1.35 'Fell', Georgia, serif; color: #8f1d14; text-shadow: 0 0 8px rgba(233,217,181,.7); }
+#warning p { margin: 0 0 .25em; border-bottom: 1.5px dashed rgba(182,64,55,.55); padding-bottom: .1em; }
+#warning p:not(.got) { color: rgba(122,31,24,.35); letter-spacing: .3em; }
+html.tall #warning { left: 18px; right: 18px; bottom: 16px; top: auto; font-size: 17px; background: var(--paper); background-size: 512px 512px; padding: 10px 12px; }
+html.tall .ribbon.heard input { height: 64px; opacity: .65; }
