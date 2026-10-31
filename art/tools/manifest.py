@@ -1,4 +1,4 @@
-"""Write site/assets/manifest.json from the ledger + processed meta. usage: python art/tools/manifest.py"""
+﻿"""Write site/assets/manifest.json from the ledger + processed meta. usage: python art/tools/manifest.py"""
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -69,6 +69,10 @@ def main():
         "reuse": REUSE,
         "totals": {"desktopBytes": total, "phoneBytes": phone, "layers": len(layers)},
         "layers": layers,
+        "flat": [{"spread": f"0{i}", "file": f"flat/F0{i}.webp", "width": 1024, "height": 512,
+                  "portrait": f"flat/F0{i}-portrait.webp", "portraitWidth": 768, "portraitHeight": 1024,
+                  "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"}
+                 for i in range(1, 9) if (P.OUT / f"flat/F0{i}.webp").exists()],
     }
     (P.OUT / "manifest.json").write_text(json.dumps(man, indent=1))
     print(f"{len(layers)} layers, desktop {total/1e6:.2f} MB, phone {phone/1e6:.2f} MB")

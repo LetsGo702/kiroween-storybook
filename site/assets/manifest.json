@@ -22,8 +22,8 @@
   ]
  },
  "totals": {
-  "desktopBytes": 11166252,
-  "phoneBytes": 3646570,
+  "desktopBytes": 10909230,
+  "phoneBytes": 3557944,
   "layers": 91
  },
  "layers": [
@@ -652,17 +652,17 @@
    "hinge": "flat",
    "fold": "printed flat on the receiving plane; no fold",
    "pivot": [
-    0.5017,
+    0.7056,
     0.5
    ],
    "content": [
-    36,
+    871,
     0,
-    1983,
+    1148,
     1024
    ],
-   "bytes": 520824,
-   "phoneBytes": 181614,
+   "bytes": 465198,
+   "phoneBytes": 162420,
    "note": "plank hallway floor + striped runner"
   },
   {
@@ -913,17 +913,17 @@
    "hinge": "flat",
    "fold": "printed flat on the receiving plane; no fold",
    "pivot": [
-    0.5974,
+    0.7065,
     0.5
    ],
    "content": [
-    418,
+    865,
     0,
-    1611,
+    1164,
     1024
    ],
-   "bytes": 521740,
-   "phoneBytes": 182500,
+   "bytes": 471070,
+   "phoneBytes": 166262,
    "note": "crooked street with striped path"
   },
   {
@@ -1203,17 +1203,17 @@
    "hinge": "flat",
    "fold": "printed flat on the receiving plane; no fold",
    "pivot": [
-    0.499,
+    0.6973,
     0.5
    ],
    "content": [
-    53,
+    865,
     0,
-    1938,
+    1126,
     1024
    ],
-   "bytes": 582714,
-   "phoneBytes": 201236,
+   "bytes": 464666,
+   "phoneBytes": 159718,
    "note": "crosshatched hall floor + chalk scores"
   },
   {
@@ -1783,17 +1783,17 @@
    "hinge": "flat",
    "fold": "printed flat on the receiving plane; no fold",
    "pivot": [
-    0.6863,
+    0.7051,
     0.5
    ],
    "content": [
-    788,
+    865,
     0,
-    1235,
+    1158,
     1024
    ],
-   "bytes": 558122,
-   "phoneBytes": 190602,
+   "bytes": 536174,
+   "phoneBytes": 182638,
    "note": "faded wallpaper + gallery floor"
   },
   {
@@ -2044,17 +2044,17 @@
    "hinge": "flat",
    "fold": "printed flat on the receiving plane; no fold",
    "pivot": [
-    0.6719,
+    0.7,
     0.5
    ],
    "content": [
-    756,
+    871,
     0,
-    1240,
+    1125,
     1024
    ],
-   "bytes": 389938,
-   "phoneBytes": 135734,
+   "bytes": 379208,
+   "phoneBytes": 132022,
    "note": "hall floor to threshold, thread grooves"
   },
   {
@@ -2665,6 +2665,88 @@
    "bytes": 19980,
    "phoneBytes": 7708,
    "note": "red stitch into loose binding thread"
+  }
+ ],
+ "flat": [
+  {
+   "spread": "01",
+   "file": "flat/F01.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F01-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
+  },
+  {
+   "spread": "02",
+   "file": "flat/F02.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F02-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
+  },
+  {
+   "spread": "03",
+   "file": "flat/F03.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F03-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
+  },
+  {
+   "spread": "04",
+   "file": "flat/F04.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F04-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
+  },
+  {
+   "spread": "05",
+   "file": "flat/F05.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F05-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
+  },
+  {
+   "spread": "06",
+   "file": "flat/F06.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F06-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
+  },
+  {
+   "spread": "07",
+   "file": "flat/F07.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F07-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
+  },
+  {
+   "spread": "08",
+   "file": "flat/F08.webp",
+   "width": 1024,
+   "height": 512,
+   "portrait": "flat/F08-portrait.webp",
+   "portraitWidth": 768,
+   "portraitHeight": 1024,
+   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"
   }
  ]
 }

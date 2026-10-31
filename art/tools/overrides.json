@@ -5,7 +5,8 @@
                                         1,
                                         1,
                                         1
-                                    ]
+                                    ],
+                             "left_page":  false
                          },
     "shared/leaf-left":  {
                              "mode":  "key",

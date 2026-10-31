@@ -107,12 +107,18 @@ def fit(img, W, H, anchor="bottom", margin=None, hfrac=1.0):
     return can, (x, y, nw, nh)
 
 
-def prose_clear(img):
+def prose_clear(img, left_page=False):
     """Fade any paint out of the left-leaf prose safe zone (x 8-40%, y 38-84% of the spread), with a ragged wash edge."""
     W, H = img.size
     m = np.zeros((H, W), np.float32)
     x0, x1, y0, y1 = int(W * 0.05), int(W * 0.43), int(H * 0.33), int(H * 0.89)
-    m[y0:y1, x0:x1] = 1
+    if left_page:  # clear the whole left leaf, ragged wash edge just left of the gutter
+        x0, x1, y0, y1 = -200, int(W * 0.44), -200, H + 200
+        m = np.zeros((H + 400, W + 400), np.float32)
+        m[0:H + 400, 0:x1 + 200] = 1
+        m = m[200:H + 200, 200:W + 200]
+    else:
+        m[y0:y1, x0:x1] = 1
     rng = np.random.default_rng(7)
     noise = cv2.GaussianBlur(rng.random((H, W)).astype(np.float32), (0, 0), 18)
     noise = (noise - noise.min()) / (noise.max() - noise.min() + 1e-6)
@@ -209,7 +215,7 @@ def prepare(src, mode, ov, W=None, H=None, hinge="flat", fit_it=True):
         if full:
             out = cover(img, W, H)
             if (W, H) == (2048, 1024) and ov.get("prose_clear", True):
-                out = prose_clear(out)
+                out = prose_clear(out, ov.get("left_page", True))
         else:
             x0, y0, x1, y1 = bbox(a)
             img = img.crop((x0, y0, x1, y1))
