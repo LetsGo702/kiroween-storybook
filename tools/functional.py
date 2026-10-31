@@ -186,9 +186,12 @@ LAYOUT_PROBE = '''() => {
   const inV = (q, m = 0) => q.left >= -m && q.top >= -m && q.right <= vw + m && q.bottom <= vh + m;
   // prose: every paragraph of the current passage fully visible (not clipped by the leaf, panel or mask)
   const copy = document.querySelector('#copy'), cr = copy.getBoundingClientRect();
-  const st = getComputedStyle(copy), clipBox = st.overflow === 'hidden' ? cr : { left: 0, top: 0, right: vw, bottom: vh };
-  const paras = [...document.querySelectorAll('#copy .page.a p')];
-  const clipped = paras.filter((p) => { const q = p.getBoundingClientRect(); return q.bottom > Math.min(clipBox.bottom - 6, vh) || q.top < Math.max(clipBox.top, 0) || q.right > vw; }).length;
+  const st = getComputedStyle(copy);
+  // the page's own text area (wide/short layouts) or the reading leaf (portrait)
+  const pr = B.st.copyRect;
+  const clipBox = st.overflow === 'hidden' ? cr : (copy.classList.contains('card') ? { left: 0, top: 0, right: vw, bottom: vh } : { left: pr.left - 4, top: 0, right: pr.right + 40, bottom: pr.bottom + 8 });
+  const paras = [...document.querySelectorAll('#copy .page.a p.ink')].filter((p) => p.getBoundingClientRect().height > 0);
+  const clipped = paras.filter((p) => { const q = p.getBoundingClientRect(); return q.bottom > Math.min(clipBox.bottom - 6, vh) || q.top < Math.max(clipBox.top, 0) || q.right > Math.min(clipBox.right, vw); }).length;
   const hint = [...document.querySelectorAll('#margin p')].map((p) => p.getBoundingClientRect()).filter((q) => q.width > 0);
   const hintOk = hint.every((q) => inV(q));
   const v = B.views[r.i]; let box = null;
@@ -217,7 +220,7 @@ def layout_run(pw, w, h, label):
             pg.evaluate(f'(() => {{ const B = window.__book, S = B.st.sections[{k}]; B.st.tween = null; B.st.lastScrollT = performance.now() + 1e9; scrollTo(0, S.top + S.h * {p}); }})()')
             pg.wait_for_timeout(900)
             r = pg.evaluate(LAYOUT_PROBE)
-            if r['clipped'] and p == 0.7: fails.append(f'spread {k + 1}: {r["clipped"]} paragraph(s) clipped')
+            if r['clipped']: fails.append(f'spread {k + 1} p{p}: {r["clipped"]} paragraph(s) do not fit their page')
             if not r['hintOk']: fails.append(f'spread {k + 1} p{p}: margin hint off screen')
             if not r['popOk'] and p == 0.7: fails.append(f'spread {k + 1}: pop-up off screen {r["box"]}')
         pg.screenshot(path=str(shots / f'{w}x{h}_s{k + 1}.png'))
@@ -229,6 +232,78 @@ def layout_run(pw, w, h, label):
     dup = stable(c0) != stable(c1) or c1['counts']['inits'] != 1 or c1['moths'] != 1
     res = {'run': 'layout', 'viewport': f'{w}x{h}', 'label': label, 'problems': fails, 'systems_after_rotate_ok': not dup,
            'counts': c1['counts'], 'errors': errs[:5]}
+    c.close(); b.close()
+    return res
+
+
+def crowd_run(pw, w, h, label, kind):
+    # characters: they appear on a settled open spread, can be picked up and placed (mouse or touch),
+    # wriggle while held, land, keep animating afterwards and never leave the screen
+    b = pw.chromium.launch(channel='chrome', headless=True)
+    touch = kind == 'touch'
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch and min(w, h) < 600)
+    pg = c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '?nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(600)
+    cdp = c.new_cdp_session(pg)
+    out = {'run': 'crowd-' + kind, 'viewport': f'{w}x{h}', 'label': label, 'spreads': []}
+    for k in (0, 3, 7):
+        pg.evaluate(f'(() => {{ const B = window.__book, S = B.st.sections[{k}]; B.st.tween = null; scrollTo(0, S.top + S.h * .66); }})()')
+        pg.wait_for_timeout(6500)
+        L = pg.evaluate('window.__book.Crowd.list()')
+        r = {'spread': k + 1, 'characters': len(L), 'picked': False, 'held_reaction': False, 'landed': False, 'animating_after': False, 'on_screen': False}
+        if L:
+            ch = L[0]; x0, y0 = ch['x'], ch['y'] - ch['h'] * 0.5
+            tx, ty = w * 0.62, h * 0.5   # somewhere else on the book
+            if touch:
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
+                for j in range(1, 11): cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x0 + (tx - x0) * j / 10, 'y': y0 + (ty - y0) * j / 10}]})
+            else:
+                pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(tx, ty, steps=10)
+            pg.wait_for_timeout(500)
+            held = [q for q in pg.evaluate('window.__book.Crowd.list()') if q['held']]
+            r['picked'] = bool(held)
+            r['held_reaction'] = bool(held) and held[0]['state'] == 'held'
+            sy0 = pg.evaluate('scrollY')
+            if touch: cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            else: pg.mouse.up()
+            r['page_did_not_scroll_while_carrying'] = abs(pg.evaluate('scrollY') - sy0) < 2
+            pg.wait_for_timeout(1500)
+            ev = pg.evaluate('window.__book.Crowd.events().map(e => e.msg)')
+            r['landed'] = any(e.startswith(('land ', 'collapse ')) for e in ev)
+            a = pg.evaluate(f'window.__book.Crowd.list().find(q => q.id === {ch["id"]})')
+            pg.wait_for_timeout(2500)
+            b2 = pg.evaluate(f'window.__book.Crowd.list().find(q => q.id === {ch["id"]})')
+            r['animating_after'] = bool(a and b2 and (abs(a['u'] - b2['u']) + abs(a['v'] - b2['v']) > 0.002 or b2['state'] != a['state']))
+            r['on_screen'] = bool(b2 and 0 <= b2['x'] <= w and 0 <= b2['y'] <= h)
+        out['spreads'].append(r)
+    out['pass'] = all(r['characters'] and r['picked'] and r['landed'] and r['animating_after'] and r['on_screen'] for r in out['spreads'])
+    out['errors'] = errs[:5]
+    c.close(); b.close()
+    return out
+
+
+def crowd_hands_run(pw):
+    # a pinch over a character carries it (the fake clip pinches over the pop-up side)
+    args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CLIP}']
+    b = pw.chromium.launch(channel='chrome', headless=True, args=args)
+    c = b.new_context(viewport={'width': 1440, 'height': 900}); c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
+    pg = c.new_page(); pg.goto(BASE + '?nointro&cam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(500)
+    pg.evaluate('(() => { const B = window.__book, S = B.st.sections[3]; scrollTo(0, S.top + S.h * .66); })()')
+    pg.mouse.click(720, 300); pg.wait_for_function('window.__book.Hands.status === "on"', timeout=60000)
+    pg.wait_for_timeout(5000)
+    carried = False; t0 = time.time()
+    while time.time() - t0 < 25 and not carried:
+        # keep one character parked under the hand's pinch point
+        pg.evaluate('(() => { const B = window.__book, L = B.Crowd.list(); if (L.length && !B.Crowd.heldOne()) B.Crowd.place(L[0].id, B.Hands.x * innerWidth, B.Hands.y * innerHeight + 20); })()')
+        carried = 'carrying a character' == pg.evaluate('window.__book.Hands.dbg.gesture')
+        pg.wait_for_timeout(100)
+    t1 = time.time()
+    while carried and time.time() - t1 < 8 and not any(e.startswith('drop') for e in pg.evaluate('window.__book.Crowd.events().map(e => e.msg)')):
+        pg.wait_for_timeout(200)
+    ev = pg.evaluate('window.__book.Crowd.events().map(e => e.msg)')
+    res = {'run': 'crowd-hands', 'viewport': '1440x900', 'carried': carried, 'picked_via_hand': any('via hand' in e for e in ev),
+           'dropped': any(e.startswith('drop') for e in ev)}
     c.close(); b.close()
     return res
 
@@ -271,8 +346,13 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         if ONLY in (None, 'audio'):
             r = audio_run(pw); results.append(r); print(json.dumps(r), flush=True)
+        if ONLY in (None, 'crowd'):
+            r = crowd_hands_run(pw); results.append(r); print(json.dumps(r), flush=True)
         for w, h, label in SIZES:
             if ONLY == 'audio': break
+            if ONLY in (None, 'crowd'):
+                r = crowd_run(pw, w, h, label, 'touch' if min(w, h) < 1100 else 'mouse'); results.append(r); print(json.dumps(r), flush=True)
+                if ONLY == 'crowd': continue
             if ONLY in (None, 'layout'):
                 r = layout_run(pw, w, h, label); results.append(r); print(json.dumps(r), flush=True)
             if ONLY in (None, 'hands'):

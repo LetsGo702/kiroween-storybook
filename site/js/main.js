@@ -4,7 +4,7 @@
 
 import { STORY, TITLE } from './story.js';
 import { SPREADS, SECRETS } from './scenes.js';
-import { SceneView } from './sceneview.js';
+import { SceneView, setStand } from './sceneview.js';
 import { loadManifest, resolve, url } from './assets.js';
 import { Audio } from './audio.js';
 import { clamp, seg, ease, lerp, smooth } from './timeline.js';
@@ -159,7 +159,10 @@ function layout() {
   const vw = (st.vw = innerWidth), vh = (st.vh = innerHeight);
   const tall = vw / vh < 1.05 || vw < 700;
   // short landscape (phones on their side): reading leaf at the left, the pop-up page framed on the right
-  const side = !tall && (vh < 600 || vw / vh > 1.85);
+  const short = !tall && (vh < 600 || vw / vh > 1.85);
+  const side = false; // superseded: short landscape tilts the book up toward the reader instead
+  html.classList.toggle('short', short);
+  st.short = short;
   st.mode = tall ? 'tall' : side ? 'side' : 'wide';
   html.classList.toggle('tall', tall);
   html.classList.toggle('side', side);
@@ -191,13 +194,16 @@ function layout() {
     ty = vh * 0.66 - 560 * k;
     rig.style.perspectiveOrigin = '75% 45%';
   } else if (!tall) {
-    st.tilt0 = 48;
+    // short landscape: the book is propped up toward the reader so the left page is tall enough to read
+    st.tilt0 = short ? 26 : 48;
+    setStand(Math.min(0.86, (st.tilt0 + 24) / 80));
     k = Math.min((vw * 0.92) / 2048, vh / 1420);
     tx = vw / 2 - 1024 * k;
     ty = vh * 0.66 - 560 * k;
     rig.style.perspectiveOrigin = '50% 45%';
   } else {
     st.tilt0 = 38;
+    setStand(0.86);
     // the reading leaf is as tall as the longest spread needs (so no passage starts cut off), within limits
     const probe = document.createElement('div');
     probe.className = 'page';
@@ -249,21 +255,24 @@ function computeFrames() {
   rig.style.transform = st.rigBase; book.style.transform = bookTransform(0, 0);
   const leafR = $('#leafR').getBoundingClientRect(), leafL = $('#leafL').getBoundingClientRect();
   let safe;
-  if (st.mode === 'wide') safe = { l: vw * 0.03, r: vw * 0.97, t: vh * 0.04, b: vh - 58 };
+  if (st.mode === 'wide') safe = st.short ? { l: 8, r: vw - 58, t: 6, b: vh - 40 } : { l: vw * 0.03, r: vw * 0.97, t: vh * 0.04, b: vh - 58 };
   else if (st.mode === 'side') safe = { l: st.panelW + 14, r: vw - 64, t: 10, b: vh - 34 };
   else safe = { l: 10, r: vw - 10, t: 12, b: vh - st.panel - 30 };
-  const zmax = st.mode === 'wide' ? 1.3 : st.mode === 'side' ? 1.9 : 1.4;
+  const zmax = st.mode === 'wide' ? (st.short ? 2.2 : 1.3) : st.mode === 'side' ? 1.9 : 1.4;
   st.frames = views.map((v) => {
     if (!v) return null;
     const wasHidden = v.root.hidden;
     v.root.hidden = false; v.root.style.transform = 'translateZ(0px)';
-    v.update({ p: 0.66, pop: 1, lx: 0, ly: 0, t: 0, k: 1, dx: 0, knocks: [0, 0, 0], knock: 0, dt: 0 });
     let b = { l: leafR.left, t: leafR.top, r: leafR.right, b: leafR.bottom };
     if (st.mode === 'wide') b = { l: Math.min(b.l, leafL.left), t: Math.min(b.t, leafL.top), r: b.r, b: Math.max(b.b, leafL.bottom) };
-    for (const el of v.root.querySelectorAll('.piece > .face.front > img.art:not(.shade), .piece > .face.front > .sheet')) {
-      const q = el.getBoundingClientRect();
-      if (q.width < 2 || q.height < 2) continue;
-      b.l = Math.min(b.l, q.left); b.t = Math.min(b.t, q.top); b.r = Math.max(b.r, q.right); b.b = Math.max(b.b, q.bottom);
+    // the widest the construction ever gets: mid-unfold, the clue beat, fully open, fully pulled
+    for (const [pp, pop] of [[0.45, 0], [0.55, 0], [0.66, 1]]) {
+      v.update({ p: pp, pop, lx: 0, ly: 0, t: 0, k: 1, dx: 0, knocks: [0, 0, 0], knock: 0, dt: 0 });
+      for (const el of v.root.querySelectorAll('.piece > .face.front > img.art:not(.shade), .piece > .face.front > .sheet')) {
+        const q = el.getBoundingClientRect();
+        if (q.width < 2 || q.height < 2) continue;
+        b.l = Math.min(b.l, q.left); b.t = Math.min(b.t, q.top); b.r = Math.max(b.r, q.right); b.b = Math.max(b.b, q.bottom);
+      }
     }
     v.root.hidden = wasHidden;
     const z = clamp(Math.min((safe.r - safe.l) / (b.r - b.l), (safe.b - safe.t) / (b.b - b.t)), 0.45, zmax);
@@ -286,7 +295,7 @@ function measure() {
   book.style.transform = saved;
   st.copyRect = r; st.titleRect = rt;
   if (st.mode === 'wide') {
-    const fs = clamp(32 * st.k * (st.cam ? st.cam.z : 1), 17, 23);
+    const fs = clamp(32 * st.k * (st.cam ? st.cam.z : 1), st.short ? 14 : 17, 23);
     html.style.setProperty('--fs', fs.toFixed(1) + 'px');
   }
   const cs = st.mode === 'tall' ? 76 : clamp(rc.width * 0.75, 84, 130);
@@ -296,6 +305,7 @@ function measure() {
   curl.style.left = st.curlBox.x + 'px';
   if (st.mode === 'wide') marginEl.style.cssText = `right:${Math.max(10, st.vw - st.curlBox.x + 10).toFixed(0)}px;top:${Math.min(st.vh - 48, rc.bottom + 6).toFixed(0)}px;`;
   else marginEl.style.cssText = `right:${(cs + 14)}px;top:${Math.min(st.vh - 50, st.curlBox.y + cs - 44).toFixed(0)}px;`;
+  clampMargin();
   curl.style.top = st.curlBox.y + 'px';
   const rb = $('#leafL').getBoundingClientRect(), rr = $('#leafR').getBoundingClientRect();
   const sb = $('#stitches');
@@ -310,6 +320,14 @@ function measure() {
   const ck2 = [r.left, r.top, r.width].map((v) => Math.round(v)).join();
   if (ck2 !== st.copyGeom) { st.copyGeom = ck2; st.copyKey = ''; }
   st.glowDirty = true;
+}
+
+// keep the marginal hint fully on screen, whatever its length
+function clampMargin() {
+  marginEl.style.maxWidth = Math.max(160, st.vw * 0.5) + 'px';
+  const r = marginEl.getBoundingClientRect();
+  if (r.height && r.bottom > st.vh - 6) marginEl.style.top = Math.max(6, st.vh - 6 - r.height).toFixed(0) + 'px';
+  if (r.width && r.left < 6) marginEl.style.right = Math.max(6, st.vw - 6 - r.width).toFixed(0) + 'px';
 }
 
 function placeCopy(i, card) {
@@ -343,10 +361,44 @@ function setCopy(i, card, alpha, p) {
     st.copyKey = key;
     pages[0].innerHTML = copyHTML(i);
     marginEl.innerHTML = card ? '' : marginHTML(i);
+    clampMargin();
     placeCopy(i, card);
     copyEl.style.setProperty('--slip', (SPREADS[i].slip ?? 0).toString());
     st.inkEls = [...pages[0].querySelectorAll('p.ink')];
     st.copyScroll = 0;
+    // if a passage is taller than its page, split it into groups that each fit; the group shown
+    // follows the storyteller (or the ink as the page unfolds)
+    st.groups = null; st.curGroup = -1;
+    if (st.mode === 'wide' && !card && st.copyRect) {
+      const room = st.copyRect.bottom - pages[0].getBoundingClientRect().top - 6;
+      if (pages[0].scrollHeight > room + 2) {
+        const head = pages[0].querySelector('.title');
+        const avail = room - (head ? head.offsetHeight : 0);
+        const groups = []; let cur = [], hsum = 0;
+        st.inkEls.forEach((e, j) => {
+          const hh = e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom || 0);
+          if (cur.length && hsum + hh > avail) { groups.push(cur); cur = []; hsum = 0; }
+          cur.push(j); hsum += hh;
+        });
+        if (cur.length) groups.push(cur);
+        st.groups = groups;
+      }
+    }
+  }
+  if (st.groups) {
+    const vs = Audio.Voice.isReady() ? Audio.Voice.state() : null;
+    const firstUninked = st.inkEls.findIndex((e, jj) => jj > 0 && seg(p, 0.02 + (jj / st.inkEls.length) * 0.62, 0.08 + (jj / st.inkEls.length) * 0.62) < 1);
+    let j = firstUninked < 0 || p > 0.7 ? st.inkEls.length - 1 : Math.max(0, firstUninked - 1);
+    if (vs && vs.speaking && vs.key && vs.key.startsWith(STORY[i].id + '.')) j = +vs.key.split('.')[1];
+    const g = st.groups.findIndex((gr) => gr.includes(j));
+    if (g !== st.curGroup) {
+      st.curGroup = g;
+      st.inkEls.forEach((e, jj) => { e.style.display = st.groups[g].includes(jj) ? '' : 'none'; });
+      const head = pages[0].querySelector('.title'); if (head) head.style.display = g === 0 ? '' : 'none';
+      let more = pages[0].querySelector('.more');
+      if (!more) { more = document.createElement('p'); more.className = 'more'; more.textContent = '…'; pages[0].appendChild(more); }
+      more.style.display = g < st.groups.length - 1 ? '' : 'none';
+    }
   }
   pages[0].style.opacity = alpha.toFixed(3);
   copyEl.style.opacity = card ? alpha.toFixed(3) : '';
