@@ -27,6 +27,7 @@ export function cutFrames(img, n) {
     return { art, shadow: sh };
   });
 }
+export const mothPos = () => ({ x: moth.x, y: moth.y });
 export const counts = () => ({ moths: 1, embers: embers.length, blooms: blooms.length, crawlers: crawlers.length, inits: initCount });
 let initCount = 0;
 function loadImg(src) { if (!src) return null; const i = new Image(); i.decoding = 'async'; i.src = src; return i; }

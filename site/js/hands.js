@@ -194,7 +194,7 @@ function loop() {
     const sx = EDGE + clamp01((px - 0.15) / 0.7) * (1 - 2 * EDGE), sy = EDGE + clamp01((py - 0.12) / 0.66) * (1 - 2 * EDGE);
     const target = H.grabTest ? H.grabTest(sx, sy) : 'page';
     pinchStart = { x: px, y: py, t: now, palm, wz: wl ? wl[0].z : 0, target, base: H.pop };
-    H.mode = target === 'popup' ? 'grab' : null;
+    H.mode = target === 'popup' ? 'grab' : target === 'char' ? 'carry' : null;
     H.dbg.grabbed = target;
     emit('pinch', target);
   }
@@ -221,7 +221,7 @@ function loop() {
     if (H.mode === 'pull') H.pop = clamp01(-dy / TUNE.pullFull);
     // grab: back (depth) is primary; upward motion helps when depth is noisy; pushing forward lowers
     if (H.mode === 'grab') H.pop = clamp01(back + Math.max(0, -dy / TUNE.pullFull) * 0.6);
-    H.dbg.gesture = H.mode === 'grab' ? 'grab pop-up ' + H.pop.toFixed(2) : H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
+    H.dbg.gesture = H.mode === 'carry' ? 'carrying a character' : H.mode === 'grab' ? 'grab pop-up ' + H.pop.toFixed(2) : H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
   } else { H.dbg.gesture = 'open hand'; H.dbg.dx = 0; H.dbg.dy = 0; H.dbg.back = 0; H.dbg.grabbed = ''; }
 }
 

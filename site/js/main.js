@@ -14,6 +14,7 @@ import { placeholder } from './placeholders.js';
 import * as Tear from './tear.js';
 import * as Intro from './intro.js';
 import { spritePieces } from './sprites.js';
+import * as Crowd from './crowd.js';
 import { manifest } from './assets.js';
 
 const $ = (q) => document.querySelector(q);
@@ -427,6 +428,23 @@ function initInput() {
   curl.addEventListener('pointerup', cend);
   curl.addEventListener('pointercancel', cend);
 
+  // pick up a character with a finger or the mouse
+  addEventListener('pointerdown', (e) => {
+    const c = Crowd.hit(e.clientX, e.clientY);
+    if (!c) return;
+    e.stopPropagation(); e.preventDefault();
+    st.charDrag = e.pointerId; cancelTween();
+    Crowd.pick(c, e.clientX, e.clientY, playCue, e.pointerType);
+  }, { capture: true });
+  addEventListener('pointermove', (e) => {
+    if (st.charDrag === e.pointerId) { Crowd.move(e.clientX, e.clientY); return; }
+    if (e.pointerType === 'mouse') stage.style.cursor = Crowd.hit(e.clientX, e.clientY) ? 'grab' : '';
+  }, { passive: true });
+  const charUp = (e) => { if (st.charDrag === e.pointerId) { st.charDrag = null; Crowd.drop(playCue); st.lastScrollT = performance.now(); } };
+  addEventListener('pointerup', charUp, { capture: true });
+  addEventListener('pointercancel', charUp, { capture: true });
+  addEventListener('touchmove', (e) => { if (st.charDrag != null) e.preventDefault(); }, { passive: false });
+
   // hand tracking: invited by the title page, started by a tap on it
   stage.addEventListener('pointerup', () => {
     const { i, p } = locate(scrollY);
@@ -438,9 +456,13 @@ function initInput() {
   });
   HandsMod.on('status', () => { st.copyKey = ''; html.classList.toggle('hands', Hands.status === 'on'); });
   HandsMod.on('swipe', (dir) => turnBy(dir));
+  HandsMod.on('release', () => { if (Crowd.heldOne() && st.charDrag == null) Crowd.drop(playCue); });
+  HandsMod.on('lost', () => { if (Crowd.heldOne() && st.charDrag == null) Crowd.drop(playCue); });
   // which part of the book a pinch lands on: the pop-up leaf (right page / phone theatre) or the rest
   Hands.grabTest = (sx, sy) => {
     const x = sx * st.vw, y = sy * st.vh;
+    const ch = Crowd.hit(x, y);
+    if (ch) { Crowd.pick(ch, x, y, playCue, 'hand'); return 'char'; }
     // generous: anywhere over the pop-up half of the book, including the air above it
     if (st.mode === 'tall') return y < st.vh * 0.7 ? 'popup' : 'page';
     if (st.mode === 'side') return x > st.panelW - 30 ? 'popup' : 'page';
@@ -739,7 +761,21 @@ function frame(now) {
     if (nid && i < 7) Audio.Voice.preload(STORY[i + 1].id);
     if (i === 7 && p > 0.96 && !st.saidEnd) { st.saidEnd = Audio.Voice.line('m08'); }
   }
+  // the page comes alive: characters emerge once the pop-up is fully pulled out or the spread has settled open
+  {
+    const open = bookOn && !turning && i !== 6 && !Intro.state().active && !reduced;
+    const settledOpen = open && curP > 0.5 && curP < 0.84 && now - st.lastScrollT > 1200;
+    const alive = (Hands.mode === 'grab' && st.pop > 0.85) || settledOpen || (st.crowdAlive === cur && open);
+    if (alive) st.crowdAlive = cur; else if (!open) st.crowdAlive = -1;
+    if (open) {
+      const q = (c) => { const r = $('.leaf .q.' + c).getBoundingClientRect(); return [r.left, r.top]; };
+      Crowd.setQuad({ tl: q('tl'), tr: q('tr'), bl: q('bl'), br: q('br') });
+    }
+    if (Hands.mode === 'carry') Crowd.move(Hands.x * st.vw, Hands.y * st.vh);
+    Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos() });
+  }
   Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), mothAt: mothLure(now, cur, curP), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
+  Crowd.draw(now, st.vw, st.vh);
   monitor(dt, speed);
   requestAnimationFrame(frame);
 }
@@ -785,6 +821,10 @@ function updateStitches(i, p) {
   if (!stitchEls.length) for (let k = 0; k < 8; k++) { const d = document.createElement('i'); box.appendChild(d); stitchEls.push(d); }
   const prog = i + p;
   stitchEls.forEach((d, k) => { const v = clamp(prog - k); d.style.setProperty('--v', v.toFixed(3)); d.classList.toggle('now', k === i); });
+}
+
+function playCue([type, key]) {
+  if (type === 'sfx' && Audio.Voice.isReady()) Audio.Voice.sfx(key, { gain: 0.8, minGap: 0.4 }); else Audio.play(key);
 }
 
 function smokeSources(v, p) {
@@ -849,6 +889,7 @@ async function boot() {
   layout();
   initInput();
   const sil = resolve('08f'), moths = resolve('G13');
+  Crowd.init($('#crowd'), { tier: st.tier });
   Fx.init(dust, { tier: st.tier, silhouette: sil && url(sil, st.tier), moths: moths && url(moths, st.tier) });
   st.lpx = st.vw * 0.62; st.lpy = st.vh * 0.36; st.tlx = st.lpx; st.tly = st.lpy;
   addEventListener('resize', () => { clearTimeout(st.rz); st.rz = setTimeout(layout, 120); });
@@ -864,6 +905,6 @@ async function boot() {
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd };
 }
 boot();

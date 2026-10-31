@@ -287,3 +287,8 @@ html.intro-closed #curl, html.intro-closed #curlBack, html.intro-closed #stitche
 html.intro-closed .cover { clip-path: inset(0 0 0 49%); }
 html.intro-on #copy { opacity: var(--introCopy, 0); }
 html.intro-on #curl, html.intro-on #curlBack { opacity: 0 !important; }
+
+/* roaming characters: their own canvas above the book; page-corner probes for the surface mapping */
+#crowd { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.leaf .q { position: absolute; width: 1px; height: 1px; }
+.leaf .q.tl { left: 0; top: 0; } .leaf .q.bl { left: 0; bottom: 0; } .leaf .q.tr { right: 0; top: 0; } .leaf .q.br { right: 0; bottom: 0; }

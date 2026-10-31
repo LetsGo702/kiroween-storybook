@@ -5569,6 +5569,27 @@
    "note": "sits on the desk edge, blinks at lightning"
   }
  ],
+ "characters": {},
+ "kiroween": {
+  "plates": {},
+  "intro": [
+   "kiro",
+   "mini-skeleton",
+   "mini-mummy",
+   "mini-frank",
+   "mini-cat",
+   "mini-witch"
+  ],
+  "end": [
+   "kiro",
+   "mini-skeleton",
+   "mini-mummy",
+   "mini-frank",
+   "mini-cat",
+   "mini-witch"
+  ],
+  "note": "see docs/INTRO.md (Kiro beats) and docs/ENDING.md"
+ },
  "flat": [
   {
    "spread": "01",
