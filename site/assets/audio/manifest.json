@@ -429,6 +429,193 @@
     }
    ]
   },
+  "t-again": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Back again? Shall I show you how, or shall we begin?",
+   "takes": [
+    {
+     "file": "voice/t-again.mp3",
+     "duration": 5.66
+    }
+   ]
+  },
+  "t-cam": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Let the book see you. Allow the camera.",
+   "takes": [
+    {
+     "file": "voice/t-cam.mp3",
+     "duration": 4.54
+    }
+   ]
+  },
+  "t-choose": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "How will you read tonight? With your hands... with a finger... or a mouse?",
+   "takes": [
+    {
+     "file": "voice/t-choose.mp3",
+     "duration": 8.91
+    }
+   ]
+  },
+  "t-done": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Clever thing. You are ready. Now... the story begins.",
+   "takes": [
+    {
+     "file": "voice/t-done.mp3",
+     "duration": 7.53
+    }
+   ]
+  },
+  "t-found": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "There you are.",
+   "takes": [
+    {
+     "file": "voice/t-found.mp3",
+     "duration": 1.19
+    }
+   ]
+  },
+  "t-grab": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "See that little ghost? Pinch it, carry it, and drop it by the candle.",
+   "takes": [
+    {
+     "file": "voice/t-grab.mp3",
+     "duration": 7.03
+    }
+   ]
+  },
+  "t-grab-touch": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "See that little ghost? Grab it with your finger and drop it by the candle.",
+   "takes": [
+    {
+     "file": "voice/t-grab-touch.mp3",
+     "duration": 6.8
+    }
+   ]
+  },
+  "t-hand-up": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Hold your hand up above your phone. Palm open. Let me see it.",
+   "takes": [
+    {
+     "file": "voice/t-hand-up.mp3",
+     "duration": 5.67
+    }
+   ]
+  },
+  "t-hand-up-pc": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Hold your hand up in front of the screen. Palm open. Let me see it.",
+   "takes": [
+    {
+     "file": "voice/t-hand-up-pc.mp3",
+     "duration": 5.6
+    }
+   ]
+  },
+  "t-hands-rec": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Use your hands. Trust me. It is much more fun.",
+   "takes": [
+    {
+     "file": "voice/t-hands-rec.mp3",
+     "duration": 5.61
+    }
+   ]
+  },
+  "t-lost": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Where did you go? Show me your hand again.",
+   "takes": [
+    {
+     "file": "voice/t-lost.mp3",
+     "duration": 3.76
+    }
+   ]
+  },
+  "t-pinch-ok": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Good. Very good.",
+   "takes": [
+    {
+     "file": "voice/t-pinch-ok.mp3",
+     "duration": 2.96
+    }
+   ]
+  },
+  "t-pinch-try": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Now pinch your fingers together. Like this. Pinch... and let go.",
+   "takes": [
+    {
+     "file": "voice/t-pinch-try.mp3",
+     "duration": 6.72
+    }
+   ]
+  },
+  "t-pull": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Pinch the paper... and pull your hand back towards you. Raise the house.",
+   "takes": [
+    {
+     "file": "voice/t-pull.mp3",
+     "duration": 6.64
+    }
+   ]
+  },
+  "t-pull-touch": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Touch the paper... and drag it upward. Raise the house.",
+   "takes": [
+    {
+     "file": "voice/t-pull-touch.mp3",
+     "duration": 6.43
+    }
+   ]
+  },
+  "t-turn": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Now pinch the corner of the page... and sweep it across.",
+   "takes": [
+    {
+     "file": "voice/t-turn.mp3",
+     "duration": 5.43
+    }
+   ]
+  },
+  "t-turn-touch": {
+   "kind": "tutorial",
+   "spread": "tutorial",
+   "text": "Now swipe the page across to turn it.",
+   "takes": [
+    {
+     "file": "voice/t-turn-touch.mp3",
+     "duration": 3.35
+    }
+   ]
+  },
   "w-back": {
    "kind": "whisper",
    "spread": null,
@@ -878,5 +1065,5 @@
    ]
   }
  },
- "bytes": 6847800
+ "bytes": 7418308
 }
