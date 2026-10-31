@@ -231,7 +231,8 @@ html.tall #copy .title::after { display: none; }
 /* the last page: whatever you read in the dark, sewn together */
 #warning { position: fixed; z-index: 6; opacity: 0; pointer-events: none; font: italic 26px/1.35 'Fell', Georgia, serif; color: #8f1d14; text-shadow: 0 0 8px rgba(233,217,181,.7); }
 #warning p { margin: 0 0 .25em; border-bottom: 1.5px dashed rgba(182,64,55,.55); padding-bottom: .1em; }
-#warning p:not(.got) { color: rgba(122,31,24,.35); letter-spacing: .3em; }
+#warning p:not(.got):not(.head) { color: rgba(122,31,24,.55); letter-spacing: .3em; }
+#warning p.head { border: 0; color: #241819; font-style: normal; font-family: 'Fell English', Georgia, serif; margin-bottom: .4em; text-shadow: 0 0 .6px rgba(40,20,20,.55); }
 html.tall #warning { left: 18px; right: 18px; bottom: 16px; top: auto; font-size: 17px; background: var(--paper); background-size: 512px 512px; padding: 10px 12px; }
 html.tall .ribbon.heard input { height: 64px; opacity: .65; }
 
@@ -490,7 +491,7 @@ html.wide #copy.titlepage .title img { width: 66%; }
 @keyframes stFlame { 0% { background-position: 0 0; } 33.3% { background-position: 50% 0; } 66.6% { background-position: 100% 0; } }
 #start .st-obj:hover .st-pc, #start .st-obj:focus-visible .st-pc { transform: translateY(-4px) rotate(-3deg); }
 #start .st-obj.chosen .st-pc { transform: scale(1.12); filter: drop-shadow(0 0 12px rgba(231,161,63,.85)); }
-@media (max-height: 520px) { #start .st-pc { --ch: 84px; margin-top: 10px; } }
+@media (max-height: 520px) { #start .st-pc { --ch: 80px; margin-top: 18px; } }
 @media (prefers-reduced-motion: reduce) { #start .st-pc b { animation: none; } }
 
 /* ------------------------------------------------------------------ captions: one at a time, each in its own place */

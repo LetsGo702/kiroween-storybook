@@ -678,12 +678,17 @@ function captions() {
     margin: !!marginEl.textContent.trim() && +(marginEl.style.opacity || 1) > 0.05,
   };
   // the practice caption also outranks the page's own text where they meet (small phones)
+  // (short phones): the page's top line is nudged down a few px to clear the caption; only a real collision hides it
   if (pr) {
     const a = pr.querySelector('.pr-cap').getBoundingClientRect(), b = copyEl.getBoundingClientRect();
-    // with a margin: the title's ink (rotated, drop-shadowed) reaches a few px outside the copy box
-    const m = 10, hit = a.bottom + m > b.top && a.top - m < b.bottom && a.right + m > b.left && a.left - m < b.right;
-    copyEl.classList.toggle('cap-wait', hit);
-  } else if (!pr && copyEl.classList.contains('cap-wait')) copyEl.classList.remove('cap-wait');
+    const pa = copyEl.querySelector('.page.a'), first = pa && pa.querySelector('.title, p.ink');
+    // the title's ink (rotated) reaches a few px above the copy box; once the text is scrolled, the box is the edge
+    const top = (first && pa.scrollTop < 2 ? Math.min(first.getBoundingClientRect().top, b.top) : b.top) - (st.capPush || 0);
+    const need = a.right > b.left && a.left < b.right && a.top < b.bottom ? a.bottom + 6 - top : 0;
+    const push = need > 0 && need <= 18 ? Math.ceil(need) : 0;
+    if (push !== (st.capPush || 0)) { st.capPush = push; copyEl.style.translate = push ? `0 ${push}px` : ''; }
+    copyEl.classList.toggle('cap-wait', need > 18);
+  } else if (copyEl.classList.contains('cap-wait') || st.capPush) { copyEl.classList.remove('cap-wait'); st.capPush = 0; copyEl.style.translate = ''; }
   const order = ['practice', 'idle', 'ribbon', 'margin'], top = order.find((k) => on[k]);
   const key = (top || '') + capEls.notes.map((n) => +n.parentElement.classList.contains('heard')).join('') + html.classList.contains('sound-on');
   if (key === st.capTop) return;
@@ -821,7 +826,8 @@ function frame(now) {
   st.encIntro = i === 6 ? 1 : zin;
   // the torn page: spread 06's doorway rips open down its red seam and you fall through
   if (!reduced && (i === 5 || i === 4)) Tear.prepare(new URL('assets/flat/F06.webp', location.href).href);
-  else if (i < 3 || i > 6) Tear.release();
+  // once the reader has fallen through and the room has settled, the torn sheet's texture goes back
+  else if (i < 3 || i > 6 || (i === 6 && !turning)) Tear.release();
   if (Tear.isReady()) {
     const ta = i === 5 && turning ? seg(t, 0.445, 0.49) : 0;
     const tp = i === 5 && turning ? seg(t, 0.5, 1) : 1;
@@ -837,6 +843,7 @@ function frame(now) {
   if (pre && !pre.hydrated) pre.hydrate();
   // spreads more than one away give their decoded art back (phones run out of memory otherwise)
   if (st.frame % 30 === 0) views.forEach((v, j) => { if (v && v.hydrated && v.root.hidden && Math.abs(j - cur) > 1 && v !== pre) v.dehydrate(); });
+  if (st.frame % 30 === 0 && Audio.Voice.isReady()) Audio.Voice.releaseFar(STORY[cur].id);
 
   st.pop = smooth(st.pop || 0, Hands.present ? Hands.pop : 0, dt, Hands.pop > st.pop ? 10 : 3.5);
   let popP = st.pop > 0.01 && !reduced ? Math.max(curP, Math.min(0.62, st.pop * 0.62)) : curP;
@@ -883,19 +890,26 @@ function frame(now) {
     st.inkMax = st.inkMax || {};
     if (st.inkFor !== cur) { st.inkFor = cur; st.inkMax[cur] = 0; }
     st.inkMax[cur] = Math.max(st.inkMax[cur] || 0, curP, st.pop > 0.3 ? 0.66 * st.pop : 0);
-    setCopy(cur, false, i === 7 && st.mode === 'wide' ? 1 - seg(p, 0.9, 0.985) : 1, st.inkMax[cur]);
+    setCopy(cur, false, i === 7 && st.mode === 'wide' ? 1 - seg(p, 0.88, 0.935) : 1, st.inkMax[cur]);
   }
 
   // the lines found in the dark are sewn together into one warning on the last page
   const warn = $('#warning');
-  const wa = i === 7 ? seg(p, 0.88, 0.97) : 0;
+  // (wide: after the prose has left the left page, so the two are never half-visible on top of each other)
+  const wa = i === 7 ? (st.mode === 'wide' ? seg(p, 0.935, 0.98) : seg(p, 0.88, 0.97)) : 0;
   if (wa > 0 && !warn._built) {
     warn._built = true;
-    warn.innerHTML = SECRETS.map((t, k) => `<p class="${st.foundSet && st.foundSet.has(k) ? 'got' : ''}">${st.foundSet && st.foundSet.has(k) ? t : '… … …'}</p>`).join('');
+    warn.innerHTML = `<p class="head">${STORY[7].margin || ''}</p>` + SECRETS.map((t, k) => `<p class="${st.foundSet && st.foundSet.has(k) ? 'got' : ''}">${st.foundSet && st.foundSet.has(k) ? t : '… … …'}</p>`).join('');
   }
   if (wa === 0) warn._built = false;
   warn.style.opacity = wa.toFixed(3);
-  if (wa > 0 && st.mode === 'wide') { const r = st.copyRect; warn.style.cssText += `;left:${st.copyL}px;top:${(r.top + 10).toFixed(0)}px;width:${st.copyW}px`; }
+  if (wa > 0 && st.mode === 'wide') {
+    // the ending zooms in, so the page runs off screen: keep the lines on the visible part of the left page,
+    // and small enough that all eight fit above the bottom edge
+    const r = st.copyRect, L = Math.max(st.copyL, 20), R = Math.min(st.copyL + st.copyW, st.gutter.x - 20), top = Math.max(r.top + 10, 16);
+    const fs = Math.max(13, Math.min(26, (st.vh - top - 14) / (8 * 1.35 + 0.6)));
+    warn.style.cssText += `;left:${L.toFixed(0)}px;top:${top.toFixed(0)}px;width:${Math.max(160, R - L).toFixed(0)}px;font-size:${fs.toFixed(1)}px`;
+  }
 
   kiroEnding(i, p);
 

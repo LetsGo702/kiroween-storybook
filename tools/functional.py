@@ -369,7 +369,7 @@ def start_run(pw, w, h, label, mode):
     if clip: c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE); pg.wait_for_timeout(1200)
+    pg.goto(BASE); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(1200)
     cdp = c.new_cdp_session(pg)
     tapf = (lambda x, y: pg.touchscreen.tap(x, y)) if touch else (lambda x, y: pg.mouse.click(x, y))
     t0 = time.time()

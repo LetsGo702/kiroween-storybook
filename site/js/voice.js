@@ -215,6 +215,15 @@ export async function sfx(key, { gain = 1, minGap = 0.25 } = {}) {
 }
 
 export function setVoiceVolume(v) { voiceVol = v; if (voiceBus) voiceBus.gain.setTargetAtTime(v, ctx.currentTime, 0.08); if (v < 0.01) stopVoice(0.1); }
+// give back the decoded narration of spreads more than one away from the reader (never the clip playing or queued)
+export function releaseFar(spreadId) {
+  if (!ready || !M.narration[spreadId]) return;
+  const at = +spreadId, keep = new Set([V.cur && V.cur.file, ...V.queue.map((q) => q.file)]);
+  for (const [id, list] of Object.entries(M.narration)) {
+    if (Math.abs(+id - at) <= 1) continue;
+    for (const n of list) if (!keep.has(n.file) && buffers.has(n.file)) { buffers.delete(n.file); used.delete(n.file); }
+  }
+}
 export function preload(spreadId) { if (ready && M.narration[spreadId]) for (const n of M.narration[spreadId]) load(n.file, n.duration).catch(() => {}); }
 export const state = () => ({ speaking: !!V.cur, key: V.cur && V.cur.key, start: V.cur ? V.cur.entry.start : 0, dur: V.cur ? V.cur.entry.end - V.cur.entry.start : 0, queued: V.queue.length, log: V.log, music: V.musicKey, t: ctx ? ctx.currentTime : 0 });
 export const isReady = () => ready;
