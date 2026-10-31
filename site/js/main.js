@@ -994,7 +994,7 @@ async function boot() {
   layout();
   initInput();
   const sil = resolve('08f'), moths = resolve('G13');
-  Crowd.init($('#crowd'), { tier: st.tier });
+  Crowd.init($('#crowd'), { tier: st.tier, chars: manifest.characters });
   Fx.init(dust, { tier: st.tier, silhouette: sil && url(sil, st.tier), moths: moths && url(moths, st.tier) });
   st.lpx = st.vw * 0.62; st.lpy = st.vh * 0.36; st.tlx = st.lpx; st.tly = st.lpy;
   addEventListener('resize', () => { clearTimeout(st.rz); st.rz = setTimeout(layout, 120); });

@@ -23,6 +23,37 @@ const SPEC = {
   kid: { h: 126, speed: 0.024, fly: 0, sound: ['proc', 'chime'], land: ['sfx', 'paper-fold'] },
   kiro: { h: 130, speed: 0.018, fly: 22, sound: ['sfx', 'ghost-whoosh'], land: ['proc', 'chime'] },
 };
+// characters drawn from the art sheets (manifest.characters); behaviour per kind
+const SHEET_SPEC = {
+  skeleton: { speed: 0.022, fly: 0, sound: ['proc', 'click'], land: ['proc', 'rattle'] },
+  witch: { speed: 0.03, fly: 70, sound: ['proc', 'whisper'], land: ['sfx', 'paper-fold'] },
+  ghost: { speed: 0.016, fly: 26, sound: ['sfx', 'ghost-whoosh'], land: ['sfx', 'ghost-whoosh'] },
+  cat: { speed: 0.03, fly: 0, sound: ['sfx', 'cat-meow'], land: ['sfx', 'paper-fold'] },
+  mummy: { speed: 0.012, fly: 0, sound: ['sfx', 'thread-pull'], land: ['sfx', 'paper-fold'] },
+  pumpkin: { speed: 0.018, fly: 0, sound: ['sfx', 'heart-thump'], land: ['sfx', 'heart-thump'] },
+  'zombie-hand': { speed: 0, fly: 0, sound: ['sfx', 'door-creak'], land: ['sfx', 'paper-fold'] },
+  spider: { speed: 0.026, fly: 0, sound: ['proc', 'rattle'], land: ['proc', 'click'] },
+  bat: { speed: 0.04, fly: 90, sound: ['sfx', 'bats-flutter'], land: ['sfx', 'bats-flutter'] },
+  gang: { speed: 0.02, fly: 0, sound: ['proc', 'chime'], land: ['sfx', 'paper-fold'] },
+  kiro: { speed: 0.014, fly: 30, sound: ['sfx', 'ghost-whoosh'], land: ['proc', 'chime'] },
+  mini: { speed: 0.02, fly: 22, sound: ['sfx', 'ghost-whoosh'], land: ['proc', 'chime'] },
+};
+let CH = null, TIER = 'desktop';
+const imgs = new Map();
+function sheet(kind, role) {
+  const c = CH && CH[kind]; if (!c) return null;
+  const name = role === 'idle' ? (c.idle || (c.anims.held ? 'held' : null)) : role === 'held' ? c.held_frames : role === 'land' ? c.land_frames : role;
+  const a = name && c.anims[name]; if (!a) return null;
+  const f = TIER === 'phone' && a.phone ? a.phone : a.file;
+  let im = imgs.get(f);
+  if (!im) { im = new Image(); im.decoding = 'async'; im.src = 'assets/' + f; imgs.set(f, im); }
+  return { a, im, half: f === a.phone };
+}
+function specOf(kind) {
+  if (CH && CH[kind]) { const b = SHEET_SPEC[kind] || (kind.startsWith('mini-') ? SHEET_SPEC.mini : SHEET_SPEC.ghost); return { ...b, h: (CH[kind].displayHeight || 120) * 1.15 }; }
+  return SPEC[kind];
+}
+
 // the reading area on the left leaf: never walk across the prose
 const PROSE = { u0: 0.04, u1: 0.44, v0: 0.12, v1: 0.92 };
 
@@ -30,8 +61,9 @@ const C = { list: [], spread: -1, aliveSince: 0, held: null, events: [], cv: nul
 
 function ev(msg) { C.events.push({ t: performance.now(), msg }); if (C.events.length > 80) C.events.shift(); }
 
-export function init(canvas, { tier }) {
+export function init(canvas, { tier, chars }) {
   if (C.cv) return;
+  CH = chars && Object.keys(chars).length ? chars : null; TIER = tier;
   C.cv = canvas; C.g = canvas.getContext('2d');
   C.max = tier === 'phone' ? 3 : 5;
   C.dpr = Math.min(devicePixelRatio || 1, tier === 'phone' ? 1.5 : 2);
@@ -64,7 +96,7 @@ function inProseXY(x, y) { const r = PROSE_RECT; return !!r && x > r.left - 10 &
 function inProse(u, v) { if (!C.quad) return false; const p = P(u, v); return inProseXY(p[0], p[1]); }
 // anywhere on screen: both pages, the desk around the book, the margins (flyers also high in the air)
 function pickTarget(c) {
-  const fly = SPEC[c.kind].fly > 0, { vw, vh } = VIEW;
+  const fly = specOf(c.kind).fly > 0, { vw, vh } = VIEW;
   for (let k = 0; k < 16; k++) {
     const x = 40 + Math.random() * (vw - 80), y = (fly ? 70 : vh * 0.3) + Math.random() * (vh - (fly ? 110 : vh * 0.3 + 30));
     if (!fly && inProseXY(x, y)) continue;
@@ -78,7 +110,7 @@ function pickTarget(c) {
 
 // ------------------------------------------------------------------ life cycle
 function spawn(kind, u0, v0, now) {
-  const s = SPEC[kind];
+  const s = specOf(kind);
   const c = { id: ++C.seq, kind, u: u0, v: v0, z: 0, vz: 0, state: 'emerge', t0: now, phase: Math.random() * TAU, dir: 1, target: null,
     react: 0, landT: 0, held: false, fly: s.fly, lastU: u0, lastV: v0, moved: 0 };
   c.target = pickTarget(c);
@@ -101,8 +133,18 @@ export function update(now, dt, { spread, alive, open, play, mothAt, candle, vw,
     const due = Math.min(C.max, 1 + Math.floor((now - C.aliveSince) / 900));
     while (C.list.length < due) {
       // the title and the last page belong to the Kiro ghosts first
-      const lead = spread === 0 || spread === 7 ? ['kiro', 'kiro', 'ghost', 'pumpkin', 'kiro'] : null;
-      const kind = lead ? lead[C.list.length % lead.length] : KINDS[(spread * 3 + C.list.length * 7 + (C.seq % 3)) % KINDS.length];
+      let kind;
+      if (CH) {
+        const id = String(spread + 1).padStart(2, '0');
+        const minis = Object.keys(CH).filter((k) => k.startsWith('mini-'));
+        let pool = Object.keys(CH).filter((k) => (CH[k].spreads || []).includes(id) && k !== 'kiro');
+        // the title and the last page belong to the Kiroween minis first
+        if (id === '01' || id === '08') pool = [...minis.slice(0, 3), ...pool];
+        kind = pool.length ? pool[(C.list.length + spread * 2) % pool.length] : minis[0];
+      } else {
+        const lead = spread === 0 || spread === 7 ? ['kiro', 'kiro', 'ghost', 'pumpkin', 'kiro'] : null;
+        kind = lead ? lead[C.list.length % lead.length] : KINDS[(spread * 3 + C.list.length * 7 + (C.seq % 3)) % KINDS.length];
+      }
       spawn(kind, 0.74 + (Math.random() - 0.5) * 0.12, 0.62 + Math.random() * 0.1, now);
     }
   }
@@ -111,7 +153,7 @@ export function update(now, dt, { spread, alive, open, play, mothAt, candle, vw,
 }
 
 function step(c, now, dt, play, mothAt) {
-  const s = SPEC[c.kind];
+  const s = specOf(c.kind);
   c.phase += dt * (c.state === 'walk' ? 9 : 4);
   if (c.held) { c.react = Math.min(1, c.react + dt * 4); return; }
   c.react = Math.max(0, c.react - dt * 2);
@@ -147,13 +189,14 @@ function step(c, now, dt, play, mothAt) {
   }
   const du = tu - c.u, dv = tv - c.v, d = Math.hypot(du, dv);
   if (d < 0.01) { c.target = pickTarget(c); return; }
-  const sp = s.speed * (c.kind === 'pumpkin' ? (Math.sin(c.phase) > 0 ? 1.6 : 0.2) : 1);
+  const sp = s.speed * (c.kind === 'pumpkin' && !CH ? (Math.sin(c.phase) > 0 ? 1.6 : 0.2) : 1);
+  if (!sp) { c.target = [c.u, c.v]; return; }
   let nu = c.u + (du / d) * sp * dt, nv = c.v + (dv / d) * sp * dt;
   if (!c.fly && inProse(nu, nv) && !inProse(c.u, c.v)) { c.target = pickTarget(c); return; }
   c.dir = du >= 0 ? 1 : -1;
   c.moved += Math.hypot(nu - c.u, nv - c.v);
   c.u = clamp(nu, U_MIN, U_MAX); c.v = clamp(nv, V_MIN, V_MAX);
-  c.z = c.kind === 'pumpkin' ? Math.max(0, Math.sin(c.phase)) * 14 : hover;
+  c.z = c.kind === 'pumpkin' && !CH ? Math.max(0, Math.sin(c.phase)) * 14 : hover;
 }
 
 function interact(now, play) {
@@ -161,7 +204,7 @@ function interact(now, play) {
   for (const a of L) for (const b of L) {
     if (a === b || a.held || b.held) continue;
     const d = Math.hypot(a.u - b.u, (a.v - b.v) * 0.6);
-    if (a.kind === 'cat' && (b.kind === 'ghost' || b.kind === 'kiro') && d < 0.07 && a.state === 'walk') {
+    if (a.kind === 'cat' && (b.kind === 'ghost' || b.kind === 'kiro' || b.kind.startsWith('mini-')) && d < 0.07 && a.state === 'walk') {
       a.state = 'hiss'; a.landT = now; ev('cat hisses at ' + b.kind); play(['sfx', 'cat-meow']);
       b.target = [clamp(b.u + (b.u - a.u) * 3, U_MIN, U_MAX), clamp(b.v + (b.v - a.v) * 3, V_MIN, V_MAX)];
     }
@@ -170,7 +213,7 @@ function interact(now, play) {
 
 // ------------------------------------------------------------------ picking up and dropping
 function screenOf(c) {
-  const g = P(c.u, c.v), sc = scaleAt(c.u, c.v), h = SPEC[c.kind].h * sc;
+  const g = P(c.u, c.v), sc = scaleAt(c.u, c.v), h = specOf(c.kind).h * sc;
   return { x: g[0], y: g[1] - c.z * sc, h, w: h * 0.8, sc, gx: g[0], gy: g[1] };
 }
 export function hit(x, y) {
@@ -184,16 +227,16 @@ export function hit(x, y) {
   return best;
 }
 export function pick(c, x, y, play, via) {
-  C.held = c; c.held = true; c.state = 'held'; c.react = 0;
+  C.held = c; c.held = true; c.state = 'held'; c.react = 0; c.heldT = performance.now();
   c.grabOff = [0, 0];
   ev('pick ' + c.kind + ' via ' + via);
-  play(SPEC[c.kind].sound);
+  play(specOf(c.kind).sound);
   move(x, y);
 }
 export function move(x, y) {
   const c = C.held; if (!c || !C.quad) return;
   // the character hangs from the pinch/finger: its feet sit below the hand
-  const [u, v] = inverse(x, y + SPEC[c.kind].h * scaleAt(c.u, c.v) * 0.25);
+  const [u, v] = inverse(x, y + specOf(c.kind).h * scaleAt(c.u, c.v) * 0.25);
   const sc = scaleAt(c.u, c.v);
   // keep it over the book or the desk, and on screen
   c.u = clamp(u, U_MIN, U_MAX); c.v = clamp(v, V_MIN, V_MAX);
@@ -248,9 +291,27 @@ export function draw(now, vw, vh) {
     }
     g.rotate(rot); g.scale(sx * c.dir, sy);
     if (c.state === 'emerge') { const k = Math.min(1, (now - c.t0) / 700); g.scale(k, k); }
-    drawKind(g, c, s.h, now);
+    if (!drawSheet(g, c, s.h, now)) drawKind(g, c, s.h, now);
     g.restore();
   }
+}
+
+function drawSheet(g, c, h, now) {
+  if (!CH || !CH[c.kind]) return false;
+  let role = c.held ? 'held' : (c.state === 'land' || c.state === 'bones') ? 'land' : 'idle';
+  if (c.state === 'hiss' && CH[c.kind].anims.hiss) role = 'hiss';
+  let S = sheet(c.kind, role);
+  if (!S || !S.im.complete || !S.im.naturalWidth) { S = sheet(c.kind, 'idle'); if (!S || !S.im.complete || !S.im.naturalWidth) return true; }
+  const a = S.a, k = S.half ? 0.5 : 1;
+  const t0 = role === 'land' || role === 'hiss' ? c.landT : role === 'held' ? (c.heldT || 0) : c.t0;
+  let fi = Math.floor(((now - t0) / 1000) * a.fps + (role === 'idle' ? c.id * 3 : 0));
+  fi = a.loop ? ((fi % a.count) + a.count) % a.count : Math.min(a.count - 1, Math.max(0, fi));
+  const fr = a.frames[fi] || a.frames[0];
+  const [cx, cy, cw, chh] = fr.cell;
+  const sc = h / (a.cellHeight - 2 * (a.padding || 0));
+  const ax = a.anchorInCell[0], ay = a.anchorInCell[1];
+  g.drawImage(S.im, cx * k, cy * k, cw * k, chh * k, -ax * sc, -ay * sc, cw * sc, chh * sc);
+  return true;
 }
 
 function cut(g, path, fill, h) {
