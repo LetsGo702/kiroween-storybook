@@ -274,5 +274,52 @@ def moths():
     P.finish("shared", row("shared", "moths"), sheet, True)
 
 
+SHEETS = {  # stem: (spread, n frames, frame w, frame h, mode, anchor)
+    "bats": ("hw", 4, 128, 128, "cut", "center"),
+    "crow-perched": ("hw", 3, 256, 256, "cut", "bottom"),
+    "crow-flying": ("hw", 3, 256, 256, "cut", "center"),
+    "ghost-wisp": ("hw", 3, 192, 192, "cut", "center"),
+    "flame": ("hw", 3, 64, 96, "cut", "bottom"),
+    "cat": ("hw", 3, 192, 256, "cut", "bottom"),
+    "leaves": ("hw", 6, 96, 96, "cut", "center"),
+    "dust": ("intro", 3, 256, 256, "cut", "center"),
+}
+
+
+def sheet(stem):
+    """Row of n poses -> n x (fw x fh) frame strip. Blobs found by connected components (dilated so thin parts
+    join), the n largest kept and ordered left to right; one shared scale so poses stay registered."""
+    sp, n, fw, fh, mode, anchor = SHEETS[stem]
+    img, _ = P.prepare(P.SRC / sp / f"{stem}.png", mode, P.OVERRIDES.get(f"{sp}/{stem}", {}), fit_it=False)
+    a = np.asarray(img.getchannel("A"), np.float32) / 255
+    m = cv2.dilate((a > 0.08).astype(np.uint8), np.ones((7, 7), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    blobs = sorted(range(1, k), key=lambda i: -st[i, cv2.CC_STAT_AREA])[:n]
+    blobs = sorted(blobs, key=lambda i: st[i, cv2.CC_STAT_LEFT])
+    if len(blobs) < n:
+        print(f"  WARNING {stem}: found {len(blobs)} of {n} frames")
+    crops = []
+    for i in blobs:
+        x, y, w, h = st[i, :4]
+        c = img.crop((x, y, x + w, y + h))
+        mask = Image.fromarray(((lab[y:y + h, x:x + w] == i) * 255).astype(np.uint8))
+        c.putalpha(Image.fromarray(np.minimum(np.asarray(c.getchannel("A")), np.asarray(mask))))
+        crops.append(c.crop(P.bbox(np.asarray(c.getchannel("A"), np.float32) / 255)))
+    pad = max(3, round(min(fw, fh) * 0.05))
+    s = min(min((fw - 2 * pad) / c.width, (fh - 2 * pad) / c.height) for c in crops)
+    out = Image.new("RGBA", (fw * n, fh), (0, 0, 0, 0))
+    for j, c in enumerate(crops):
+        c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS)
+        y = fh - pad - c.height if anchor == "bottom" else (fh - c.height) // 2
+        out.alpha_composite(c, (j * fw + (fw - c.width) // 2, y))
+    (P.PROC / sp).mkdir(parents=True, exist_ok=True)
+    out.save(P.PROC / sp / f"{stem}.png")
+    P.finish(sp, row(sp, stem), out, True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "sheets":
+        for s_ in (sys.argv[2:] or list(SHEETS)):
+            sheet(s_)
+        sys.exit()
     {"backs": backs, "fans": fans, "split01": split01, "nibback": nibback, "moths": moths}[sys.argv[1]]()

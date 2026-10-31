@@ -74,5 +74,14 @@
                   },
     "04/rib-R5":  {
                       "hfrac":  1.1
-                  }
+                  },
+    "intro/lightning-plate":  {
+                                  "prose_clear":  false
+                              },
+    "intro/rain":  {
+                       "cover":  true
+                   },
+    "hw/web-corner":  {
+                          "cover":  true
+                      }
 }

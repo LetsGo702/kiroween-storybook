@@ -22,9 +22,9 @@
   ]
  },
  "totals": {
-  "desktopBytes": 11112542,
-  "phoneBytes": 3617854,
-  "layers": 95
+  "desktopBytes": 11881118,
+  "phoneBytes": 3899096,
+  "layers": 119
  },
  "layers": [
   {
@@ -2781,6 +2781,1831 @@
    "bytes": 19980,
    "phoneBytes": 7708,
    "note": "red stitch into loose binding thread"
+  },
+  {
+   "spread": "hw",
+   "id": "H01",
+   "stem": "pumpkin-grin",
+   "file": "hw/pumpkin-grin.webp",
+   "phone": "hw/pumpkin-grin@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9766
+   ],
+   "content": [
+    6,
+    31,
+    244,
+    219
+   ],
+   "bytes": 20962,
+   "phoneBytes": 7834,
+   "note": "grinning jack-o'-lantern, glowing"
+  },
+  {
+   "spread": "hw",
+   "id": "H02",
+   "stem": "pumpkin-tall",
+   "file": "hw/pumpkin-tall.webp",
+   "phone": "hw/pumpkin-tall@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.498,
+    0.9766
+   ],
+   "content": [
+    36,
+    6,
+    183,
+    244
+   ],
+   "bytes": 20162,
+   "phoneBytes": 7202,
+   "note": "tall sleepy jack-o'-lantern"
+  },
+  {
+   "spread": "hw",
+   "id": "H03",
+   "stem": "pumpkin-trio",
+   "file": "hw/pumpkin-trio.webp",
+   "phone": "hw/pumpkin-trio@phone.webp",
+   "width": 384,
+   "height": 256,
+   "phoneWidth": 192,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9766
+   ],
+   "content": [
+    6,
+    60,
+    372,
+    190
+   ],
+   "bytes": 25854,
+   "phoneBytes": 9390,
+   "note": "three small pumpkins on one base"
+  },
+  {
+   "spread": "hw",
+   "id": "H04",
+   "stem": "bats",
+   "file": "hw/bats.webp",
+   "phone": "hw/bats@phone.webp",
+   "width": 512,
+   "height": 128,
+   "phoneWidth": 256,
+   "phoneHeight": 64,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.4834,
+    0.4961
+   ],
+   "content": [
+    6,
+    27,
+    483,
+    73
+   ],
+   "bytes": 12796,
+   "phoneBytes": 6098,
+   "note": "4 frames 128x128: spread, up, folded, down (flap loop 1-2-3-4)"
+  },
+  {
+   "spread": "hw",
+   "id": "H05",
+   "stem": "crow-perched",
+   "file": "hw/crow-perched.webp",
+   "phone": "hw/crow-perched@phone.webp",
+   "width": 768,
+   "height": 256,
+   "phoneWidth": 384,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4928,
+    0.9492
+   ],
+   "content": [
+    19,
+    13,
+    719,
+    230
+   ],
+   "bytes": 46972,
+   "phoneBytes": 18074,
+   "note": "3 frames 256x256: still, look back, caw"
+  },
+  {
+   "spread": "hw",
+   "id": "H06",
+   "stem": "crow-flying",
+   "file": "hw/crow-flying.webp",
+   "phone": "hw/crow-flying@phone.webp",
+   "width": 768,
+   "height": 256,
+   "phoneWidth": 384,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    29,
+    13,
+    710,
+    230
+   ],
+   "bytes": 39192,
+   "phoneBytes": 15198,
+   "note": "3 frames 256x256: wings up, level, down"
+  },
+  {
+   "spread": "hw",
+   "id": "H07",
+   "stem": "spider",
+   "file": "hw/spider.webp",
+   "phone": "hw/spider@phone.webp",
+   "width": 128,
+   "height": 384,
+   "phoneWidth": 64,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    4,
+    17,
+    120,
+    350
+   ],
+   "bytes": 13176,
+   "phoneBytes": 5088,
+   "note": "spider on a thread; pivot at thread top for bobbing"
+  },
+  {
+   "spread": "hw",
+   "id": "H08",
+   "stem": "web-corner",
+   "file": "hw/web-corner.webp",
+   "phone": "hw/web-corner@phone.webp",
+   "width": 512,
+   "height": 512,
+   "phoneWidth": 256,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.4727,
+    0.4766
+   ],
+   "content": [
+    5,
+    5,
+    474,
+    478
+   ],
+   "bytes": 30620,
+   "phoneBytes": 11546,
+   "note": "cobweb for a top-left corner (flip for other corners)"
+  },
+  {
+   "spread": "hw",
+   "id": "H09",
+   "stem": "web-span",
+   "file": "hw/web-span.webp",
+   "phone": "hw/web-span@phone.webp",
+   "width": 512,
+   "height": 256,
+   "phoneWidth": 256,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.498
+   ],
+   "content": [
+    6,
+    28,
+    500,
+    199
+   ],
+   "bytes": 25322,
+   "phoneBytes": 8822,
+   "note": "small sagging cobweb"
+  },
+  {
+   "spread": "hw",
+   "id": "H10",
+   "stem": "vine-corner",
+   "file": "hw/vine-corner.webp",
+   "phone": "hw/vine-corner@phone.webp",
+   "width": 384,
+   "height": 768,
+   "phoneWidth": 192,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.4993
+   ],
+   "content": [
+    10,
+    107,
+    364,
+    553
+   ],
+   "bytes": 45154,
+   "phoneBytes": 17756,
+   "note": "creeping vine, bottom-left climbing over the top"
+  },
+  {
+   "spread": "hw",
+   "id": "H11",
+   "stem": "vine-strip",
+   "file": "hw/vine-strip.webp",
+   "phone": "hw/vine-strip@phone.webp",
+   "width": 1024,
+   "height": 256,
+   "phoneWidth": 512,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.498
+   ],
+   "content": [
+    6,
+    38,
+    1012,
+    179
+   ],
+   "bytes": 76128,
+   "phoneBytes": 26944,
+   "note": "horizontal vine garland"
+  },
+  {
+   "spread": "hw",
+   "id": "H12",
+   "stem": "ghost-wisp",
+   "file": "hw/ghost-wisp.webp",
+   "phone": "hw/ghost-wisp@phone.webp",
+   "width": 576,
+   "height": 192,
+   "phoneWidth": 288,
+   "phoneHeight": 96,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.4974,
+    0.5
+   ],
+   "content": [
+    29,
+    10,
+    515,
+    172
+   ],
+   "bytes": 18594,
+   "phoneBytes": 8054,
+   "note": "3 frames 192x192: drift left, straight, drift right"
+  },
+  {
+   "spread": "hw",
+   "id": "H13",
+   "stem": "tomb-round",
+   "file": "hw/tomb-round.webp",
+   "phone": "hw/tomb-round@phone.webp",
+   "width": 256,
+   "height": 384,
+   "phoneWidth": 128,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9844
+   ],
+   "content": [
+    6,
+    44,
+    244,
+    334
+   ],
+   "bytes": 31540,
+   "phoneBytes": 10900,
+   "note": "round-topped tombstone, no lettering"
+  },
+  {
+   "spread": "hw",
+   "id": "H14",
+   "stem": "tomb-cross",
+   "file": "hw/tomb-cross.webp",
+   "phone": "hw/tomb-cross@phone.webp",
+   "width": 256,
+   "height": 384,
+   "phoneWidth": 128,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9844
+   ],
+   "content": [
+    20,
+    6,
+    216,
+    372
+   ],
+   "bytes": 29090,
+   "phoneBytes": 10630,
+   "note": "stone cross grave marker"
+  },
+  {
+   "spread": "hw",
+   "id": "H15",
+   "stem": "tomb-row",
+   "file": "hw/tomb-row.webp",
+   "phone": "hw/tomb-row@phone.webp",
+   "width": 768,
+   "height": 256,
+   "phoneWidth": 384,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4993,
+    0.9766
+   ],
+   "content": [
+    45,
+    6,
+    677,
+    244
+   ],
+   "bytes": 66406,
+   "phoneBytes": 22414,
+   "note": "row of four little tombstones"
+  },
+  {
+   "spread": "hw",
+   "id": "H16",
+   "stem": "candle",
+   "file": "hw/candle.webp",
+   "phone": "hw/candle@phone.webp",
+   "width": 128,
+   "height": 384,
+   "phoneWidth": 64,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9896
+   ],
+   "content": [
+    4,
+    109,
+    120,
+    271
+   ],
+   "bytes": 12416,
+   "phoneBytes": 5096,
+   "note": "dripping candle, unlit (add flame sheet at the wick)"
+  },
+  {
+   "spread": "hw",
+   "id": "H17",
+   "stem": "flame",
+   "file": "hw/flame.webp",
+   "phone": "hw/flame@phone.webp",
+   "width": 192,
+   "height": 96,
+   "phoneWidth": 96,
+   "phoneHeight": 48,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.4948,
+    0.5
+   ],
+   "content": [
+    6,
+    3,
+    178,
+    90
+   ],
+   "bytes": 6840,
+   "phoneBytes": 3280,
+   "note": "3 frames 64x96: lean left, tall, lean right (flicker)"
+  },
+  {
+   "spread": "hw",
+   "id": "H18",
+   "stem": "candle-cluster",
+   "file": "hw/candle-cluster.webp",
+   "phone": "hw/candle-cluster@phone.webp",
+   "width": 384,
+   "height": 384,
+   "phoneWidth": 192,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4987,
+    0.974
+   ],
+   "content": [
+    41,
+    10,
+    301,
+    364
+   ],
+   "bytes": 33990,
+   "phoneBytes": 11812,
+   "note": "three lit candles on a saucer"
+  },
+  {
+   "spread": "hw",
+   "id": "H19",
+   "stem": "cat",
+   "file": "hw/cat.webp",
+   "phone": "hw/cat@phone.webp",
+   "width": 576,
+   "height": 256,
+   "phoneWidth": 288,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4948,
+    0.9609
+   ],
+   "content": [
+    27,
+    25,
+    516,
+    221
+   ],
+   "bytes": 42710,
+   "phoneBytes": 16256,
+   "note": "3 frames 192x256: tail curled, tail up, slow blink"
+  },
+  {
+   "spread": "hw",
+   "id": "H20",
+   "stem": "leaves",
+   "file": "hw/leaves.webp",
+   "phone": "hw/leaves@phone.webp",
+   "width": 576,
+   "height": 96,
+   "phoneWidth": 288,
+   "phoneHeight": 48,
+   "alpha": true,
+   "band": "D6",
+   "z": 150,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.4913,
+    0.5
+   ],
+   "content": [
+    17,
+    5,
+    532,
+    86
+   ],
+   "bytes": 16488,
+   "phoneBytes": 7556,
+   "note": "6 single falling leaves 96x96 (not an animation; pick + spin)"
+  },
+  {
+   "spread": "hw",
+   "id": "H21",
+   "stem": "cloud-moon",
+   "file": "hw/cloud-moon.webp",
+   "phone": "hw/cloud-moon@phone.webp",
+   "width": 1024,
+   "height": 256,
+   "phoneWidth": 512,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.498
+   ],
+   "content": [
+    6,
+    6,
+    1012,
+    243
+   ],
+   "bytes": 68352,
+   "phoneBytes": 20872,
+   "note": "long moonlit cloud strip"
+  },
+  {
+   "spread": "hw",
+   "id": "H22",
+   "stem": "cloud-small",
+   "file": "hw/cloud-small.webp",
+   "phone": "hw/cloud-small@phone.webp",
+   "width": 512,
+   "height": 256,
+   "phoneWidth": 256,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    26,
+    500,
+    204
+   ],
+   "bytes": 29176,
+   "phoneBytes": 10316,
+   "note": "small curling cloud"
+  },
+  {
+   "spread": "hw",
+   "id": "H23",
+   "stem": "window-hands",
+   "file": "hw/window-hands.webp",
+   "phone": "hw/window-hands@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    11,
+    6,
+    234,
+    244
+   ],
+   "bytes": 29274,
+   "phoneBytes": 10314,
+   "note": "amber window with pale hands pressed to the glass"
+  },
+  {
+   "spread": "hw",
+   "id": "H24",
+   "stem": "window-shadow-hands",
+   "file": "hw/window-shadow-hands.webp",
+   "phone": "hw/window-shadow-hands@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    11,
+    244,
+    234
+   ],
+   "bytes": 27362,
+   "phoneBytes": 9790,
+   "note": "amber window, shadow hands sliding down"
+  }
+ ],
+ "frames": {
+  "hw/bats": {
+   "count": 4,
+   "frameWidth": 128,
+   "frameHeight": 128,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  },
+  "hw/crow-perched": {
+   "count": 3,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  },
+  "hw/crow-flying": {
+   "count": 3,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  },
+  "hw/ghost-wisp": {
+   "count": 3,
+   "frameWidth": 192,
+   "frameHeight": 192,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  },
+  "hw/flame": {
+   "count": 3,
+   "frameWidth": 64,
+   "frameHeight": 96,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  },
+  "hw/cat": {
+   "count": 3,
+   "frameWidth": 192,
+   "frameHeight": 256,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  },
+  "hw/leaves": {
+   "count": 6,
+   "frameWidth": 96,
+   "frameHeight": 96,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  },
+  "intro/dust": {
+   "count": 3,
+   "frameWidth": 256,
+   "frameHeight": 256,
+   "layout": "horizontal strip, frame i at x = i*frameWidth"
+  }
+ },
+ "placements": [
+  {
+   "spread": "01",
+   "sprite": "hw/cloud-moon",
+   "x": 1720,
+   "y": 95,
+   "h": 70,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "drift",
+    "dx": 30,
+    "period": 40
+   },
+   "note": ""
+  },
+  {
+   "spread": "01",
+   "sprite": "hw/bats",
+   "x": 1500,
+   "y": 150,
+   "h": 46,
+   "band": "D5",
+   "anchor": "center",
+   "frame": 0,
+   "flipX": false,
+   "anim": {
+    "type": "frames+path",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 8,
+    "path": [
+     [
+      1150,
+      220
+     ],
+     [
+      1900,
+      90
+     ]
+    ],
+    "once": true
+   },
+   "note": "cross once after the house rises"
+  },
+  {
+   "spread": "01",
+   "sprite": "hw/web-corner",
+   "x": 2048,
+   "y": 0,
+   "h": 300,
+   "band": "D5",
+   "anchor": "corner-tr",
+   "frame": null,
+   "flipX": true,
+   "anim": null,
+   "note": ""
+  },
+  {
+   "spread": "01",
+   "sprite": "hw/spider",
+   "x": 1930,
+   "y": 0,
+   "h": 250,
+   "band": "D5",
+   "anchor": "top",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "bob",
+    "amp": 18,
+    "period": 4.5,
+    "pivot": "top",
+    "note": "drops 40px when the page settles"
+   },
+   "note": ""
+  },
+  {
+   "spread": "01",
+   "sprite": "hw/pumpkin-grin",
+   "x": 250,
+   "y": 1000,
+   "h": 115,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "left leaf foot, under the prose"
+  },
+  {
+   "spread": "01",
+   "sprite": "hw/candle-cluster",
+   "x": 95,
+   "y": 1000,
+   "h": 165,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "glow can drive the warm lamp light"
+  },
+  {
+   "spread": "01",
+   "sprite": "hw/leaves",
+   "x": 0,
+   "y": 0,
+   "h": 40,
+   "band": "D6",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "particles",
+    "count": 3,
+    "spawn": "top edge x 1100-2000",
+    "fall": [
+     60,
+     120
+    ],
+    "spin": true,
+    "note": "pick random frames; max 3 at once, off on low tier"
+   },
+   "note": ""
+  },
+  {
+   "spread": "02",
+   "sprite": "hw/web-corner",
+   "x": 1030,
+   "y": 0,
+   "h": 260,
+   "band": "D5",
+   "anchor": "corner-tl",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": ""
+  },
+  {
+   "spread": "02",
+   "sprite": "hw/candle",
+   "x": 1240,
+   "y": 760,
+   "h": 190,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "wall sconce by the door frame; put hw/flame at the wick"
+  },
+  {
+   "spread": "02",
+   "sprite": "hw/flame",
+   "x": 1240,
+   "y": 600,
+   "h": 34,
+   "band": "D5",
+   "anchor": "bottom",
+   "frame": 1,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 7,
+    "jitter": true
+   },
+   "note": ""
+  },
+  {
+   "spread": "02",
+   "sprite": "hw/ghost-wisp",
+   "x": 1520,
+   "y": 330,
+   "h": 95,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "frames+drift",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 3,
+    "drift": [
+     [
+      -40,
+      0
+     ],
+     [
+      40,
+      -20
+     ]
+    ],
+    "bob": 8
+   },
+   "note": "drifts down the hall, opposite to the light like the Keeper's shadow"
+  },
+  {
+   "spread": "02",
+   "sprite": "hw/cat",
+   "x": 1830,
+   "y": 905,
+   "h": 165,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": 0,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.5,
+    "note": "slow idle; blink (2) when the reader-light passes"
+   },
+   "note": ""
+  },
+  {
+   "spread": "02",
+   "sprite": "hw/spider",
+   "x": 1980,
+   "y": 0,
+   "h": 220,
+   "band": "D5",
+   "anchor": "top",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "bob",
+    "amp": 18,
+    "period": 4.5,
+    "pivot": "top",
+    "note": "drops 40px when the page settles"
+   },
+   "note": ""
+  },
+  {
+   "spread": "03",
+   "sprite": "hw/cloud-moon",
+   "x": 1350,
+   "y": 110,
+   "h": 60,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "drift",
+    "dx": 40,
+    "period": 50
+   },
+   "note": ""
+  },
+  {
+   "spread": "03",
+   "sprite": "hw/cloud-small",
+   "x": 1880,
+   "y": 150,
+   "h": 70,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "drift",
+    "dx": -25,
+    "period": 35
+   },
+   "note": ""
+  },
+  {
+   "spread": "03",
+   "sprite": "hw/crow-perched",
+   "x": 1855,
+   "y": 300,
+   "h": 90,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": 0,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.2,
+    "note": "caw frame (2) can sync with sfx/crow-caw"
+   },
+   "note": "on house-C's chimney once the terraces stand"
+  },
+  {
+   "spread": "03",
+   "sprite": "hw/crow-perched",
+   "x": 1240,
+   "y": 270,
+   "h": 80,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": 1,
+   "flipX": true,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.2,
+    "note": "caw frame (2) can sync with sfx/crow-caw"
+   },
+   "note": "on house-A's gable"
+  },
+  {
+   "spread": "03",
+   "sprite": "hw/bats",
+   "x": 1650,
+   "y": 120,
+   "h": 40,
+   "band": "D5",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "frames+path",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 8,
+    "path": [
+     [
+      1500,
+      160
+     ],
+     [
+      2000,
+      60
+     ]
+    ],
+    "once": true
+   },
+   "note": ""
+  },
+  {
+   "spread": "03",
+   "sprite": "hw/pumpkin-trio",
+   "x": 1110,
+   "y": 965,
+   "h": 105,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": ""
+  },
+  {
+   "spread": "03",
+   "sprite": "hw/leaves",
+   "x": 0,
+   "y": 0,
+   "h": 36,
+   "band": "D6",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "particles",
+    "count": 3,
+    "spawn": "top edge x 1100-2000",
+    "fall": [
+     60,
+     120
+    ],
+    "spin": true,
+    "note": "pick random frames; max 3 at once, off on low tier"
+   },
+   "note": ""
+  },
+  {
+   "spread": "04",
+   "sprite": "hw/candle",
+   "x": 1300,
+   "y": 995,
+   "h": 170,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "left foot of the stairs"
+  },
+  {
+   "spread": "04",
+   "sprite": "hw/flame",
+   "x": 1300,
+   "y": 852,
+   "h": 30,
+   "band": "D5",
+   "anchor": "bottom",
+   "frame": 0,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 7,
+    "jitter": true
+   },
+   "note": ""
+  },
+  {
+   "spread": "04",
+   "sprite": "hw/candle",
+   "x": 1700,
+   "y": 995,
+   "h": 150,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": ""
+  },
+  {
+   "spread": "04",
+   "sprite": "hw/flame",
+   "x": 1700,
+   "y": 868,
+   "h": 28,
+   "band": "D5",
+   "anchor": "bottom",
+   "frame": 2,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 7,
+    "jitter": true
+   },
+   "note": ""
+  },
+  {
+   "spread": "04",
+   "sprite": "hw/web-span",
+   "x": 1500,
+   "y": 40,
+   "h": 110,
+   "band": "D5",
+   "anchor": "top",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "between the two roof peaks"
+  },
+  {
+   "spread": "04",
+   "sprite": "hw/ghost-wisp",
+   "x": 1500,
+   "y": 420,
+   "h": 80,
+   "band": "D5",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "frames+drift",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 3,
+    "drift": [
+     [
+      -40,
+      0
+     ],
+     [
+      40,
+      -20
+     ]
+    ],
+    "bob": 8,
+    "note": "orbits the heart slowly once it lights"
+   },
+   "note": ""
+  },
+  {
+   "spread": "04",
+   "sprite": "hw/bats",
+   "x": 1730,
+   "y": 230,
+   "h": 38,
+   "band": "D5",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "frames+path",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 8,
+    "path": [
+     [
+      1720,
+      260
+     ],
+     [
+      2000,
+      40
+     ]
+    ],
+    "once": true
+   },
+   "note": "burst out of the chimney when it breathes"
+  },
+  {
+   "spread": "05",
+   "sprite": "hw/web-corner",
+   "x": 2048,
+   "y": 0,
+   "h": 280,
+   "band": "D5",
+   "anchor": "corner-tr",
+   "frame": null,
+   "flipX": true,
+   "anim": null,
+   "note": ""
+  },
+  {
+   "spread": "05",
+   "sprite": "hw/spider",
+   "x": 1265,
+   "y": 0,
+   "h": 240,
+   "band": "D5",
+   "anchor": "top",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "bob",
+    "amp": 18,
+    "period": 4.5,
+    "pivot": "top",
+    "note": "drops 40px when the page settles"
+   },
+   "note": "dangles above the empty frame"
+  },
+  {
+   "spread": "05",
+   "sprite": "hw/candle-cluster",
+   "x": 1905,
+   "y": 1000,
+   "h": 160,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": ""
+  },
+  {
+   "spread": "05",
+   "sprite": "hw/cat",
+   "x": 1830,
+   "y": 1000,
+   "h": 140,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": 0,
+   "flipX": true,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.5,
+    "note": "slow idle; blink (2) when the reader-light passes"
+   },
+   "note": ""
+  },
+  {
+   "spread": "05",
+   "sprite": "hw/ghost-wisp",
+   "x": 1600,
+   "y": 300,
+   "h": 80,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "frames+drift",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 3,
+    "drift": [
+     [
+      -40,
+      0
+     ],
+     [
+      40,
+      -20
+     ]
+    ],
+    "bob": 8
+   },
+   "note": "slides behind the portrait easels"
+  },
+  {
+   "spread": "06",
+   "sprite": "hw/vine-corner",
+   "x": 1120,
+   "y": 995,
+   "h": 620,
+   "band": "D3",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "creeps up the left wall"
+  },
+  {
+   "spread": "06",
+   "sprite": "hw/pumpkin-tall",
+   "x": 1760,
+   "y": 905,
+   "h": 110,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "just outside the threshold, catching dawn"
+  },
+  {
+   "spread": "06",
+   "sprite": "hw/crow-flying",
+   "x": 1500,
+   "y": 420,
+   "h": 55,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "frames+path",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 8,
+    "path": [
+     [
+      1420,
+      480
+     ],
+     [
+      1650,
+      380
+     ]
+    ]
+   },
+   "note": "in the dawn street beyond the door"
+  },
+  {
+   "spread": "06",
+   "sprite": "hw/leaves",
+   "x": 0,
+   "y": 0,
+   "h": 36,
+   "band": "D6",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "particles",
+    "count": 3,
+    "spawn": "top edge x 1100-2000",
+    "fall": [
+     60,
+     120
+    ],
+    "spin": true,
+    "note": "pick random frames; max 3 at once, off on low tier"
+   },
+   "note": ""
+  },
+  {
+   "spread": "07",
+   "sprite": "hw/crow-perched",
+   "x": 1330,
+   "y": 690,
+   "h": 80,
+   "band": "D3",
+   "anchor": "bottom",
+   "frame": 0,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.2,
+    "note": "caw frame (2) can sync with sfx/crow-caw"
+   },
+   "note": "on the open gate post"
+  },
+  {
+   "spread": "07",
+   "sprite": "hw/pumpkin-grin",
+   "x": 1720,
+   "y": 760,
+   "h": 80,
+   "band": "D3",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "on the garden wall"
+  },
+  {
+   "spread": "07",
+   "sprite": "hw/cat",
+   "x": 1220,
+   "y": 905,
+   "h": 120,
+   "band": "D3",
+   "anchor": "bottom",
+   "frame": 2,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.5,
+    "note": "slow idle; blink (2) when the reader-light passes"
+   },
+   "note": "watches Nib leave"
+  },
+  {
+   "spread": "07",
+   "sprite": "hw/bats",
+   "x": 1400,
+   "y": 160,
+   "h": 34,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "frames+path",
+    "frames": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "fps": 8,
+    "path": [
+     [
+      1200,
+      200
+     ],
+     [
+      1800,
+      60
+     ]
+    ],
+    "once": true
+   },
+   "note": "leaving at dawn"
+  },
+  {
+   "spread": "07",
+   "sprite": "hw/leaves",
+   "x": 0,
+   "y": 0,
+   "h": 34,
+   "band": "D6",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "particles",
+    "count": 3,
+    "spawn": "top edge x 1100-2000",
+    "fall": [
+     60,
+     120
+    ],
+    "spin": true,
+    "note": "pick random frames; max 3 at once, off on low tier"
+   },
+   "note": ""
+  },
+  {
+   "spread": "08",
+   "sprite": "hw/pumpkin-trio",
+   "x": 1460,
+   "y": 905,
+   "h": 85,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "by the new gate"
+  },
+  {
+   "spread": "08",
+   "sprite": "hw/pumpkin-grin",
+   "x": 1650,
+   "y": 770,
+   "h": 60,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "on the new house's step"
+  },
+  {
+   "spread": "08",
+   "sprite": "hw/crow-perched",
+   "x": 1300,
+   "y": 300,
+   "h": 70,
+   "band": "D3",
+   "anchor": "bottom",
+   "frame": 0,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.2,
+    "note": "caw frame (2) can sync with sfx/crow-caw"
+   },
+   "note": "on the neighbour's roof; caws on the third knock"
+  },
+  {
+   "spread": "08",
+   "sprite": "hw/cloud-small",
+   "x": 1800,
+   "y": 130,
+   "h": 60,
+   "band": "D2",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "drift",
+    "dx": -20,
+    "period": 40
+   },
+   "note": ""
+  },
+  {
+   "spread": "08",
+   "sprite": "hw/window-shadow-hands",
+   "x": 1560,
+   "y": 440,
+   "h": 70,
+   "band": "D4",
+   "anchor": "center",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "optional end beat: overlays the house window after the three knocks"
+  },
+  {
+   "spread": "08",
+   "sprite": "hw/vine-strip",
+   "x": 520,
+   "y": 1012,
+   "h": 70,
+   "band": "D3",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "left leaf foot, under the prose"
+  },
+  {
+   "spread": "08",
+   "sprite": "hw/leaves",
+   "x": 0,
+   "y": 0,
+   "h": 30,
+   "band": "D6",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "particles",
+    "count": 3,
+    "spawn": "top edge x 1100-2000",
+    "fall": [
+     60,
+     120
+    ],
+    "spin": true,
+    "note": "pick random frames; max 3 at once, off on low tier"
+   },
+   "note": ""
+  },
+  {
+   "spread": "intro",
+   "sprite": "hw/candle-cluster",
+   "x": 1820,
+   "y": 300,
+   "h": 240,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "on the desk beside the closed book; the only warm light"
+  },
+  {
+   "spread": "intro",
+   "sprite": "hw/flame",
+   "x": 0,
+   "y": 0,
+   "h": 0,
+   "band": "D5",
+   "anchor": "bottom",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "re-use with candle-cluster if the baked flames should flicker (mask them)"
+  },
+  {
+   "spread": "intro",
+   "sprite": "hw/web-corner",
+   "x": 0,
+   "y": 0,
+   "h": 360,
+   "band": "D5",
+   "anchor": "corner-tl",
+   "frame": null,
+   "flipX": false,
+   "anim": null,
+   "note": "desk corner"
+  },
+  {
+   "spread": "intro",
+   "sprite": "hw/spider",
+   "x": 300,
+   "y": 0,
+   "h": 300,
+   "band": "D5",
+   "anchor": "top",
+   "frame": null,
+   "flipX": false,
+   "anim": {
+    "type": "bob",
+    "amp": 18,
+    "period": 4.5,
+    "pivot": "top",
+    "note": "drops 40px when the page settles"
+   },
+   "note": ""
+  },
+  {
+   "spread": "intro",
+   "sprite": "hw/cat",
+   "x": 1900,
+   "y": 1000,
+   "h": 220,
+   "band": "D4",
+   "anchor": "bottom",
+   "frame": 0,
+   "flipX": false,
+   "anim": {
+    "type": "frames",
+    "frames": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     2,
+     0
+    ],
+    "fps": 1.5,
+    "note": "slow idle; blink (2) when the reader-light passes"
+   },
+   "note": "sits on the desk edge, blinks at lightning"
   }
  ],
  "flat": [

@@ -4,6 +4,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from layers import SPREADS, Z, REUSE
 import process as P
+from derived import SHEETS
+from hw_place import P as PLACE
 
 FOLD = {
     "flat": "printed flat on the receiving plane; no fold",
@@ -69,6 +71,9 @@ def main():
         "reuse": REUSE,
         "totals": {"desktopBytes": total, "phoneBytes": phone, "layers": len(layers)},
         "layers": layers,
+        "frames": {f"{sp}/{st}": {"count": n, "frameWidth": fw, "frameHeight": fh, "layout": "horizontal strip, frame i at x = i*frameWidth"}
+                   for st, (sp, n, fw, fh, _m, _a) in SHEETS.items()},
+        "placements": PLACE,
         "flat": [{"spread": f"0{i}", "file": f"flat/F0{i}.webp", "width": 1024, "height": 512,
                   "portrait": f"flat/F0{i}-portrait.webp", "portraitWidth": 768, "portraitHeight": 1024,
                   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"}

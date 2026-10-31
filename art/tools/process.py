@@ -147,7 +147,7 @@ def process(spread, row):
     ov = OVERRIDES.get(f"{spread}/{stem}", {})
     mode = ov.get("mode", mode)
     src = SRC / spread / f"{stem}.png"
-    if mode in ("derived", "split"):
+    if mode in ("derived", "split", "sheet"):
         return None
     if not src.exists():
         print("MISSING", src)
@@ -175,7 +175,10 @@ def prepare(src, mode, ov, W=None, H=None, hinge="flat", fit_it=True):
         alpha = False
     else:
         alpha = True
-        if mode == "print":
+        if mode == "screen":  # light painted on black -> additive layer: alpha = brightness
+            a = np.clip((rgb.max(axis=2) - 0.04) / 0.96, 0, 1)
+            col = np.clip(rgb / np.maximum(a, 1e-3)[..., None], 0, 1)
+        elif mode == "print":
             if bg.min() > 0.95:
                 bg = np.array([1.0, 1.0, 1.0], np.float32)
             col, a = color_to_alpha(rgb, bg)
