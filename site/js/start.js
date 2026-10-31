@@ -17,9 +17,12 @@ const CANDLE = `<svg viewBox="0 0 80 120" aria-hidden="true"><g stroke="#201D25"
   <path class="flame" d="M40 8 C52 26 50 38 40 44 C30 38 28 26 40 8 Z" fill="#E7A13F"/><path d="M40 22 C45 30 44 36 40 40 C36 36 35 30 40 22Z" fill="#fff3c4" stroke="none"/>
   <path d="M28 46 h24 v58 h-24 Z" fill="#efe1bf"/><path d="M28 54 q6 8 0 16 M52 50 q-5 10 0 20" fill="none" stroke-width="1.5"/>
   <path d="M14 104 h52 l-6 10 h-40 Z" fill="#51445F"/></g></svg>`;
-const PRINT = `<svg viewBox="0 0 80 120" aria-hidden="true"><g fill="none" stroke="#201D25" stroke-width="2.4" stroke-linecap="round">
-  ${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M${22 + k * 3} ${80 - k * 2} C${18 + k * 3} ${40 - k * 4}, ${62 - k * 3} ${40 - k * 4}, ${58 - k * 3} ${80 - k * 2}"/>`).join('')}
-  <path d="M30 96 q10 10 20 0" /></g></svg>`;
+// a pointing finger (index up, the others curled), drawn in the same ink as the candle and the quill
+const PRINT = `<svg viewBox="0 0 80 120" aria-hidden="true"><g stroke="#201D25" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M33 62 V18 C33 10 45 10 45 18 V56 C45 50 56 50 56 57 V60 C57 54 67 55 67 62 V66 C68 61 77 62 77 69 V86 C77 104 66 112 52 112 H44 C34 112 27 106 22 97 L10 76 C6 69 14 63 20 69 L33 82 Z" fill="#efe1bf"/>
+  <path d="M45 56 V68 M56 60 V70 M67 66 V74" fill="none" stroke-width="1.8"/>
+  <path d="M36 22 q3 -3 6 0" fill="none" stroke-width="1.6"/>
+  <path d="M39 4 v-0 M22 12 l-6 -5 M56 12 l6 -5" fill="none" stroke="#E7A13F" stroke-width="3"/></g></svg>`;
 const QUILL = `<svg viewBox="0 0 80 120" aria-hidden="true"><g stroke="#201D25" stroke-width="2.4" stroke-linejoin="round">
   <path d="M60 8 C30 20 18 52 22 92 C40 70 58 40 60 8 Z" fill="#efe1bf"/><path d="M22 92 L14 112" stroke-width="3"/>
   <path d="M30 70 l12 -6 M34 56 l12 -8 M40 42 l10 -8" fill="none" stroke-width="1.4"/></g></svg>`;

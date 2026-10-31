@@ -139,6 +139,14 @@ export function narrate(spreadId, settled, now) {
   if (V.cur && V.cur.kind === 'line') stopVoice(0.25);
   enqueue(list.map((n) => ({ key: `${spreadId}.${n.passage}`, file: n.file, dur: n.duration, kind: 'narration', gapAfter: 520 })));
 }
+// The reader scrolled ahead: read from that passage on (the old clip fades out first; nothing overlaps)
+export function jumpTo(spreadId, passage) {
+  if (!ready || !M.narration[spreadId]) return;
+  if (V.cur && V.cur.kind === 'narration' && V.cur.key === `${spreadId}.${passage}`) return;
+  stopVoice(0.2);
+  V.spread = spreadId; V.readSpread = spreadId;
+  enqueue(M.narration[spreadId].filter((n) => n.passage >= passage).map((n) => ({ key: `${spreadId}.${n.passage}`, file: n.file, dur: n.duration, kind: 'narration', gapAfter: 520 })));
+}
 // After the reader goes back to a spread, it may be read again.
 export function forget(spreadId) { if (V.readSpread === spreadId && V.spread !== spreadId) V.readSpread = null; }
 
@@ -179,6 +187,6 @@ export async function sfx(key, { gain = 1, minGap = 0.25 } = {}) {
 
 export function setVoiceVolume(v) { voiceVol = v; if (voiceBus) voiceBus.gain.setTargetAtTime(v, ctx.currentTime, 0.08); if (v < 0.01) stopVoice(0.1); }
 export function preload(spreadId) { if (ready && M.narration[spreadId]) for (const n of M.narration[spreadId]) load(n.file, n.duration).catch(() => {}); }
-export const state = () => ({ speaking: !!V.cur, key: V.cur && V.cur.key, queued: V.queue.length, log: V.log, music: V.musicKey, t: ctx ? ctx.currentTime : 0 });
+export const state = () => ({ speaking: !!V.cur, key: V.cur && V.cur.key, start: V.cur ? V.cur.entry.start : 0, dur: V.cur ? V.cur.entry.end - V.cur.entry.start : 0, queued: V.queue.length, log: V.log, music: V.musicKey, t: ctx ? ctx.currentTime : 0 });
 export const isReady = () => ready;
 export { stopVoice };

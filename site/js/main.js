@@ -18,6 +18,7 @@ import * as Crowd from './crowd.js';
 import { ghostSVG, kiroweenSVG } from './kiro.js';
 import * as Start from './start.js';
 import * as Practice from './practice.js';
+import * as Rotate from './rotate.js';
 import { manifest } from './assets.js';
 
 const $ = (q) => document.querySelector(q);
@@ -87,7 +88,8 @@ function copyHTML(i, mode) {
     h += G ? `<h2 class="title"><img alt="${TITLE.join(' ')}" width="1536" height="640" src="${url(G, st.tier)}"></h2>`
       : `<h2 class="title"><span>${TITLE[0]}</span><span>${TITLE[1]}</span></h2>`;
   }
-  h += s.paras.map((p, j) => `<p class="ink${j === s.paras.length - 1 ? ' last' : ''}" data-j="${j}">${p}</p>`).join('');
+  // each word is its own span: the passage being read inks in word by word, left to right
+  h += s.paras.map((p, j) => `<p class="ink${j === s.paras.length - 1 ? ' last' : ''}" data-j="${j}">${p.split(' ').map((w) => `<span class="w">${w} </span>`).join('')}</p>`).join('');
   return h;
 }
 function marginHTML(i) {
@@ -258,6 +260,8 @@ function computeFrames() {
   rig.style.transform = st.rigBase; book.style.transform = bookTransform(0, 0);
   const leafR = $('#leafR').getBoundingClientRect(), leafL = $('#leafL').getBoundingClientRect();
   st.leafRbase = [leafR.left + leafR.width / 2, leafR.top + leafR.height / 2];
+  st.probeBase = $('.probe').getBoundingClientRect(); st.titleBase = $('.probe-title').getBoundingClientRect();
+  st.layoutGen = (st.layoutGen || 0) + 1;
   let safe;
   if (st.mode === 'wide') safe = st.short ? { l: 8, r: vw - 58, t: 6, b: vh - 40 } : { l: vw * 0.03, r: vw * 0.97, t: vh * 0.04, b: vh - 58 };
   else if (st.mode === 'side') safe = { l: st.panelW + 14, r: vw - 64, t: 10, b: vh - 34 };
@@ -298,10 +302,7 @@ function measure() {
   st.gutter = { x: rg.left, y: rg.top };
   book.style.transform = saved;
   st.copyRect = r; st.titleRect = rt;
-  if (st.mode === 'wide') {
-    const fs = clamp(32 * st.k * (st.cam ? st.cam.z : 1), st.short ? 14 : 17, 23);
-    html.style.setProperty('--fs', fs.toFixed(1) + 'px');
-  }
+
   // the page-turn tabs sit on the outer edges of the pages, vertically centred, clear of every text
   const cs = st.mode === 'tall' ? 54 : clamp(rc.width * 0.5, 46, 80);
   curl.style.width = curl.style.height = cs + 'px';
@@ -310,6 +311,7 @@ function measure() {
   curl.style.left = st.curlBox.x + 'px';
   curl.style.top = st.curlBox.y + 'px';
   st.backBox = { x: clamp(ml.left - cs * 0.55, 4, st.vw - cs - 4), y: clamp(ml.top - cs / 2, 50, st.vh - cs - 40) };
+  st.tabSize = cs;
   // the last page's marginal line: lower right corner of the right page
   if (st.mode === 'wide') marginEl.style.cssText = `right:${Math.max(10, st.vw - rc.right + 10).toFixed(0)}px;top:${Math.min(st.vh - 48, rc.bottom + 6).toFixed(0)}px;`;
   else marginEl.style.cssText = `right:14px;top:${Math.min(st.vh - 50, st.vh - (st.panel || 0) - 46).toFixed(0)}px;`;
@@ -323,8 +325,6 @@ function measure() {
   curlBack.style.top = st.backBox.y + 'px';
   const rr2 = $('#leafR').getBoundingClientRect();
   st.leafC = { x: rr2.left + rr2.width / 2, y: rr2.top + rr2.height * 0.35 };
-  const ck2 = [r.left, r.top, r.width].map((v) => Math.round(v)).join();
-  if (ck2 !== st.copyGeom) { st.copyGeom = ck2; st.copyKey = ''; }
   st.glowDirty = true;
 }
 
@@ -337,17 +337,45 @@ function clampMargin() {
 }
 
 function placeCopy(i, card) {
-  copyEl.classList.toggle('card', !!card && st.mode === 'wide');
-  if (st.mode !== 'wide') { copyEl.style.cssText = ''; return; }
+  copyEl.classList.toggle('card', !!card && st.mode !== 'tall');
+  if (st.mode === 'tall') { copyEl.style.cssText = ''; return; }
   if (card) {
     const w = Math.min(st.vw * 0.36, 520);
-    copyEl.style.cssText = `left:${(st.vw * 0.04).toFixed(0)}px;top:auto;bottom:${(st.vh * 0.06).toFixed(0)}px;width:${w.toFixed(0)}px;height:auto;--fs:${clamp(st.vw / 75, 16, 20).toFixed(1)}px;font-size:var(--fs)`;
+    copyEl.style.cssText = `left:${(st.vw * 0.04).toFixed(0)}px;top:auto;bottom:${(st.vh * 0.06).toFixed(0)}px;width:${w.toFixed(0)}px;height:auto;--fs:${clamp(st.vw / 75, 16, 21).toFixed(1)}px;font-size:var(--fs)`;
     return;
   }
-  const r = st.copyRect, rt = st.titleRect;
-  const top = i === 0 ? rt.top : r.top;
-  copyEl.style.cssText = `left:${st.copyL.toFixed(0)}px;top:${top.toFixed(0)}px;width:${st.copyW.toFixed(0)}px;`;
-  if (i === 0) copyEl.querySelectorAll('.title').forEach((t) => (t.style.fontSize = (rt.height * 0.36).toFixed(0) + 'px'));
+  // the text area of the left page, as framed for this spread (layout once per spread and orientation)
+  const f = (st.frames && st.frames[i]) || { z: 1 }, pb = st.probeBase, tb = st.titleBase;
+  if (!pb) return;
+  const z = f.z, top = i === 0 ? tb.top : pb.top;
+  copyEl.classList.toggle('titlepage', i === 0);
+  const fs = clamp(31 * 1.09 * st.k * z, st.short ? 15 : 18, 25);
+  st.copyBox = { x: pb.left, y: top, w: pb.width * z, h: (pb.bottom - top) * z };
+  copyEl.style.cssText = `left:0;top:0;width:${st.copyBox.w.toFixed(0)}px;height:${st.copyBox.h.toFixed(0)}px;font-size:${fs.toFixed(1)}px;`;
+  if (i === 0) copyEl.querySelectorAll('.title').forEach((t) => (t.style.fontSize = Math.min(tb.height * z * 0.31, fs * 2.6).toFixed(0) + 'px'));
+  // a passage that nearly fits is set a touch smaller instead of scrolling (once per spread; never below 88%,
+  // and the title page always fits whole so its title is never scrolled away)
+  const sc = pages[0], over = () => sc.scrollHeight > sc.clientHeight + 1;
+  const ti = i === 0 && sc.querySelector('.title img');
+  for (let wq = 66; ti && over() && wq > 54; wq -= 3) ti.style.width = wq - 3 + '%';
+  for (let f2 = fs, n = 0; over() && n < 12; n++) {
+    const next = f2 - 0.5;
+    if (next < fs * (i === 0 ? 0.9 : 0.94)) break;
+    f2 = next; copyEl.style.fontSize = f2.toFixed(1) + 'px';
+  }
+  positionCopy();
+}
+// follow the book (camera moves translate the text area; they never re-lay it out)
+function positionCopy() {
+  if (!st.copyBox || st.mode === 'tall' || copyEl.classList.contains('card')) return;
+  const c = st.cam || { z: 1, ox: 0, oy: 0 };
+  const x = c.ox + c.z * st.copyBox.x, y = c.oy + c.z * st.copyBox.y;
+  copyEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  // keep the words clear of the back tab on the page's outer edge (changes only when the tab moves)
+  if (st.backBox && st.tabSize) {
+    const pad = Math.round(Math.max(0, st.backBox.x + st.tabSize * 0.92 + 12 - x) / 4) * 4;
+    if (pad !== st.copyPad) { st.copyPad = pad; pages[0].style.paddingLeft = pad + 'px'; }
+  }
 }
 
 // ------------------------------------------------------------------ position
@@ -362,65 +390,76 @@ function locate(y) {
 
 // ------------------------------------------------------------------ copy rendering
 function setCopy(i, card, alpha, p) {
-  const key = i + (card ? 'c' : '') + st.mode;
+  const key = i + (card ? 'c' : '') + st.mode + ':' + st.layoutGen;
   if (st.copyKey !== key) {
     st.copyKey = key;
     pages[0].innerHTML = copyHTML(i);
     marginEl.innerHTML = card ? '' : marginHTML(i);
     clampMargin();
     placeCopy(i, card);
-    copyEl.style.setProperty('--slip', (SPREADS[i].slip ?? 0).toString());
     st.inkEls = [...pages[0].querySelectorAll('p.ink')];
-    st.copyScroll = 0;
-    // if a passage is taller than its page, split it into groups that each fit; the group shown
-    // follows the storyteller (or the ink as the page unfolds)
-    st.groups = null; st.curGroup = -1;
-    if (st.mode === 'wide' && !card && st.copyRect) {
-      const room = st.copyRect.bottom - pages[0].getBoundingClientRect().top - 6;
-      if (pages[0].scrollHeight > room + 2) {
-        const head = pages[0].querySelector('.title');
-        const avail = room - (head ? head.offsetHeight : 0);
-        const groups = []; let cur = [], hsum = 0;
-        st.inkEls.forEach((e, j) => {
-          const hh = e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom || 0);
-          if (cur.length && hsum + hh > avail) { groups.push(cur); cur = []; hsum = 0; }
-          cur.push(j); hsum += hh;
-        });
-        if (cur.length) groups.push(cur);
-        st.groups = groups;
-      }
-    }
-  }
-  if (st.groups) {
-    const vs = Audio.Voice.isReady() ? Audio.Voice.state() : null;
-    const firstUninked = st.inkEls.findIndex((e, jj) => jj > 0 && seg(p, 0.02 + (jj / st.inkEls.length) * 0.62, 0.08 + (jj / st.inkEls.length) * 0.62) < 1);
-    let j = firstUninked < 0 || p > 0.7 ? st.inkEls.length - 1 : Math.max(0, firstUninked - 1);
-    if (vs && vs.speaking && vs.key && vs.key.startsWith(STORY[i].id + '.')) j = +vs.key.split('.')[1];
-    const g = st.groups.findIndex((gr) => gr.includes(j));
-    if (g !== st.curGroup) {
-      st.curGroup = g;
-      st.inkEls.forEach((e, jj) => { e.style.display = st.groups[g].includes(jj) ? '' : 'none'; });
-      const head = pages[0].querySelector('.title'); if (head) head.style.display = g === 0 ? '' : 'none';
-      let more = pages[0].querySelector('.more');
-      if (!more) { more = document.createElement('p'); more.className = 'more'; more.textContent = '…'; pages[0].appendChild(more); }
-      more.style.display = g < st.groups.length - 1 ? '' : 'none';
-    }
+    st.inkWords = st.inkEls.map((e) => [...e.querySelectorAll('.w')]);
+    st.inkShown = st.inkEls.map(() => 0);    // fraction of each passage inked so far (eased)
+    st.inkRead = st.inkEls.map(() => 0);     // furthest it has ever been (never un-inks)
+    st.inkSpread = i; st.textUserT = 0;
+    pages[0].scrollTop = 0;
   }
   pages[0].style.opacity = alpha.toFixed(3);
   copyEl.style.opacity = card ? alpha.toFixed(3) : '';
   marginEl.style.opacity = alpha.toFixed(3);
-  // paragraphs ink themselves in as the construction rises (all present from the start)
-  const n = st.inkEls.length;
-  st.inkEls.forEach((e, j) => {
+  positionCopy();
+  const n = st.inkEls.length, now = performance.now();
+  // what the storyteller is saying right now, and how far into it
+  const vs = Audio.Voice.isReady() ? Audio.Voice.state() : null;
+  let speakJ = -1, speakF = 0;
+  if (vs && vs.speaking && vs.key && vs.key.startsWith(STORY[i].id + '.') && vs.dur) {
+    speakJ = +vs.key.split('.')[1];
+    // a little ahead of the voice, so the passage is fully inked before the clip ends
+    speakF = clamp((vs.t - vs.start) / (vs.dur * 0.88));
+  }
+  // what the reader has opened or scrolled to
+  const sc = pages[0], scrollBottom = sc.scrollTop + sc.clientHeight;
+  for (let j = 0; j < n; j++) {
     const th = 0.02 + (j / n) * 0.62;
-    const v = j === 0 || reduced ? 1 : 0.42 + 0.58 * seg(p, th, th + 0.06);
-    if (e._v !== v) { e._v = v; e.style.opacity = v.toFixed(2); e.style.filter = v < 0.99 ? `blur(${((1 - v) * 1.1).toFixed(2)}px)` : 'none'; }
-  });
-  if (st.mode !== 'wide') {
-    const ph = copyEl.clientHeight - 30, ch = pages[0].scrollHeight;
-    const over = Math.max(0, ch - ph);
-    pages[0].style.transform = `translateY(${(-over * seg(p, 0.45, 0.8)).toFixed(1)}px)`;
-  } else pages[0].style.transform = '';
+    let target = j === 0 || reduced ? 1 : seg(p, th, th + 0.06);                    // opened by scroll or by hand
+    if (st.textUserT && now - st.textUserT < 4000) {                                  // the reader scrolled the text itself
+      const e = st.inkEls[j];
+      if (e.offsetTop + e.offsetHeight * 0.6 < scrollBottom) target = 1;
+    }
+    if (j < speakJ) target = 1;
+    if (j === speakJ) target = Math.max(target, speakF);
+    st.inkRead[j] = Math.max(st.inkRead[j], target);
+    // ease toward it: word by word, quicker when the reader is scrolling
+    const rate = st.textUserT && now - st.textUserT < 600 ? 2.2 : 1.1;
+    st.inkShown[j] = Math.min(st.inkRead[j], st.inkShown[j] + rate * (1 / 60) + (st.inkRead[j] - st.inkShown[j]) * 0.08);
+    if (j === speakJ) st.inkShown[j] = Math.max(st.inkShown[j], speakF);
+    const words = st.inkWords[j], m = words.length, f = st.inkShown[j] * m;
+    for (let k = 0; k < m; k++) {
+      const o = clamp(f - k) * 0.72 + 0.28;
+      if (words[k]._o !== o) { words[k]._o = o; words[k].style.opacity = o.toFixed(2); }
+    }
+  }
+  // keep the passage being read in view (unless the reader is scrolling the text themselves)
+  const focus = speakJ >= 0 ? speakJ : st.inkRead.reduce((a, v, j) => (v > 0.05 ? j : a), 0);
+  if (sc.scrollHeight > sc.clientHeight + 2 && !(st.textUserT && now - st.textUserT < 2500)) {
+    const e = st.inkEls[focus];
+    if (e) {
+      // the least scrolling that keeps it in view: its end near the bottom, never its start above the top
+      const H = sc.clientHeight, top = e.offsetTop, bot = top + e.offsetHeight;
+      let want = sc.scrollTop;
+      if (bot > want + H - 6) want = bot - H + 6;
+      if (top < want) want = top;
+      want = clamp(want, 0, sc.scrollHeight - H);
+      const nt = sc.scrollTop + (want - sc.scrollTop) * 0.08;
+      if (Math.abs(nt - sc.scrollTop) > 0.3) { st.textAuto = true; sc.scrollTop = nt; }
+    }
+  }
+  // scrolled ahead of the storyteller: after a short settle, the voice jumps there (never overlapping)
+  if (st.textUserT && now - st.textUserT > 1200 && now - st.textUserT < 1400 && speakJ >= 0) {
+    const firstVisible = st.inkEls.findIndex((e) => e.offsetTop + e.offsetHeight > sc.scrollTop + 4);
+    if (firstVisible > speakJ && firstVisible > 0) Audio.Voice.jumpTo(STORY[i].id, firstVisible);
+    st.textUserT = now - 1400;
+  }
 }
 
 // ------------------------------------------------------------------ input
@@ -486,9 +525,12 @@ function initInput() {
   curl.addEventListener('pointerup', cend);
   curl.addEventListener('pointercancel', cend);
 
+  // the reader can scroll the page's text with a finger or the wheel
+  pages[0].addEventListener('scroll', () => { if (st.textAuto) { st.textAuto = false; return; } st.textUserT = performance.now(); }, { passive: true });
+  for (const evn of ['wheel', 'touchstart']) pages[0].addEventListener(evn, () => { st.textUserT = performance.now(); st.textAuto = false; }, { passive: true });
   // pick up a character with a finger or the mouse
   addEventListener('pointerdown', (e) => {
-    // the page-turn tabs, the ribbons and links always win over a character standing near them
+  // the page-turn tabs, the ribbons and links always win over a character standing near them
     if (e.target.closest && e.target.closest('#curl, #curlBack, .ribbon, a, button, #practice')) return;
     const c = Crowd.hit(e.clientX, e.clientY);
     if (!c) return;
@@ -1040,10 +1082,13 @@ async function boot() {
     if (S) scrollTo(0, S.top + (a - ii) * S.h);
   }
   html.classList.add('ready');
-  const runIntro = () => { if (!reduced && !params.has('nointro') && !params.has('at') && !params.has('y') && scrollY < 5) Intro.start({ tier: st.tier, book, html }); };
+  Rotate.mount({ Audio });
+  // the intro waits until the book is held sideways
+  const runIntro = () => { if (Rotate.blocked()) return void setTimeout(runIntro, 250); if (!reduced && !params.has('nointro') && !params.has('at') && !params.has('y') && scrollY < 5) Intro.start({ tier: st.tier, book, html }); };
   if (!params.has('nostart') && !params.has('at') && !params.has('y')) {
     html.classList.add('starting');
     Start.show({ tier: st.tier, Audio, onDone: (mode, practice) => {
+      Rotate.lock(false);
       st.inputMode = mode; html.classList.remove('starting'); st.lastScrollT = performance.now(); st.lastInput = performance.now();
       st.pendingPractice = practice; runIntro();
     } });
@@ -1051,6 +1096,6 @@ async function boot() {
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice, Rotate };
 }
 boot();

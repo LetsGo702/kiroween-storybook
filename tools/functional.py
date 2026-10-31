@@ -22,9 +22,10 @@ BASE = next((a for a in sys.argv[3:] if a.startswith('http')), 'http://127.0.0.1
 ONLY = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
 OUT.mkdir(parents=True, exist_ok=True)
 
-SIZES = [(390, 844, 'phone portrait'), (844, 390, 'phone landscape'), (932, 430, 'phone landscape L'),
-         (820, 1180, 'iPad portrait'), (1180, 820, 'iPad landscape'), (1024, 1366, 'iPad Pro portrait'),
-         (1366, 1024, 'iPad Pro landscape'), (1440, 900, 'desktop'), (1920, 1080, 'desktop HD')]
+# landscape only (portrait phones and tablets get the turn-sideways card, tested by rotate_run)
+SIZES = [(844, 390, 'phone landscape'), (932, 430, 'phone landscape L'), (932, 380, 'phone landscape, Safari toolbars'),
+         (1000, 460, 'large phone landscape'), (1180, 820, 'iPad landscape'), (1366, 1024, 'iPad Pro landscape'),
+         (1440, 900, 'desktop'), (1920, 1080, 'desktop HD')]
 if '--sizes' in sys.argv:
     want = sys.argv[sys.argv.index('--sizes') + 1].split(',')
     SIZES = [s for s in SIZES if f'{s[0]}x{s[1]}' in want]
@@ -193,7 +194,12 @@ LAYOUT_PROBE = '''() => {
   const pr = B.st.copyRect;
   const clipBox = st.overflow === 'hidden' ? cr : (copy.classList.contains('card') ? { left: 0, top: 0, right: vw, bottom: vh } : { left: pr.left - 4, top: 0, right: pr.right + 40, bottom: pr.bottom + 8 });
   const paras = [...document.querySelectorAll('#copy .page.a p.ink')].filter((p) => p.getBoundingClientRect().height > 0);
-  const clipped = paras.filter((p) => { const q = p.getBoundingClientRect(); return q.bottom > Math.min(clipBox.bottom - 6, vh) || q.top < Math.max(clipBox.top, 0) || q.right > Math.min(clipBox.right, vw); }).length;
+  // the text scrolls inside its own area on the left page: words may sit below the fold (the reader or the
+  // storyteller scrolls to them), but never outside the page sideways, and the area itself is on screen
+  const sc = document.querySelector('#copy .page.a').getBoundingClientRect();
+  const clipped = paras.filter((p) => { const q = p.getBoundingClientRect(); return q.right > Math.min(sc.right + 2, vw) || q.left < Math.max(sc.left - 2, 0); }).length
+    + (copy.classList.contains('card') || (sc.top >= -2 && sc.bottom <= vh + 2 && sc.left >= -2) ? 0 : 1);
+  const shown = (q) => q.bottom > sc.top + 8 && q.top < sc.bottom - 8;
   const hint = [...document.querySelectorAll('#margin p')].map((p) => p.getBoundingClientRect()).filter((q) => q.width > 0);
   const hintOk = hint.every((q) => inV(q));
   const v = B.views[r.i]; let box = null;
@@ -203,7 +209,7 @@ LAYOUT_PROBE = '''() => {
   }
   // nothing may overlap the page-turn tabs, and controls may not overlap text
   const R = (el) => { if (!el) return null; for (let a = el; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.visibility === 'hidden' || +cs.opacity < 0.1 || cs.display === 'none') return null; } const q = el.getBoundingClientRect(); return q.width > 1 && q.height > 1 ? q : null; };
-  const texts = [...document.querySelectorAll('#copy .page.a p.ink, #copy .page.a .title, #margin p, #idlehint, .ribbon-note, a.skip')].map((e) => [e.id || e.className || e.tagName, R(e)]).filter((x) => x[1]);
+  const texts = [...document.querySelectorAll('#copy .page.a p.ink, #copy .page.a .title, #margin p, #idlehint, .ribbon-note, a.skip')].map((e) => [e.id || e.className || e.tagName, R(e), e.closest('#copy')]).filter((x) => x[1] && (!x[2] || shown(x[1]))).map((x) => [x[0], x[1]]);
   const ctrls = [['turn tab', R(document.querySelector('#curl'))], ['back tab', R(document.querySelector('#curlBack'))], ['sound ribbon', R(document.querySelector('#sound'))], ['voice ribbon', R(document.querySelector('#voice'))]].filter((x) => x[1]);
   const ov = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
   const overlaps = [];
@@ -229,7 +235,7 @@ def layout_run(pw, w, h, label):
             pg.evaluate(f'(() => {{ const B = window.__book, S = B.st.sections[{k}]; B.st.tween = null; B.st.lastScrollT = performance.now() + 1e9; scrollTo(0, S.top + S.h * {p}); }})()')
             pg.wait_for_timeout(900)
             r = pg.evaluate(LAYOUT_PROBE)
-            if r['clipped']: fails.append(f'spread {k + 1} p{p}: {r["clipped"]} paragraph(s) do not fit their page')
+            if r['clipped']: fails.append(f'spread {k + 1} p{p}: {r["clipped"]} paragraph(s) outside the page text area')
             if not r['hintOk']: fails.append(f'spread {k + 1} p{p}: margin hint off screen')
             if r['overlaps']: fails.append(f'spread {k + 1} p{p}: overlap ' + '; '.join(sorted(set(r['overlaps']))))
             if not r['popOk'] and p == 0.7: fails.append(f'spread {k + 1}: pop-up off screen {r["box"]}')
@@ -318,41 +324,142 @@ def crowd_hands_run(pw):
     return res
 
 
+PRACTICE_CLIP = sys.argv[sys.argv.index('--practice-clip') + 1] if '--practice-clip' in sys.argv else str(Path(CLIP).with_name('practice.y4m'))
+
+
 def start_run(pw, w, h, label, mode):
-    # the start screen and the 3-step practice, done for real with the chosen input
-    args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CLIP}'] if mode == 'hands' else []
+    # a first-time reader: the start screen (the storyteller asks on the first tap), the chosen input, the
+    # intro, then the narrated practice on the real book, each step done for real; no story narration
+    # before the book is open; the practice hands over to the story
+    clip = PRACTICE_CLIP if mode == 'hands' else None
+    args = ['--autoplay-policy=no-user-gesture-required']
+    if clip: args += ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={clip}']
     b = pw.chromium.launch(channel='chrome', headless=True, args=args)
     touch = mode == 'touch'
     c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch and min(w, h) < 600,
                       record_video_dir=str(OUT / 'video' / f'start_{mode}_{w}x{h}'), record_video_size={'width': w, 'height': h})
-    if mode == 'hands': c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
+    if clip: c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE); pg.wait_for_timeout(1500)
+    pg.goto(BASE); pg.wait_for_timeout(1200)
+    cdp = c.new_cdp_session(pg)
+    tapf = (lambda x, y: pg.touchscreen.tap(x, y)) if touch else (lambda x, y: pg.mouse.click(x, y))
     t0 = time.time()
-    if touch: pg.tap(f'[data-mode="{mode}"]')
-    else: pg.click(f'[data-mode="{mode}"]')
-    pg.wait_for_function('document.querySelector(".st-tut") && !document.querySelector(".st-tut").hidden', timeout=40000)
+    tapf(w * 0.5, h * 0.1); pg.wait_for_timeout(700)
+    asked = pg.evaluate('window.__book.Audio.Voice.state().log.map(e => e.key)')
+    (pg.tap if touch else pg.click)(f'[data-mode="{mode}"]')
+    pg.wait_for_function('window.__book.Practice.state().active', timeout=60000)
+    early = [k for k in pg.evaluate('window.__book.Audio.Voice.state().log.map(e => e.key)') if not (k.startswith('t-') or k.startswith('i-'))]
+    st = lambda: pg.evaluate('window.__book.Practice.state()')
     def drag(x0, y0, x1, y1):
-        pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(x1, y1, steps=12); pg.mouse.up()
-    if mode != 'hands':
-        r = pg.evaluate("(()=>{const q=document.querySelector('.st-house').getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})()")
-        drag(r[0], r[1], r[0], r[1] - 160); pg.wait_for_timeout(1300)
-        e = pg.evaluate("(()=>{const q=document.querySelector('.st-edge').getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})()")
-        if touch: pg.touchscreen.tap(e[0], e[1])
-        else: pg.mouse.click(e[0], e[1])
-        pg.wait_for_timeout(1700)
-        g = pg.evaluate("(()=>{const q=document.querySelector('.st-ghost').getBoundingClientRect(),c=document.querySelector('.st-candle').getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2,c.left+c.width/2,c.top+c.height/2]})()")
-        drag(g[0], g[1], g[2], g[3]); pg.wait_for_timeout(2000)
-    else:
-        pg.wait_for_function('!window.__book.Start.state().active', timeout=90000)
-    st = pg.evaluate('window.__book.Start.state()')
+        if touch:
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
+            for j in range(1, 13): cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x0 + (x1 - x0) * j / 12, 'y': y0 + (y1 - y0) * j / 12}]})
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        else:
+            pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(x1, y1, steps=12); pg.mouse.up()
+    while time.time() - t0 < 180:
+        s = st()
+        if not s['active']: break
+        step = s['step']
+        if mode != 'hands':
+            if step == 'touch': tapf(w * 0.7, h * 0.55); pg.wait_for_timeout(2500)
+            elif step == 'raise':
+                if touch: drag(w * 0.7, h * 0.75, w * 0.7, h * 0.35)
+                else: pg.mouse.move(w * 0.7, h * 0.5); pg.mouse.wheel(0, h * 0.35)
+                pg.wait_for_timeout(600)
+            elif step == 'turn':
+                tab = pg.evaluate("(()=>{const r=document.querySelector('#curl').getBoundingClientRect();return [r.left+r.width*0.5,r.top+r.height*0.5]})()")
+                tapf(tab[0], tab[1]); pg.wait_for_timeout(3000)
+            elif step == 'grab':
+                pg.wait_for_timeout(2500)
+                L = pg.evaluate('window.__book.Crowd.list()')
+                cand = pg.evaluate("(()=>{const r=document.querySelector('#pcandle').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*0.6]})()")
+                if L: drag(L[0]['x'], L[0]['y'] - L[0]['h'] * 0.5, cand[0], cand[1])
+                pg.wait_for_timeout(3000)
+        elif step == 'grab':
+            # the reader reaches for the ghost under the hand (the fake camera hand cannot aim)
+            pg.evaluate("""(() => { const B = window.__book, L = B.Crowd.list(), H = B.Hands;
+              if (L.length && !B.Crowd.heldOne() && H.present && !H.pinch) B.Crowd.place(L[0].id, H.x * innerWidth, H.y * innerHeight + 20); })()""")
+        pg.wait_for_timeout(100)
+    s = st()
     pg.wait_for_timeout(1500)
-    intro = pg.evaluate('window.__book.Intro.state()')
-    ev = st['events']
-    res = {'run': 'start-' + mode, 'viewport': f'{w}x{h}', 'label': label, 'finished': not st['active'],
-           'steps_done': sum(1 for e in ev if e.startswith('done step')), 'steps_skipped': sum(1 for e in ev if e.startswith('skip step')),
-           'seconds': round(time.time() - t0, 1), 'intro_started_after': intro['active'] or intro['T'] > 0, 'events': ev[-8:], 'errors': errs[:4]}
+    res = {'run': 'start-' + mode, 'viewport': f'{w}x{h}', 'label': label, 'finished': not s['active'],
+           'steps_done': sum(1 for e in s['events'] if e.startswith('done ')), 'steps_auto_skipped': [e for e in s['events'] if e.startswith('auto')],
+           'asked_on_first_tap': asked, 'story_lines_before_book_opened': early,
+           'seconds': round(time.time() - t0, 1), 'errors': errs[:4]}
+    c.close(); b.close()
+    return res
+
+
+def rotate_run(pw, w, h):
+    # an upright phone sees the turn-sideways card (not the book); the storyteller says it once after the
+    # first touch; turning the phone hides it and the start screen is right there; turning back shows it again
+    b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required'])
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True); pg = c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.wait_for_function('window.__book'); pg.wait_for_timeout(900)
+    vis = lambda: pg.evaluate("(() => { const r = document.querySelector('#rotate'); return !!r && !r.hidden && getComputedStyle(r).opacity > 0.5; })()")
+    shown0 = vis()
+    pg.screenshot(path=str(OUT / f'rotate_{w}x{h}.png'))
+    pg.touchscreen.tap(w / 2, h / 2); pg.wait_for_timeout(2500)
+    pg.set_viewport_size({'width': h, 'height': w}); pg.wait_for_timeout(900)
+    hidden = not vis(); start = pg.evaluate('window.__book.Start.state().active')
+    pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(1500)
+    again = vis()
+    keys = pg.evaluate('window.__book.Audio.Voice.state().log.map(e => e.key)')
+    res = {'run': 'rotate', 'viewport': f'{w}x{h}', 'card_shown_upright': shown0, 'hidden_when_sideways': hidden, 'start_screen_after_turn': start,
+           'shown_again_upright': again, 'said_once': keys.count('t-rotate') == 1, 'errors': errs[:5]}
+    c.close(); b.close()
+    return res
+
+
+PROSE_PROBE = """() => {
+  const B = window.__book, sc = document.querySelector('#copy .page.a'), r = sc.getBoundingClientRect(), v = B.Audio.Voice.state();
+  const paras = [...sc.querySelectorAll('p.ink')].map((p) => Math.min(...[...p.querySelectorAll('.w')].map((w) => +(w.style.opacity || 1))));
+  return { box: [r.left, r.top, r.width, r.height], right: r.right, gutter: B.st.gutter.x, key: v.key, start: v.start, dur: v.dur, t: v.t, paras, scroll: sc.scrollTop, max: sc.scrollHeight - sc.clientHeight };
+}"""
+
+
+def prose_run(pw, w, h):
+    # the words are inked on the left page itself: the text area never jitters (1 px over 3 s), never
+    # reaches the right page, the passage being read is fully inked before its clip ends, and scrolling
+    # the text ahead makes the storyteller jump there
+    b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required'])
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 1100, is_mobile=w < 1000); pg = c.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const r = document.querySelector('#sound'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()")
+    pg.evaluate("(() => { const B = window.__book, S = B.st.sections[1]; B.st.tween = null; scrollTo(0, S.top + S.h * 0.5); })()")
+    pg.wait_for_timeout(2500)
+    samples = []
+    t0 = time.time()
+    while time.time() - t0 < 26:
+        samples.append(pg.evaluate(PROSE_PROBE)); pg.wait_for_timeout(150)
+    still = samples[:20]
+    drift = max(max(abs(a - b2) for a, b2 in zip(still[0]['box'], q['box'])) for q in still)
+    on_right = sum(1 for q in samples if q['right'] > q['gutter'] + 2)
+    # for every clip heard: in the sample just before it ended, its passage was fully inked
+    late = []; checked = 0
+    for q, nxt in zip(samples, samples[1:]):
+        if q['key'] and q['key'].startswith('02.') and q['dur'] and q['t'] > q['start'] + q['dur'] - 0.45 and nxt['key'] != q['key']:
+            j = int(q['key'].split('.')[1]); checked += 1
+            if j < len(q['paras']) and q['paras'][j] < 0.99: late.append(q['key'])
+    pg.screenshot(path=str(OUT / f'prose_{w}x{h}.png'))
+    # scroll ahead with the wheel / a finger: the voice jumps to the first passage in view
+    jump = None
+    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const r = document.querySelector('#sound'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()")
+    pg.evaluate("(() => { const B = window.__book, S = B.st.sections[3]; B.st.tween = null; scrollTo(0, S.top + S.h * 0.5); })()")
+    pg.wait_for_timeout(4500)
+    q = pg.evaluate(PROSE_PROBE)
+    if q['max'] > 8:
+        before = q['key']
+        box = q['box']
+        pg.mouse.move(box[0] + box[2] / 2, box[1] + box[3] / 2); pg.mouse.wheel(0, 2000); pg.wait_for_timeout(2600)
+        jump = {'before': before, 'after': pg.evaluate('window.__book.Audio.Voice.state().key')}
+    res = {'run': 'prose', 'viewport': f'{w}x{h}', 'bbox_drift_px_3s': round(drift, 2), 'stable': drift <= 1, 'samples_on_right_page': on_right,
+           'clip_ends_checked': checked, 'passages_not_inked_by_clip_end': late, 'scroll_ahead': jump, 'errors': errs[:5]}
     c.close(); b.close()
     return res
 
@@ -395,13 +502,19 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         if ONLY in (None, 'audio'):
             r = audio_run(pw); results.append(r); print(json.dumps(r), flush=True)
+        if ONLY in (None, 'rotate'):
+            for (w, h) in ((390, 844), (820, 1180)):
+                r = rotate_run(pw, w, h); results.append(r); print(json.dumps(r), flush=True)
+        if ONLY in (None, 'prose'):
+            for (w, h, _) in SIZES:
+                r = prose_run(pw, w, h); results.append(r); print(json.dumps(r), flush=True)
         if ONLY in (None, 'start'):
-            for (w, h, m) in ((844, 390, 'touch'), (390, 844, 'touch'), (1440, 900, 'mouse'), (1440, 900, 'hands')):
+            for (w, h, m) in ((844, 390, 'touch'), (932, 380, 'touch'), (1440, 900, 'mouse'), (1440, 900, 'hands')):
                 r = start_run(pw, w, h, f'{w}x{h}', m); results.append(r); print(json.dumps(r), flush=True)
         if ONLY in (None, 'crowd'):
             r = crowd_hands_run(pw); results.append(r); print(json.dumps(r), flush=True)
         for w, h, label in SIZES:
-            if ONLY in ('audio', 'start'): break
+            if ONLY in ('audio', 'start', 'rotate', 'prose'): break
             if ONLY in (None, 'crowd'):
                 r = crowd_run(pw, w, h, label, 'touch' if min(w, h) < 1100 else 'mouse'); results.append(r); print(json.dumps(r), flush=True)
                 if ONLY == 'crowd': continue

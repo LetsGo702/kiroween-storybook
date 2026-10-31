@@ -240,7 +240,7 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
   const L = H.lm;
   const P0 = (i) => [(EDGE + clamp01((L[i].x - 0.15) / 0.7) * (1 - 2 * EDGE)) * vw, (EDGE + clamp01((L[i].y - 0.12) / 0.66) * (1 - 2 * EDGE)) * vh];
   // keep the shadow hand modest: shrink it around the index fingertip (the candle point)
-  const c0 = P0(8), raw = Math.hypot(P0(0)[0] - P0(9)[0], P0(0)[1] - P0(9)[1]) || 1, sf = Math.min(1, Math.min(vw, vh) * 0.11 / raw);
+  const c0 = P0(8), raw = Math.hypot(P0(0)[0] - P0(9)[0], P0(0)[1] - P0(9)[1]) || 1, sf = Math.min(1, Math.min(vw, vh) * 0.15 / raw);
   const P = (i) => { const q = P0(i); return [c0[0] + (q[0] - c0[0]) * sf, c0[1] + (q[1] - c0[1]) * sf]; };
   const wob = (i, k) => Math.sin(t * 9 + i * 1.7 + k) * 1.4;
   g.save();
@@ -265,28 +265,44 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
   lg.setTransform(g.getTransform()); lg.clearRect(0, 0, vw, vh);
   lg.lineCap = 'round'; lg.lineJoin = 'round';
   const gg = g; g = lg;
-  g.fillStyle = g.strokeStyle = '#e9d9b5'; g.lineWidth = fw + 5; shape(5);
-  g.fillStyle = g.strokeStyle = '#34263c'; g.lineWidth = fw; shape(0);
+  // a ghostly hand: a pale spectral body (one layer, so overlaps never look patchy), glowing at its rim,
+  // with the bones of all five fingers drawn bright inside it and a light at every joint
+  g.fillStyle = g.strokeStyle = '#dff4ff'; g.lineWidth = fw; shape(0);
   g = gg;
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.62 * alpha; g.drawImage(lay, 0, 0); g.restore();
-  // trail
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.shadowColor = 'rgba(150,230,255,.95)'; g.shadowBlur = 26;
+  g.globalAlpha = 0.34 * alpha; g.drawImage(lay, 0, 0);
+  g.shadowBlur = 8; g.globalAlpha = 0.22 * alpha; g.drawImage(lay, 0, 0);
+  g.restore();
+  // trail from the index fingertip
   H.trail = H.trail || [];
   H.trail.push(P(8)); if (H.trail.length > 14) H.trail.shift();
-  g.globalAlpha = 0.5 * alpha; g.strokeStyle = 'rgba(255,214,150,.8)';
+  g.globalAlpha = 0.5 * alpha; g.strokeStyle = 'rgba(190,240,255,.85)';
   for (let k = 1; k < H.trail.length; k++) { g.lineWidth = k * 0.35 * scale; g.beginPath(); g.moveTo(...H.trail[k - 1]); g.lineTo(...H.trail[k]); g.stroke(); }
-  g.globalAlpha = 0.5 * alpha;
-  // fingertips: tiny amber candle points
-  for (const i of [4, 8, 12, 16, 20]) {
-    const [x, y] = P(i);
-    g.fillStyle = i === 8 ? 'rgba(255,200,110,.95)' : 'rgba(231,161,63,.6)';
-    g.beginPath(); g.arc(x, y, (i === 8 ? 6 : 3.5) * scale, 0, 6.283); g.fill();
+  // bones: wrist to knuckles, the knuckle line, and every finger
+  g.save();
+  g.globalAlpha = 0.95 * alpha; g.strokeStyle = '#f4fcff'; g.lineWidth = Math.max(2, 2.6 * scale);
+  g.shadowColor = 'rgba(140,225,255,1)'; g.shadowBlur = 10;
+  const bones = [[0, 1], [0, 5], [0, 17], [5, 9], [9, 13], [13, 17], ...fingers.flatMap((f) => f.slice(1).map((id, k) => [f[k], id]))];
+  g.beginPath();
+  for (const [a, b] of bones) { const A = P(a), B = P(b); g.moveTo(A[0] + wob(a, 0) * 0.3, A[1]); g.lineTo(B[0] + wob(b, 0) * 0.3, B[1]); }
+  g.stroke();
+  for (let i = 0; i < 21; i++) {
+    const [x, y] = P(i), tip = i === 4 || i === 8 || i === 12 || i === 16 || i === 20;
+    g.fillStyle = i === 8 || i === 4 ? '#fff6dc' : '#e8fbff';
+    g.beginPath(); g.arc(x, y, (tip ? 4.2 : 2.6) * scale, 0, 6.283); g.fill();
   }
+  g.restore();
+  g.globalAlpha = 0.5 * alpha;
   // pinch acquisition: an ink ring closes as thumb and finger meet
   {
     const A = P(4), B = P(8), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
     g.globalAlpha = 0.9 * alpha;
     g.strokeStyle = H.pinch ? '#B64037' : 'rgba(233,217,181,.8)'; g.lineWidth = 2;
     g.beginPath(); g.arc(mx, my, 22 * scale, -Math.PI / 2, -Math.PI / 2 + 6.283 * Math.max(0.08, H.pinchAmt)); g.stroke();
+    g.fillStyle = H.pinch ? '#ffcf7a' : 'rgba(255,240,210,.85)';
+    g.shadowColor = 'rgba(255,200,110,.9)'; g.shadowBlur = H.pinch ? 18 : 8;
+    g.beginPath(); g.arc(mx, my, (H.pinch ? 7 : 4.5) * scale, 0, 6.283); g.fill(); g.shadowBlur = 0;
     g.globalAlpha = 0.5 * alpha;
   }
   if (H.mode === 'grab') {
