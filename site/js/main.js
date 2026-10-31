@@ -16,6 +16,7 @@ import * as Intro from './intro.js';
 import { spritePieces } from './sprites.js';
 import * as Crowd from './crowd.js';
 import { ghostSVG, kiroweenSVG } from './kiro.js';
+import * as Start from './start.js';
 import { manifest } from './assets.js';
 
 const $ = (q) => document.querySelector(q);
@@ -90,9 +91,9 @@ function copyHTML(i, mode) {
 }
 function marginHTML(i) {
   const s = STORY[i];
-  let h = s.margin ? `<p>${s.margin}</p>` : '';
+  // instructions are taught by the start practice; only the story's own marginal line remains (last page)
+  let h = s.margin && i === 7 ? `<p>${s.margin}</p>` : '';
   if (i === 7) h += `<p class="cam">${st.found ? `You read ${st.found} of the 7 lines written in the dark.` : 'Seven lines were written in the dark. Hold your light closer.'}</p>`;
-  if (i === 0 && HandsMod.available()) h += `<p class="cam">${camLine()}</p>`;
   return h;
 }
 
@@ -299,23 +300,25 @@ function measure() {
     const fs = clamp(32 * st.k * (st.cam ? st.cam.z : 1), st.short ? 14 : 17, 23);
     html.style.setProperty('--fs', fs.toFixed(1) + 'px');
   }
-  const cs = st.mode === 'tall' ? 76 : clamp(rc.width * 0.75, 84, 130);
+  // the page-turn tabs sit on the outer edges of the pages, vertically centred, clear of every text
+  const cs = st.mode === 'tall' ? 54 : clamp(rc.width * 0.5, 46, 80);
   curl.style.width = curl.style.height = cs + 'px';
-  st.curlBox = { x: rc.right - cs + 4, y: rc.bottom - cs + 2 };
-  if (st.mode === 'tall') st.curlBox = { x: st.vw - cs - 4, y: st.vh * 0.6 - cs - 6 };
+  const mr = $('.leaf .q.mr').getBoundingClientRect(), ml = $('.leaf .q.ml').getBoundingClientRect();
+  st.curlBox = { x: clamp(mr.left - cs * 0.45, 4, st.vw - cs - 4), y: clamp(mr.top - cs / 2, 50, st.vh - cs - 40) };
   curl.style.left = st.curlBox.x + 'px';
-  if (st.mode === 'wide') marginEl.style.cssText = `right:${Math.max(10, st.vw - st.curlBox.x + 10).toFixed(0)}px;top:${Math.min(st.vh - 48, rc.bottom + 6).toFixed(0)}px;`;
-  else marginEl.style.cssText = `right:${(cs + 14)}px;top:${Math.min(st.vh - 50, st.curlBox.y + cs - 44).toFixed(0)}px;`;
-  clampMargin();
   curl.style.top = st.curlBox.y + 'px';
+  st.backBox = { x: clamp(ml.left - cs * 0.55, 4, st.vw - cs - 4), y: clamp(ml.top - cs / 2, 50, st.vh - cs - 40) };
+  // the last page's marginal line: lower right corner of the right page
+  if (st.mode === 'wide') marginEl.style.cssText = `right:${Math.max(10, st.vw - rc.right + 10).toFixed(0)}px;top:${Math.min(st.vh - 48, rc.bottom + 6).toFixed(0)}px;`;
+  else marginEl.style.cssText = `right:14px;top:${Math.min(st.vh - 50, st.vh - (st.panel || 0) - 46).toFixed(0)}px;`;
+  clampMargin();
   const rb = $('#leafL').getBoundingClientRect(), rr = $('#leafR').getBoundingClientRect();
   const sb = $('#stitches');
   sb.style.left = ((rb.right + rr.left) / 2 - 90) + 'px';
   sb.style.top = (st.mode === 'tall' ? st.vh * 0.6 - 16 : Math.max(rb.bottom, rr.bottom) + 10) + 'px';
-  const rl = $('.probe-back').getBoundingClientRect();
   curlBack.style.width = curlBack.style.height = cs + 'px';
-  curlBack.style.left = (st.mode === 'tall' ? 4 : st.mode === 'side' ? st.panelW + 6 : rl.left - 4) + 'px';
-  curlBack.style.top = (st.mode === 'wide' ? rl.bottom - cs + 2 : st.curlBox.y) + 'px';
+  curlBack.style.left = st.backBox.x + 'px';
+  curlBack.style.top = st.backBox.y + 'px';
   const rr2 = $('#leafR').getBoundingClientRect();
   st.leafC = { x: rr2.left + rr2.width / 2, y: rr2.top + rr2.height * 0.35 };
   const ck2 = [r.left, r.top, r.width].map((v) => Math.round(v)).join();
@@ -442,7 +445,7 @@ function initInput() {
   addEventListener('touchend', () => { st.touching = false; st.lastScrollT = performance.now(); }, { passive: true });
   addEventListener('wheel', cancelTween, { passive: true });
   addEventListener('keydown', (e) => {
-    cancelTween();
+    cancelTween(); st.lastInput = performance.now();
     if (!e.target.closest('input,textarea') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); turnBy(e.key === 'ArrowRight' ? 1 : -1); }
     if ((e.key === 'm' || e.key === 'M') && !e.target.closest('input,textarea')) {
       const r = $('#sound');
@@ -502,13 +505,13 @@ function initInput() {
   stage.addEventListener('pointerup', () => {
     const { i, p } = locate(scrollY);
     const anywhere = params.has('debug') || params.has('cam');
-    if ((anywhere || (i === 0 && p < TURN)) && Hands.status === 'off' && !st.camAsked && !params.has('nocam')) {
+    if (anywhere && Hands.status === 'off' && !st.camAsked && !params.has('nocam')) {
       st.camAsked = true;
       HandsMod.start({ phone: st.tier === 'phone' });
     }
   });
   HandsMod.on('status', () => { st.copyKey = ''; html.classList.toggle('hands', Hands.status === 'on'); });
-  HandsMod.on('swipe', (dir) => turnBy(dir));
+  HandsMod.on('swipe', (dir) => { if (!Start.state().active) turnBy(dir); });
   HandsMod.on('release', () => { if (Crowd.heldOne() && st.charDrag == null) Crowd.drop(playCue); });
   HandsMod.on('lost', () => { if (Crowd.heldOne() && st.charDrag == null) Crowd.drop(playCue); });
   // which part of the book a pinch lands on: the pop-up leaf (right page / phone theatre) or the rest
@@ -773,6 +776,23 @@ function frame(now) {
 
   kiroEnding(i, p);
 
+  // a faint hint only when the reader has been still on a spread for a while
+  {
+    const quiet = now - Math.max(st.lastScrollT || 0, st.lastPointer || 0, st.lastInput || 0, Hands.present && Hands.pinch ? now : 0);
+    const mode = st.inputMode || (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse');
+    let msg = '';
+    if (!Intro.state().active && !Start.state().active && !turning && i !== 6 && quiet > 8000) {
+      const open = curP > 0.55 || (st.inkMax && st.inkMax[cur] > 0.55);
+      msg = open
+        ? { hands: 'Pinch the page and sweep left to turn it.', touch: 'Tap the edge of the page to turn it.', mouse: 'Click the edge of the page to turn it.' }[mode]
+        : { hands: 'Pinch the pop-up and pull your hand back.', touch: 'Swipe up to open the page.', mouse: 'Scroll down to open the page.' }[mode];
+      if (i === 7 && open) msg = '';
+    }
+    const ih = $('#idlehint');
+    if (ih.textContent !== msg && msg) ih.textContent = msg;
+    ih.style.opacity = msg ? 0.85 : 0;
+  }
+
   // stitch marks along the book's foot: how far the house has been sewn
   updateStitches(i, p);
   $('#stitches').style.opacity = i === 7 ? (1 - seg(p, 0.84, 0.9)).toFixed(2) : 1;
@@ -780,7 +800,7 @@ function frame(now) {
   // page corner: lifts as the turn approaches, waves once in a while when idle
   const idleWave = now - st.lastScrollT > 5000 && i < 7 ? Math.max(0, Math.sin(st.t * 1.6)) ** 8 : 0;
   const lift = turning ? 0 : seg(p, 0.6, TURN) * 0.7 + idleWave * 0.6 + (st.curlDrag ? 0.5 : 0) + 0.12;
-  curlPaper.style.transform = `scale(${(0.55 + lift * 0.9).toFixed(3)})`;
+  curlPaper.style.transform = `scaleX(${(0.6 + lift * 0.8).toFixed(3)})`;
   curl.style.opacity = turning || inHouse || i === 7 ? 0 : 1;
   curl.style.pointerEvents = turning || i === 7 ? 'none' : 'auto';
   const backOn = !turning && !inHouse && (i > 0 || p > 0.2);
@@ -984,10 +1004,14 @@ async function boot() {
     if (S) scrollTo(0, S.top + (a - ii) * S.h);
   }
   html.classList.add('ready');
-  if (!reduced && !params.has('nointro') && !params.has('at') && !params.has('y') && scrollY < 5) Intro.start({ tier: st.tier, book, html });
+  const runIntro = () => { if (!reduced && !params.has('nointro') && !params.has('at') && !params.has('y') && scrollY < 5) Intro.start({ tier: st.tier, book, html }); };
+  if (!params.has('nostart') && !params.has('at') && !params.has('y')) {
+    html.classList.add('starting');
+    Start.show({ tier: st.tier, coarse: matchMedia('(pointer: coarse)').matches, Audio, onDone: (mode) => { st.inputMode = mode; html.classList.remove('starting'); st.lastScrollT = performance.now(); st.lastInput = performance.now(); runIntro(); } });
+  } else runIntro();
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start };
 }
 boot();

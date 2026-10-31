@@ -30,7 +30,7 @@ def run():
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.on('requestfailed', lambda r: errors.append('requestfailed ' + r.url))
             t0 = time.time()
-            page.goto(BASE, wait_until='load')
+            page.goto(BASE + '?nostart', wait_until='load')
             page.wait_for_function('window.__book && window.__book.st.sections.length === 8', timeout=15000)
             load = time.time() - t0
             page.wait_for_timeout(1200)

@@ -69,7 +69,8 @@ export function start({ tier, book, html }) {
     dim: fx.querySelector('.idim'), cat: fx.querySelector('.cat'), spider: fx.querySelector('.spider') };
   // touching the sound ribbons starts the audio without skipping the show
   const skip = (e) => { if (e && e.target && e.target.closest && e.target.closest('.ribbon')) return; skipNow(); };
-  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, skip, { passive: true });
+  // only a deliberate wheel / key / scroll skips; a tap never silently advances the show
+  for (const ev of ['wheel', 'keydown']) addEventListener(ev, skip, { passive: true });
   addEventListener('scroll', () => { if (scrollY > 4) skipNow(); }, { passive: true });
   return true;
 }
