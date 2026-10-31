@@ -10,6 +10,7 @@ import { Audio } from './audio.js';
 import { clamp, seg, ease, lerp, smooth } from './timeline.js';
 import Hands, * as HandsMod from './hands.js';
 import * as Fx from './fx.js';
+import { placeholder } from './placeholders.js';
 
 const $ = (q) => document.querySelector(q);
 const html = document.documentElement;
@@ -122,7 +123,7 @@ function setupEnclosure() {
   const d = SPREADS[6];
   const L = Object.fromEntries(d.layers.map((l) => [l.kind, resolve(l.a)]));
   const img = (l, fallback) => (l ? url(l, st.tier) : fallback);
-  const ph = (shape, w, h, o) => import('./placeholders.js').then((m) => m.placeholder(shape, w, h, o));
+  const ph = async (shape, w, h, o) => placeholder(shape, w, h, o);
   (async () => {
     enc.querySelector('.w-img').src = img(L.world, await ph('outside', 1024, 512));
     enc.querySelector('.w-gate').style.backgroundImage = `url("${img(L.gate, await ph('gate', 768, 256))}")`;
