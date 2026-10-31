@@ -219,3 +219,5 @@ html.tall #margin .cam { display: none; }
 #stitches i { flex: 1; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #B64037 calc(var(--v, 0) * 100%), rgba(233,217,181,.25) 0); transform: rotate(-8deg); }
 #stitches i.now { height: 4px; box-shadow: 0 0 6px rgba(231,161,63,.6); }
 .piece.secret { opacity: .1; }
+html.tall #copy .title img { width: 62%; margin: 0 auto; }
+html.tall #copy .title::after { display: none; }
