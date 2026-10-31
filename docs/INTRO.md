@@ -62,3 +62,19 @@ until `kiro/*` sheets land):
 
 `lines.i-paper` ("Don't be frightened. It's only paper. Mostly.") and `lines.i-storm` can fill an idle pause if the reader
 waits at beat 4 for more than 6 s. Use at most one idle line per visit.
+
+## Kiro beats (owner request: Kiroween, official Kiro Halloween style as paper cutouts)
+
+The Kiro ghost and the mini mascot ghosts live in `site/assets/chars/`. Each animation is a strip of fixed cells;
+see manifest `characters` and `kiroween`.
+
+- **Beat 1 (0-2 s):** `chars/kiro-stir` (8 fps loop) stands on the desk left of the book, beside the candles. Green bubbles pop.
+- **Beat 4-5 (key):** instead of a bare key sliding in, play `chars/kiro-unlock` (6 frames, once). The ghost floats to the
+  clasp holding the key. Frames 3-4 are the turn, so sync `sfx/lock-clunk` and the lock swap to frame 4. Then it returns to stir.
+- **Beat 6 (cover opens):** the mini ghosts tumble out of the gutter with the moths. Use `mini-skeleton`, `mini-mummy`,
+  `mini-frank`, `mini-cat` and `mini-witch`, each with its `float` loop on short arcs, staggered by 150 ms.
+  They settle along the desk edge and keep bobbing. Readers can pick them up: the `held` loop plays while held and
+  `land` plays once on drop.
+- **Beat 7 (title):** `chars/kiroween-drip` (the dripping orange bubble letters) drops in on a thread above the
+  rising title words, swings twice and settles over the desk/top margin. `chars/kiroween-mono` is the alternate
+  rounded monospace card, for small screens.

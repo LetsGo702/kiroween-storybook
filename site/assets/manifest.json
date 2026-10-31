@@ -5569,9 +5569,4657 @@
    "note": "sits on the desk edge, blinks at lightning"
   }
  ],
- "characters": {},
+ "characters": {
+  "skeleton": {
+   "spreads": [
+    "03",
+    "05",
+    "08",
+    "end"
+   ],
+   "displayHeight": 150,
+   "idle": "walk",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "walk": {
+     "file": "chars/skeleton-walk.webp",
+     "phone": "chars/skeleton-walk@phone.webp",
+     "role": "idle",
+     "fps": 10,
+     "loop": true,
+     "count": 8,
+     "cellWidth": 160,
+     "cellHeight": 224,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      214
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        21,
+        11,
+        118,
+        201
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        184,
+        11,
+        111,
+        201
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        342,
+        11,
+        115,
+        203
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        506,
+        11,
+        107,
+        203
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        666,
+        10,
+        107,
+        204
+       ]
+      },
+      {
+       "cell": [
+        800,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        821,
+        12,
+        118,
+        202
+       ]
+      },
+      {
+       "cell": [
+        960,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        984,
+        11,
+        111,
+        202
+       ]
+      },
+      {
+       "cell": [
+        1120,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        1147,
+        10,
+        106,
+        203
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/skeleton-held.webp",
+     "phone": "chars/skeleton-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 5,
+     "cellWidth": 160,
+     "cellHeight": 224,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      214
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        10,
+        44,
+        140,
+        159
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        179,
+        44,
+        122,
+        170
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        350,
+        46,
+        100,
+        162
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        498,
+        44,
+        124,
+        170
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        661,
+        48,
+        117,
+        154
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/skeleton-land.webp",
+     "phone": "chars/skeleton-land@phone.webp",
+     "role": "land",
+     "fps": 9,
+     "loop": false,
+     "count": 6,
+     "cellWidth": 160,
+     "cellHeight": 224,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      214
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        10,
+        67,
+        140,
+        146
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        175,
+        128,
+        129,
+        86
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        335,
+        86,
+        129,
+        127
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        499,
+        42,
+        122,
+        170
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        676,
+        67,
+        88,
+        146
+       ]
+      },
+      {
+       "cell": [
+        800,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        836,
+        46,
+        88,
+        168
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "witch": {
+   "spreads": [
+    "01",
+    "03",
+    "04",
+    "intro",
+    "end"
+   ],
+   "displayHeight": 150,
+   "idle": "fly",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "fly": {
+     "file": "chars/witch-fly.webp",
+     "phone": "chars/witch-fly@phone.webp",
+     "role": "idle",
+     "fps": 10,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 224,
+     "cellHeight": 160,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      112.0,
+      150
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        64,
+        24,
+        96,
+        119
+       ]
+      },
+      {
+       "cell": [
+        224,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        288,
+        10,
+        96,
+        129
+       ]
+      },
+      {
+       "cell": [
+        448,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        510,
+        32,
+        100,
+        118
+       ]
+      },
+      {
+       "cell": [
+        672,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        736,
+        15,
+        95,
+        125
+       ]
+      },
+      {
+       "cell": [
+        896,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        959,
+        30,
+        98,
+        119
+       ]
+      },
+      {
+       "cell": [
+        1120,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        1184,
+        12,
+        96,
+        128
+       ]
+      }
+     ]
+    },
+    "stir": {
+     "file": "chars/witch-stir.webp",
+     "phone": "chars/witch-stir@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 192,
+     "cellHeight": 224,
+     "padding": 12,
+     "anchor": "bottom",
+     "anchorInCell": [
+      96.0,
+      212
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        32,
+        12,
+        128,
+        199
+       ]
+      },
+      {
+       "cell": [
+        192,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        226,
+        16,
+        124,
+        194
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        413,
+        28,
+        134,
+        184
+       ]
+      },
+      {
+       "cell": [
+        576,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        615,
+        12,
+        113,
+        199
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        802,
+        26,
+        124,
+        185
+       ]
+      },
+      {
+       "cell": [
+        960,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        992,
+        17,
+        128,
+        194
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/witch-held.webp",
+     "phone": "chars/witch-held@phone.webp",
+     "role": "held",
+     "fps": 8,
+     "loop": true,
+     "count": 5,
+     "cellWidth": 192,
+     "cellHeight": 224,
+     "padding": 12,
+     "anchor": "bottom",
+     "anchorInCell": [
+      96.0,
+      212
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        48,
+        14,
+        95,
+        198
+       ]
+      },
+      {
+       "cell": [
+        192,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        238,
+        14,
+        100,
+        197
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        434,
+        20,
+        92,
+        192
+       ]
+      },
+      {
+       "cell": [
+        576,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        613,
+        12,
+        118,
+        198
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        791,
+        20,
+        146,
+        190
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/witch-land.webp",
+     "phone": "chars/witch-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 192,
+     "cellHeight": 224,
+     "padding": 12,
+     "anchor": "bottom",
+     "anchorInCell": [
+      96.0,
+      212
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        18,
+        68,
+        155,
+        138
+       ]
+      },
+      {
+       "cell": [
+        192,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        204,
+        54,
+        168,
+        153
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        418,
+        20,
+        124,
+        192
+       ]
+      },
+      {
+       "cell": [
+        576,
+        0,
+        192,
+        224
+       ],
+       "content": [
+        617,
+        23,
+        110,
+        188
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "ghost": {
+   "spreads": [
+    "02",
+    "04",
+    "05",
+    "06"
+   ],
+   "displayHeight": 130,
+   "idle": "float",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "float": {
+     "file": "chars/ghost-float.webp",
+     "phone": "chars/ghost-float@phone.webp",
+     "role": "idle",
+     "fps": 6,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        25,
+        11,
+        110,
+        165
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        181,
+        15,
+        117,
+        156
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        349,
+        10,
+        101,
+        172
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        503,
+        13,
+        113,
+        161
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        669,
+        13,
+        101,
+        168
+       ]
+      },
+      {
+       "cell": [
+        800,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        815,
+        13,
+        129,
+        158
+       ]
+      }
+     ]
+    },
+    "boo": {
+     "file": "chars/ghost-boo.webp",
+     "phone": "chars/ghost-boo@phone.webp",
+     "role": "react",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        32,
+        39,
+        95,
+        135
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        184,
+        35,
+        112,
+        144
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        337,
+        10,
+        125,
+        172
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        513,
+        47,
+        93,
+        132
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/ghost-held.webp",
+     "phone": "chars/ghost-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 5,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        30,
+        10,
+        99,
+        166
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        192,
+        34,
+        96,
+        148
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        344,
+        10,
+        111,
+        172
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        506,
+        43,
+        107,
+        138
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        672,
+        10,
+        95,
+        170
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/ghost-land.webp",
+     "phone": "chars/ghost-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        10,
+        107,
+        140,
+        75
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        190,
+        35,
+        100,
+        141
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        353,
+        42,
+        93,
+        138
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        501,
+        57,
+        117,
+        124
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "cat": {
+   "spreads": [
+    "02",
+    "05",
+    "07",
+    "intro"
+   ],
+   "displayHeight": 110,
+   "idle": "walk",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "walk": {
+     "file": "chars/cat-walk.webp",
+     "phone": "chars/cat-walk@phone.webp",
+     "role": "idle",
+     "fps": 10,
+     "loop": true,
+     "count": 8,
+     "cellWidth": 224,
+     "cellHeight": 160,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      112.0,
+      150
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        65,
+        10,
+        93,
+        140
+       ]
+      },
+      {
+       "cell": [
+        224,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        288,
+        12,
+        96,
+        138
+       ]
+      },
+      {
+       "cell": [
+        448,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        504,
+        19,
+        112,
+        131
+       ]
+      },
+      {
+       "cell": [
+        672,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        733,
+        13,
+        101,
+        137
+       ]
+      },
+      {
+       "cell": [
+        896,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        961,
+        21,
+        94,
+        129
+       ]
+      },
+      {
+       "cell": [
+        1120,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        1178,
+        24,
+        107,
+        126
+       ]
+      },
+      {
+       "cell": [
+        1344,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        1406,
+        23,
+        100,
+        127
+       ]
+      },
+      {
+       "cell": [
+        1568,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        1628,
+        18,
+        104,
+        132
+       ]
+      }
+     ]
+    },
+    "hiss": {
+     "file": "chars/cat-hiss.webp",
+     "phone": "chars/cat-hiss@phone.webp",
+     "role": "react",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 224,
+     "cellHeight": 160,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      112.0,
+      150
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        67,
+        16,
+        89,
+        134
+       ]
+      },
+      {
+       "cell": [
+        224,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        287,
+        13,
+        98,
+        137
+       ]
+      },
+      {
+       "cell": [
+        448,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        511,
+        10,
+        97,
+        140
+       ]
+      },
+      {
+       "cell": [
+        672,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        738,
+        19,
+        91,
+        131
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/cat-held.webp",
+     "phone": "chars/cat-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 5,
+     "cellWidth": 224,
+     "cellHeight": 160,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      112.0,
+      150
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        69,
+        10,
+        85,
+        114
+       ]
+      },
+      {
+       "cell": [
+        224,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        298,
+        10,
+        76,
+        130
+       ]
+      },
+      {
+       "cell": [
+        448,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        519,
+        10,
+        82,
+        125
+       ]
+      },
+      {
+       "cell": [
+        672,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        751,
+        10,
+        65,
+        135
+       ]
+      },
+      {
+       "cell": [
+        896,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        977,
+        10,
+        61,
+        140
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/cat-land.webp",
+     "phone": "chars/cat-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 224,
+     "cellHeight": 160,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      112.0,
+      150
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        66,
+        10,
+        92,
+        140
+       ]
+      },
+      {
+       "cell": [
+        224,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        284,
+        16,
+        104,
+        134
+       ]
+      },
+      {
+       "cell": [
+        448,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        520,
+        22,
+        79,
+        127
+       ]
+      },
+      {
+       "cell": [
+        672,
+        0,
+        224,
+        160
+       ],
+       "content": [
+        745,
+        26,
+        77,
+        122
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "mummy": {
+   "spreads": [
+    "05",
+    "06",
+    "08"
+   ],
+   "displayHeight": 150,
+   "idle": "walk",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "walk": {
+     "file": "chars/mummy-walk.webp",
+     "phone": "chars/mummy-walk@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 8,
+     "cellWidth": 160,
+     "cellHeight": 224,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      214
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        15,
+        27,
+        129,
+        186
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        177,
+        26,
+        125,
+        186
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        336,
+        26,
+        127,
+        186
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        500,
+        26,
+        120,
+        186
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        655,
+        24,
+        129,
+        188
+       ]
+      },
+      {
+       "cell": [
+        800,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        810,
+        26,
+        140,
+        188
+       ]
+      },
+      {
+       "cell": [
+        960,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        976,
+        25,
+        127,
+        187
+       ]
+      },
+      {
+       "cell": [
+        1120,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        1137,
+        26,
+        125,
+        187
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/mummy-held.webp",
+     "phone": "chars/mummy-held@phone.webp",
+     "role": "held",
+     "fps": 8,
+     "loop": true,
+     "count": 5,
+     "cellWidth": 160,
+     "cellHeight": 224,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      214
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        55,
+        15,
+        49,
+        187
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        206,
+        10,
+        67,
+        192
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        373,
+        10,
+        53,
+        196
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        523,
+        11,
+        74,
+        191
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        688,
+        11,
+        63,
+        203
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/mummy-land.webp",
+     "phone": "chars/mummy-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 224,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      214
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        10,
+        135,
+        140,
+        79
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        181,
+        88,
+        118,
+        123
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        348,
+        76,
+        104,
+        131
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        224
+       ],
+       "content": [
+        512,
+        72,
+        96,
+        133
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "pumpkin": {
+   "spreads": [
+    "01",
+    "03",
+    "07",
+    "08"
+   ],
+   "displayHeight": 90,
+   "idle": "hop",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "hop": {
+     "file": "chars/pumpkin-hop.webp",
+     "phone": "chars/pumpkin-hop@phone.webp",
+     "role": "idle",
+     "fps": 10,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        23,
+        69,
+        113,
+        113
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        182,
+        31,
+        116,
+        143
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        339,
+        10,
+        121,
+        132
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        500,
+        37,
+        119,
+        139
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        662,
+        75,
+        115,
+        106
+       ]
+      },
+      {
+       "cell": [
+        800,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        827,
+        55,
+        106,
+        126
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/pumpkin-held.webp",
+     "phone": "chars/pumpkin-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        10,
+        22,
+        139,
+        159
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        170,
+        17,
+        140,
+        160
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        333,
+        10,
+        133,
+        168
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        493,
+        16,
+        134,
+        166
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/pumpkin-land.webp",
+     "phone": "chars/pumpkin-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        10,
+        92,
+        140,
+        90
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        181,
+        37,
+        118,
+        134
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        338,
+        41,
+        123,
+        141
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        503,
+        61,
+        113,
+        120
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "zombie-hand": {
+   "spreads": [
+    "03",
+    "07",
+    "08"
+   ],
+   "displayHeight": 90,
+   "idle": "pop",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "pop": {
+     "file": "chars/zombie-hand-pop.webp",
+     "phone": "chars/zombie-hand-pop@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": false,
+     "count": 6,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        19,
+        117,
+        122,
+        64
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        180,
+        108,
+        120,
+        72
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        338,
+        66,
+        124,
+        116
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        504,
+        10,
+        112,
+        172
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        660,
+        26,
+        120,
+        156
+       ]
+      },
+      {
+       "cell": [
+        800,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        822,
+        34,
+        116,
+        146
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/zombie-hand-held.webp",
+     "phone": "chars/zombie-hand-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        20,
+        31,
+        120,
+        147
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        181,
+        10,
+        117,
+        169
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        346,
+        22,
+        108,
+        159
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        503,
+        19,
+        114,
+        163
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/zombie-hand-land.webp",
+     "phone": "chars/zombie-hand-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 192,
+     "padding": 10,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      182
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        10,
+        80,
+        140,
+        102
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        177,
+        52,
+        125,
+        128
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        335,
+        65,
+        129,
+        116
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        192
+       ],
+       "content": [
+        506,
+        42,
+        108,
+        139
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "spider": {
+   "spreads": [
+    "01",
+    "02",
+    "04",
+    "05"
+   ],
+   "displayHeight": 70,
+   "idle": "climb",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "climb": {
+     "file": "chars/spider-climb.webp",
+     "phone": "chars/spider-climb@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 128,
+     "cellHeight": 256,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      248
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        23,
+        8,
+        82,
+        240
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        151,
+        8,
+        81,
+        237
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        280,
+        8,
+        80,
+        236
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        408,
+        8,
+        80,
+        240
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        536,
+        8,
+        79,
+        238
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        664,
+        8,
+        80,
+        240
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/spider-held.webp",
+     "phone": "chars/spider-held@phone.webp",
+     "role": "held",
+     "fps": 12,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 256,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      248
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        10,
+        46,
+        107,
+        200
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        137,
+        46,
+        110,
+        196
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        264,
+        46,
+        112,
+        198
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        397,
+        46,
+        101,
+        202
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/spider-land.webp",
+     "phone": "chars/spider-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 256,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      248
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        8,
+        155,
+        112,
+        93
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        138,
+        134,
+        107,
+        111
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        268,
+        124,
+        104,
+        124
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        256
+       ],
+       "content": [
+        398,
+        125,
+        99,
+        123
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "bat": {
+   "spreads": [
+    "01",
+    "03",
+    "04",
+    "07"
+   ],
+   "displayHeight": 70,
+   "idle": null,
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "held": {
+     "file": "chars/bat-held.webp",
+     "phone": "chars/bat-held@phone.webp",
+     "role": "held",
+     "fps": 14,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        40,
+        8,
+        79,
+        110
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        202,
+        10,
+        75,
+        105
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        365,
+        9,
+        69,
+        109
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        525,
+        9,
+        70,
+        111
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/bat-land.webp",
+     "phone": "chars/bat-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 160,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      80.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        37,
+        8,
+        86,
+        112
+       ]
+      },
+      {
+       "cell": [
+        160,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        186,
+        46,
+        107,
+        71
+       ]
+      },
+      {
+       "cell": [
+        320,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        359,
+        25,
+        81,
+        93
+       ]
+      },
+      {
+       "cell": [
+        480,
+        0,
+        160,
+        128
+       ],
+       "content": [
+        528,
+        19,
+        63,
+        101
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "gang": {
+   "spreads": [
+    "07",
+    "08",
+    "end"
+   ],
+   "displayHeight": 140,
+   "idle": "walk",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "walk": {
+     "file": "chars/gang-walk.webp",
+     "phone": "chars/gang-walk@phone.webp",
+     "role": "idle",
+     "fps": 7,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 256,
+     "cellHeight": 224,
+     "padding": 13,
+     "anchor": "bottom",
+     "anchorInCell": [
+      128.0,
+      211
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        13,
+        46,
+        230,
+        164
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        273,
+        52,
+        222,
+        159
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        528,
+        49,
+        224,
+        162
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        789,
+        51,
+        214,
+        160
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/gang-held.webp",
+     "phone": "chars/gang-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 256,
+     "cellHeight": 224,
+     "padding": 13,
+     "anchor": "bottom",
+     "anchorInCell": [
+      128.0,
+      211
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        40,
+        48,
+        175,
+        162
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        269,
+        47,
+        230,
+        160
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        548,
+        54,
+        184,
+        156
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        792,
+        49,
+        208,
+        162
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/gang-land.webp",
+     "phone": "chars/gang-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 256,
+     "cellHeight": 224,
+     "padding": 13,
+     "anchor": "bottom",
+     "anchorInCell": [
+      128.0,
+      211
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        20,
+        17,
+        215,
+        190
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        270,
+        13,
+        227,
+        194
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        537,
+        15,
+        205,
+        194
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        256,
+        224
+       ],
+       "content": [
+        783,
+        19,
+        225,
+        192
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "kiro": {
+   "spreads": [
+    "intro",
+    "end"
+   ],
+   "displayHeight": 200,
+   "idle": "stir",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "stir": {
+     "file": "chars/kiro-stir.webp",
+     "phone": "chars/kiro-stir@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 256,
+     "cellHeight": 256,
+     "padding": 15,
+     "anchor": "bottom",
+     "anchorInCell": [
+      128.0,
+      241
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        67,
+        17,
+        122,
+        223
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        322,
+        18,
+        124,
+        223
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        579,
+        15,
+        122,
+        226
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        829,
+        26,
+        134,
+        214
+       ]
+      },
+      {
+       "cell": [
+        1024,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        1083,
+        15,
+        137,
+        225
+       ]
+      },
+      {
+       "cell": [
+        1280,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        1345,
+        25,
+        126,
+        216
+       ]
+      }
+     ]
+    },
+    "unlock": {
+     "file": "chars/kiro-unlock.webp",
+     "phone": "chars/kiro-unlock@phone.webp",
+     "role": "react",
+     "fps": 8,
+     "loop": false,
+     "count": 6,
+     "cellWidth": 256,
+     "cellHeight": 256,
+     "padding": 15,
+     "anchor": "bottom",
+     "anchorInCell": [
+      128.0,
+      241
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        71,
+        23,
+        113,
+        215
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        317,
+        30,
+        134,
+        210
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        580,
+        35,
+        119,
+        205
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        840,
+        35,
+        112,
+        205
+       ]
+      },
+      {
+       "cell": [
+        1024,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        1093,
+        15,
+        118,
+        226
+       ]
+      },
+      {
+       "cell": [
+        1280,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        1352,
+        28,
+        111,
+        213
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/kiro-held.webp",
+     "phone": "chars/kiro-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 5,
+     "cellWidth": 256,
+     "cellHeight": 256,
+     "padding": 15,
+     "anchor": "bottom",
+     "anchorInCell": [
+      128.0,
+      241
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        85,
+        29,
+        85,
+        202
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        329,
+        36,
+        110,
+        197
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        592,
+        35,
+        96,
+        201
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        846,
+        23,
+        100,
+        215
+       ]
+      },
+      {
+       "cell": [
+        1024,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        1097,
+        15,
+        110,
+        226
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/kiro-land.webp",
+     "phone": "chars/kiro-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 256,
+     "cellHeight": 256,
+     "padding": 15,
+     "anchor": "bottom",
+     "anchorInCell": [
+      128.0,
+      241
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        45,
+        29,
+        165,
+        212
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        307,
+        24,
+        153,
+        216
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        566,
+        15,
+        147,
+        225
+       ]
+      },
+      {
+       "cell": [
+        768,
+        0,
+        256,
+        256
+       ],
+       "content": [
+        821,
+        25,
+        149,
+        215
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "mini-skeleton": {
+   "spreads": [
+    "intro",
+    "end"
+   ],
+   "displayHeight": 80,
+   "idle": "float",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "float": {
+     "file": "chars/mini-skeleton-float.webp",
+     "phone": "chars/mini-skeleton-float@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        25,
+        17,
+        78,
+        103
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        146,
+        14,
+        91,
+        106
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        277,
+        8,
+        85,
+        101
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        419,
+        8,
+        58,
+        111
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        535,
+        13,
+        81,
+        106
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        664,
+        10,
+        80,
+        107
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/mini-skeleton-held.webp",
+     "phone": "chars/mini-skeleton-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        20,
+        9,
+        87,
+        110
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        154,
+        8,
+        76,
+        111
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        277,
+        8,
+        85,
+        111
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        407,
+        8,
+        81,
+        112
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/mini-skeleton-land.webp",
+     "phone": "chars/mini-skeleton-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        14,
+        13,
+        100,
+        104
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        144,
+        14,
+        95,
+        106
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        271,
+        14,
+        98,
+        105
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        400,
+        8,
+        96,
+        111
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "mini-mummy": {
+   "spreads": [
+    "intro",
+    "end"
+   ],
+   "displayHeight": 80,
+   "idle": "float",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "float": {
+     "file": "chars/mini-mummy-float.webp",
+     "phone": "chars/mini-mummy-float@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        25,
+        12,
+        78,
+        105
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        150,
+        12,
+        83,
+        108
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        277,
+        8,
+        86,
+        107
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        402,
+        12,
+        91,
+        105
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        536,
+        12,
+        79,
+        107
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        660,
+        11,
+        87,
+        104
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/mini-mummy-held.webp",
+     "phone": "chars/mini-mummy-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        38,
+        13,
+        51,
+        106
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        167,
+        8,
+        49,
+        112
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        292,
+        13,
+        55,
+        107
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        422,
+        12,
+        51,
+        108
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/mini-mummy-land.webp",
+     "phone": "chars/mini-mummy-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        14,
+        28,
+        99,
+        92
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        148,
+        8,
+        88,
+        110
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        274,
+        24,
+        91,
+        96
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        399,
+        22,
+        98,
+        96
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "mini-frank": {
+   "spreads": [
+    "intro",
+    "end"
+   ],
+   "displayHeight": 80,
+   "idle": "float",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "float": {
+     "file": "chars/mini-frank-float.webp",
+     "phone": "chars/mini-frank-float@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        21,
+        15,
+        86,
+        103
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        144,
+        11,
+        95,
+        108
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        273,
+        9,
+        94,
+        99
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        401,
+        16,
+        94,
+        102
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        523,
+        8,
+        105,
+        107
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        656,
+        15,
+        95,
+        105
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/mini-frank-held.webp",
+     "phone": "chars/mini-frank-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        17,
+        10,
+        94,
+        110
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        145,
+        10,
+        94,
+        110
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        271,
+        10,
+        97,
+        107
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        405,
+        8,
+        85,
+        110
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/mini-frank-land.webp",
+     "phone": "chars/mini-frank-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        15,
+        14,
+        97,
+        106
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        145,
+        8,
+        93,
+        110
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        271,
+        22,
+        98,
+        96
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        398,
+        19,
+        99,
+        101
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "mini-cat": {
+   "spreads": [
+    "intro",
+    "end"
+   ],
+   "displayHeight": 80,
+   "idle": "float",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "float": {
+     "file": "chars/mini-cat-float.webp",
+     "phone": "chars/mini-cat-float@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        28,
+        12,
+        72,
+        106
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        151,
+        10,
+        81,
+        110
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        284,
+        12,
+        72,
+        106
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        416,
+        17,
+        64,
+        103
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        538,
+        8,
+        75,
+        112
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        665,
+        15,
+        78,
+        105
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/mini-cat-held.webp",
+     "phone": "chars/mini-cat-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        20,
+        8,
+        87,
+        112
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        150,
+        9,
+        83,
+        107
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        277,
+        10,
+        86,
+        110
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        407,
+        9,
+        81,
+        109
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/mini-cat-land.webp",
+     "phone": "chars/mini-cat-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        16,
+        11,
+        95,
+        105
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        145,
+        8,
+        94,
+        108
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        273,
+        15,
+        93,
+        105
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        403,
+        10,
+        90,
+        110
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "mini-witch": {
+   "spreads": [
+    "intro",
+    "end"
+   ],
+   "displayHeight": 80,
+   "idle": "float",
+   "held_frames": "held",
+   "land_frames": "land",
+   "anims": {
+    "float": {
+     "file": "chars/mini-witch-float.webp",
+     "phone": "chars/mini-witch-float@phone.webp",
+     "role": "idle",
+     "fps": 8,
+     "loop": true,
+     "count": 6,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        22,
+        14,
+        83,
+        103
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        151,
+        24,
+        81,
+        93
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        282,
+        8,
+        76,
+        104
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        410,
+        24,
+        76,
+        96
+       ]
+      },
+      {
+       "cell": [
+        512,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        537,
+        20,
+        77,
+        96
+       ]
+      },
+      {
+       "cell": [
+        640,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        665,
+        19,
+        78,
+        99
+       ]
+      }
+     ]
+    },
+    "held": {
+     "file": "chars/mini-witch-held.webp",
+     "phone": "chars/mini-witch-held@phone.webp",
+     "role": "held",
+     "fps": 10,
+     "loop": true,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        35,
+        8,
+        57,
+        112
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        152,
+        12,
+        80,
+        86
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        271,
+        23,
+        97,
+        78
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        413,
+        17,
+        70,
+        99
+       ]
+      }
+     ]
+    },
+    "land": {
+     "file": "chars/mini-witch-land.webp",
+     "phone": "chars/mini-witch-land@phone.webp",
+     "role": "land",
+     "fps": 8,
+     "loop": false,
+     "count": 4,
+     "cellWidth": 128,
+     "cellHeight": 128,
+     "padding": 8,
+     "anchor": "bottom",
+     "anchorInCell": [
+      64.0,
+      120
+     ],
+     "frames": [
+      {
+       "cell": [
+        0,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        18,
+        14,
+        92,
+        101
+       ]
+      },
+      {
+       "cell": [
+        128,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        146,
+        8,
+        91,
+        112
+       ]
+      },
+      {
+       "cell": [
+        256,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        275,
+        14,
+        89,
+        104
+       ]
+      },
+      {
+       "cell": [
+        384,
+        0,
+        128,
+        128
+       ],
+       "content": [
+        398,
+        20,
+        99,
+        100
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
  "kiroween": {
-  "plates": {},
+  "plates": {
+   "kiroween-drip": {
+    "file": "chars/kiroween-drip.webp",
+    "phone": "chars/kiroween-drip@phone.webp",
+    "width": 1024,
+    "height": 384
+   },
+   "kiroween-mono": {
+    "file": "chars/kiroween-mono.webp",
+    "phone": "chars/kiroween-mono@phone.webp",
+    "width": 1024,
+    "height": 384
+   },
+   "kiroween-sign": {
+    "file": "chars/kiroween-sign.webp",
+    "phone": "chars/kiroween-sign@phone.webp",
+    "width": 768,
+    "height": 512
+   }
+  },
   "intro": [
    "kiro",
    "mini-skeleton",

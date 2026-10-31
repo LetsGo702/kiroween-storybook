@@ -6,6 +6,7 @@ from layers import SPREADS, Z, REUSE
 import process as P
 from derived import SHEETS
 from hw_place import P as PLACE
+from chars import manifest_section as chars_section
 
 FOLD = {
     "flat": "printed flat on the receiving plane; no fold",
@@ -37,6 +38,7 @@ def pivot(key, hinge, c, W, H):
 
 
 def main():
+    CH, PL = chars_section()
     layers, total, phone = [], 0, 0
     for spread, rows in SPREADS.items():
         for lid, stem, W, H, mode, band, hinge, note in rows:
@@ -74,6 +76,10 @@ def main():
         "frames": {f"{sp}/{st}": json.loads((P.PROC / sp / f"{st}.frames.json").read_text())
                    for st, (sp, *_r) in SHEETS.items() if (P.PROC / sp / f"{st}.frames.json").exists()},
         "placements": PLACE,
+        "characters": CH,
+        "kiroween": {"plates": PL, "intro": ["kiro", "mini-skeleton", "mini-mummy", "mini-frank", "mini-cat", "mini-witch"],
+                     "end": ["kiro", "mini-skeleton", "mini-mummy", "mini-frank", "mini-cat", "mini-witch"],
+                     "note": "see docs/INTRO.md (Kiro beats) and docs/ENDING.md"},
         "flat": [{"spread": f"0{i}", "file": f"flat/F0{i}.webp", "width": 1024, "height": 512,
                   "portrait": f"flat/F0{i}-portrait.webp", "portraitWidth": 768, "portraitHeight": 1024,
                   "note": "fully open composite for no-JS / loading / low tier / reduced motion; portrait = right-leaf crop centred on the pop-up"}
