@@ -43,8 +43,8 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 #leafL { left: 0; border-radius: 10px 0 0 10px; box-shadow: inset -60px 0 70px -40px rgba(60,40,30,.55), inset 0 0 40px rgba(120,80,40,.25); }
 #leafR { left: 1024px; border-radius: 0 10px 10px 0; transform: translateZ(-1px); box-shadow: inset 60px 0 70px -40px rgba(60,40,30,.55), inset 0 0 40px rgba(120,80,40,.25); }
 .groundL { position: absolute; inset: 0; mix-blend-mode: multiply; background-size: 2048px 1024px; background-position: 0 0; background-repeat: no-repeat; border-radius: inherit; }
-.probe { position: absolute; left: 140px; top: 250px; width: 700px; height: 660px; }
-.probe-title { position: absolute; left: 140px; top: 90px; width: 720px; height: 280px; }
+.probe { position: absolute; left: 130px; top: 190px; width: 720px; height: 720px; }
+.probe-title { position: absolute; left: 130px; top: 40px; width: 720px; height: 300px; }
 .probe-back { position: absolute; left: 0; bottom: 0; width: 160px; height: 160px; }
 .probe-gutter { position: absolute; left: 0; bottom: 30px; width: 2px; height: 2px; }
 .probe-corner { position: absolute; right: 0; bottom: 0; width: 160px; height: 160px; }

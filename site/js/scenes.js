@@ -78,7 +78,7 @@ const s02 = {
       id: 'frame', a: '02d', ph: ['doorframe'], x: 230, y: 220, w: 520, h: 520, band: 3, anim: stand(0.14, 0.4, -82), cast: true, contact: true,
       children: [
         { id: 'leaf', a: '02e', ph: ['doorleaf'], back: ['doorBack'], x: 158, y: 236, w: 232, h: 418, hinge: 'L', z: 2, fitArt: false,
-          anim: (s) => ({ ry: -fold(s.p, 0.52, 0.72, 105, 2) }) },
+          anim: (s) => ({ ry: -fold(s.p, 0.52, 0.72, 128, 2) }) },
       ],
     },
     {

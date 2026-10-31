@@ -156,8 +156,8 @@ function layout() {
   html.classList.toggle('wide', !tall);
   let k, tx, ty;
   if (!tall) {
-    st.tilt0 = 42;
-    k = Math.min((vw * 0.9) / 2048, vh / 1300);
+    st.tilt0 = 48;
+    k = Math.min((vw * 0.94) / 2048, vh / 1180);
     tx = vw / 2 - 1024 * k;
     ty = vh * 0.6 - 560 * k;
     rig.style.perspectiveOrigin = '50% 45%';
@@ -207,7 +207,7 @@ function measure() {
   book.style.transform = saved;
   st.copyRect = r; st.titleRect = rt;
   if (st.mode === 'wide') {
-    const fs = clamp(31 * st.k, 16.5, 22);
+    const fs = clamp(29 * st.k, 16.5, 21);
     html.style.setProperty('--fs', fs.toFixed(1) + 'px');
   }
   const cs = st.mode === 'tall' ? 64 : clamp(rc.width * 0.6, 60, 110);

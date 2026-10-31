@@ -8,7 +8,7 @@ import { seg, clamp } from './timeline.js';
 
 const BAND_AMP = [2, 0, 4, 7, 11, 16, 18];
 const BAND_Z = [-3, 0, 1.2, 2.4, 3.6, 4.8, 6];
-export let STAND = 0.82;
+export let STAND = 0.86;
 const ORIGIN = { B: '50% 100%', T: '50% 0%', L: '0% 50%', R: '100% 50%' };
 
 function el(tag, cls, parent) {
