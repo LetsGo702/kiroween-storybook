@@ -103,7 +103,7 @@ html.wide #copy:not(.card) .page.a { position: relative; }
 #copy .title span + span { margin-left: .5em; }
 #copy .title::after { content: ''; display: block; width: 62%; height: .09em; margin: .18em 0 0 .3em; background: var(--red); border-radius: 50%; transform: rotate(-1deg); }
 #copy .title img { display: block; width: 100%; height: auto; }
-#margin { position: fixed; z-index: 6; pointer-events: none; text-align: right; font: italic 17px/1.25 'Fell', var(--body); color: #e2cfa6; text-shadow: 0 1px 3px rgba(0,0,0,.8); max-width: 46vw; }
+#margin { position: fixed; z-index: 6; pointer-events: none; text-align: right; font: italic 20px/1.25 'Fell', var(--body); color: #e2cfa6; text-shadow: 0 1px 3px rgba(0,0,0,.8); max-width: 46vw; }
 #margin p { margin: 0 0 .2em; }
 #margin .cam { color: #f0b86a; }
 html.tall #margin { font-size: 14px; max-width: 70vw; color: #3a2a24; text-shadow: 0 0 6px rgba(233,217,181,.9); }
@@ -184,7 +184,7 @@ html.tall #copy .title { font-size: 1.9em; }
 .ribbon input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 22px; border-radius: 40%; background: radial-gradient(circle at 40% 35%, #d65a4f, #8a2b25); border: 2px solid #2a1418; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
 .ribbon input::-moz-range-thumb { width: 30px; height: 20px; border-radius: 40%; background: #B64037; border: 2px solid #2a1418; }
 .ribbon input:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
-.ribbon-note { position: absolute; top: 158px; right: 0; width: 130px; text-align: right; font: italic 14.5px/1.2 'Fell', var(--body); color: #cdb98f; opacity: .78; pointer-events: none; transition: opacity .6s; }
+.ribbon-note { position: absolute; top: 158px; right: 0; width: 130px; text-align: right; font: italic 16.5px/1.2 'Fell', var(--body); color: #e0cda3; opacity: .85; pointer-events: none; transition: opacity .6s; }
 .ribbon.heard .ribbon-note { opacity: 0; }
 html.tall .ribbon { right: 12px; }
 html.tall .ribbon input { height: 104px; }
@@ -221,3 +221,7 @@ html.tall #margin .cam { display: none; }
 .piece.secret { opacity: .1; }
 html.tall #copy .title img { width: 62%; margin: 0 auto; }
 html.tall #copy .title::after { display: none; }
+
+/* staircase: risers in shadow, treads catching the lamp, a crease at every fold */
+.piece.riser > .face.front { filter: brightness(.66) saturate(.9); box-shadow: inset 0 -3px 0 rgba(15,8,15,.55); }
+.piece.tread > .face.front { filter: brightness(1.12); box-shadow: inset 0 3px 0 rgba(15,8,15,.45), inset 0 -2px 0 rgba(255,240,205,.65); }

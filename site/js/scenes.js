@@ -139,13 +139,13 @@ function stairChain() {
   for (let i = STEPS - 1; i >= 0; i--) {
     const k = i;
     const tread = {
-      id: 'tread' + k, a: '04c', ph: ['tread'], x: 0, y: -DEPTH, w: STAIR_W, h: DEPTH, hinge: 'B', fitArt: false,
+      id: 'tread' + k, cls: 'tread', a: '04c', ph: ['tread'], x: 0, y: -DEPTH, w: STAIR_W, h: DEPTH, hinge: 'B', fitArt: false,
       anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, 80, 0), sh: 0 }),
       children: child ? [child] : [],
       stitch: k,
     };
     const riser = {
-      id: 'riser' + k, a: '04d', ph: ['tread', { riser: true }], x: 0, y: k === 0 ? 0 : -RISE, w: STAIR_W, h: RISE, hinge: 'B', fitArt: false,
+      id: 'riser' + k, cls: 'riser', a: '04d', ph: ['tread', { riser: true }], x: 0, y: k === 0 ? 0 : -RISE, w: STAIR_W, h: RISE, hinge: 'B', fitArt: false,
       anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, -80, 0), sh: 0.42 * seg(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035) }),
       children: [tread],
     };

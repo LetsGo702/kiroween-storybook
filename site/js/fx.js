@@ -114,7 +114,7 @@ function drawPool(dt) {
     c.x = nx; c.y = ny;
   }
   g.save();
-  g.globalAlpha = 0.9;
+  g.globalAlpha = 0.6;
   g.globalCompositeOperation = 'multiply';
   g.drawImage(pool, 0, 0, W, H);
   g.restore();
@@ -148,12 +148,13 @@ function drawMoth(dt, s) {
   if (!m.x) { m.x = s.lpx + 80; m.y = s.lpy - 60; }
   // orbit the light, drawn in by warmth, with erratic darts
   const t = s.t + m.seed;
-  const R = s.mothR ?? 1;
-  const ox = s.lpx + (Math.cos(t * 1.7) * 70 + Math.sin(t * 3.1) * 26) * R;
-  const oy = s.lpy + (Math.sin(t * 2.3) * 46 + Math.cos(t * 4.2) * 14 - 10) * R;
+  const R = s.mothAt ? 0.2 : (s.mothR ?? 1);
+  const cxm = s.mothAt ? s.mothAt.x : s.lpx, cym = s.mothAt ? s.mothAt.y : s.lpy;
+  const ox = cxm + (Math.cos(t * 1.7) * 70 + Math.sin(t * 3.1) * 26) * R;
+  const oy = cym + (Math.sin(t * 2.3) * 46 + Math.cos(t * 4.2) * 14 - 10) * R;
   const ax = (ox - m.x) * 3.2 - m.vx * 1.9, ay = (oy - m.y) * 3.2 - m.vy * 1.9;
   m.vx += ax * dt; m.vy += ay * dt;
-  if (Math.random() < dt * 0.8) { m.vx += (Math.random() - 0.5) * 240; m.vy += (Math.random() - 0.5) * 200; }
+  if (!s.mothAt && Math.random() < dt * 0.8) { m.vx += (Math.random() - 0.5) * 240; m.vy += (Math.random() - 0.5) * 200; }
   m.x += m.vx * dt; m.y += m.vy * dt;
   m.a = Math.atan2(m.vy, m.vx) * 0.25;
   m.flap += dt * (22 + Math.hypot(m.vx, m.vy) * 0.03);

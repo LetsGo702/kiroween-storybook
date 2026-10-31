@@ -147,6 +147,7 @@ export class SceneView {
       }
     }
     if (def.flat) e.classList.add('flat');
+    if (def.cls) e.classList.add(def.cls);
     if (def.smoke) (this.smokers ||= []).push(node);
     if (def.cast && top) {
       const c = el('div', 'cast', parent);

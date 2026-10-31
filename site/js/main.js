@@ -608,7 +608,7 @@ function frame(now) {
   st.prevTurn = tNow;
   st.prevI = i; st.prevP = p;
 
-  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
+  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), mothAt: mothLure(now, cur, curP), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
   monitor(dt, speed);
   requestAnimationFrame(frame);
 }
@@ -622,6 +622,16 @@ function hintState(now, i, p) {
   const phase = (idle % 6.5) / 2.6;
   const cs = parseFloat(curl.style.width) || 80;
   return { x: st.curlBox.x + cs * 0.55, y: st.curlBox.y + cs * 0.6, phase };
+}
+
+// the moth goes and sits by the first hidden line now and then, until you find it
+function mothLure(now, cur, p) {
+  if (cur !== 0 || p < 0.25 || p > 0.8 || !views[0] || !views[0].secrets) return null;
+  const sec = views[0].secrets[0];
+  if (!sec || sec.found) return null;
+  const r = st.glowRects.get(sec);
+  if (!r || (now / 1000) % 9 > 4) return null;
+  return { x: r.x + r.w * 0.35, y: r.y - 6 };
 }
 
 function trappedState() {
