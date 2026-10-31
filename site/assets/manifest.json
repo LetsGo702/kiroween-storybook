@@ -22,9 +22,9 @@
   ]
  },
  "totals": {
-  "desktopBytes": 10125382,
-  "phoneBytes": 3285000,
-  "layers": 84
+  "desktopBytes": 11166252,
+  "phoneBytes": 3646570,
+  "layers": 91
  },
  "layers": [
   {
@@ -2247,17 +2247,17 @@
    "hinge": "B",
    "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
    "pivot": [
-    0.5,
+    0.4987,
     0.9844
    ],
    "content": [
-    11,
+    72,
     10,
-    362,
+    239,
     620
    ],
-   "bytes": 57238,
-   "phoneBytes": 19718,
+   "bytes": 51248,
+   "phoneBytes": 17298,
    "note": "walk pose 2 (registered)"
   },
   {
@@ -2346,6 +2346,209 @@
    "bytes": 67618,
    "phoneBytes": 26352,
    "note": "red stitching around doorway"
+  },
+  {
+   "spread": "07",
+   "id": "07a",
+   "stem": "outside-wide",
+   "file": "07/outside-wide.webp",
+   "phone": "07/outside-wide@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": false,
+   "band": "D0",
+   "z": -28,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    2048,
+    1024
+   ],
+   "bytes": 427292,
+   "phoneBytes": 152548,
+   "note": "wide dawn street seen from inside"
+  },
+  {
+   "spread": "07",
+   "id": "07b",
+   "stem": "gate",
+   "file": "07/gate.webp",
+   "phone": "07/gate@phone.webp",
+   "width": 1536,
+   "height": 512,
+   "phoneWidth": 768,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4997,
+    0.9746
+   ],
+   "content": [
+    236,
+    13,
+    1063,
+    486
+   ],
+   "bytes": 173024,
+   "phoneBytes": 52598,
+   "note": "low crooked garden gate"
+  },
+  {
+   "spread": "07",
+   "id": "07c",
+   "stem": "nib-free",
+   "file": "07/nib-free.webp",
+   "phone": "07/nib-free@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.499,
+    0.9831
+   ],
+   "content": [
+    119,
+    13,
+    273,
+    742
+   ],
+   "bytes": 55316,
+   "phoneBytes": 18134,
+   "note": "Nib outside looking back, cloth coat"
+  },
+  {
+   "spread": "07",
+   "id": "07d",
+   "stem": "ground-shadow",
+   "file": "07/ground-shadow.webp",
+   "phone": "07/ground-shadow@phone.webp",
+   "width": 1024,
+   "height": 256,
+   "phoneWidth": 512,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "receiver",
+   "z": null,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    67,
+    6,
+    890,
+    244
+   ],
+   "bytes": 50858,
+   "phoneBytes": 17000,
+   "note": "Nib's dawn shadow"
+  },
+  {
+   "spread": "07",
+   "id": "07e",
+   "stem": "seam-loop",
+   "file": "07/seam-loop.webp",
+   "phone": "07/seam-loop@phone.webp",
+   "width": 1536,
+   "height": 1024,
+   "phoneWidth": 768,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "frame",
+   "z": null,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    157,
+    26,
+    1222,
+    972
+   ],
+   "bytes": 55312,
+   "phoneBytes": 22840,
+   "note": "red stitches outlining viewport doorway"
+  },
+  {
+   "spread": "07",
+   "id": "07f",
+   "stem": "gutter-remnant",
+   "file": "07/gutter-remnant.webp",
+   "phone": "07/gutter-remnant@phone.webp",
+   "width": 256,
+   "height": 1024,
+   "phoneWidth": 128,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    41,
+    6,
+    174,
+    1012
+   ],
+   "bytes": 57074,
+   "phoneBytes": 19592,
+   "note": "peeling strip of gutter + loose thread"
+  },
+  {
+   "spread": "08",
+   "id": "08a",
+   "stem": "street-ground",
+   "file": "08/street-ground.webp",
+   "phone": "08/street-ground@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.7522,
+    0.5737
+   ],
+   "content": [
+    1068,
+    151,
+    945,
+    873
+   ],
+   "bytes": 227984,
+   "phoneBytes": 81278,
+   "note": "quiet dawn street, path to central house"
   },
   {
    "spread": "08",
