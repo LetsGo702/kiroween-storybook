@@ -56,15 +56,24 @@ function inverse(x, y) {
   }
   return [u, v];
 }
-const U_MIN = -0.12, U_MAX = 1.1, V_MIN = 0.05, V_MAX = 1.18;
+let U_MIN = -0.6, U_MAX = 1.6, V_MIN = -0.6, V_MAX = 1.6;
+let VIEW = { vw: 1, vh: 1 }, PROSE_RECT = null;
 
-function inProse(u, v) { return u > PROSE.u0 && u < PROSE.u1 && v > PROSE.v0 && v < PROSE.v1; }
+// the prose box being read, in screen px (walkers route around it; flyers fade while crossing it)
+function inProseXY(x, y) { const r = PROSE_RECT; return !!r && x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10; }
+function inProse(u, v) { if (!C.quad) return false; const p = P(u, v); return inProseXY(p[0], p[1]); }
+// anywhere on screen: both pages, the desk around the book, the margins (flyers also high in the air)
 function pickTarget(c) {
-  for (let k = 0; k < 12; k++) {
-    const u = clamp(c.u + (Math.random() - 0.5) * 0.35, U_MIN + 0.03, U_MAX - 0.03), v = clamp(c.v + (Math.random() - 0.5) * 0.4, 0.3, V_MAX - 0.04);
-    if (!inProse(u, v)) return [u, v];
+  const fly = SPEC[c.kind].fly > 0, { vw, vh } = VIEW;
+  for (let k = 0; k < 16; k++) {
+    const x = 40 + Math.random() * (vw - 80), y = (fly ? 70 : vh * 0.3) + Math.random() * (vh - (fly ? 110 : vh * 0.3 + 30));
+    if (!fly && inProseXY(x, y)) continue;
+    // stay close-ish to where it is, so walks look purposeful
+    const here = C.quad ? P(c.u, c.v) : [x, y];
+    if (Math.hypot(x - here[0], y - here[1]) > Math.max(vw, vh) * 0.45 && k < 10) continue;
+    return inverse(x, y);
   }
-  return [0.75, 0.75];
+  return [c.u, c.v];
 }
 
 // ------------------------------------------------------------------ life cycle
@@ -79,8 +88,9 @@ function spawn(kind, u0, v0, now) {
 }
 
 // called each frame by the book: spread index, whether it is "alive" (fully pulled / settled open)
-export function update(now, dt, { spread, alive, open, play, mothAt, candle }) {
+export function update(now, dt, { spread, alive, open, play, mothAt, candle, vw, vh, prose }) {
   if (!C.cv) return;
+  VIEW = { vw: vw || VIEW.vw, vh: vh || VIEW.vh }; PROSE_RECT = prose || null;
   if (spread !== C.spread || !open) {
     if (C.list.length) ev('fold away ' + C.list.length);
     C.list = []; C.held = null; C.spread = spread; C.aliveSince = 0;
@@ -139,7 +149,7 @@ function step(c, now, dt, play, mothAt) {
   if (d < 0.01) { c.target = pickTarget(c); return; }
   const sp = s.speed * (c.kind === 'pumpkin' ? (Math.sin(c.phase) > 0 ? 1.6 : 0.2) : 1);
   let nu = c.u + (du / d) * sp * dt, nv = c.v + (dv / d) * sp * dt;
-  if (inProse(nu, nv) && !c.fly) { c.target = pickTarget(c); return; }
+  if (!c.fly && inProse(nu, nv) && !inProse(c.u, c.v)) { c.target = pickTarget(c); return; }
   c.dir = du >= 0 ? 1 : -1;
   c.moved += Math.hypot(nu - c.u, nv - c.v);
   c.u = clamp(nu, U_MIN, U_MAX); c.v = clamp(nv, V_MIN, V_MAX);
@@ -212,11 +222,12 @@ export function draw(now, vw, vh) {
   for (const c of sorted) {
     const s = screenOf(c);
     // keep it on screen whatever the camera does
-    if (!c.held && (s.gx < 8 || s.gx > vw - 8 || s.gy < 20 || s.gy > vh - 8)) { const [u, v] = inverse(clamp(s.gx, 30, vw - 30), clamp(s.gy, 60, vh - 20)); c.u = u; c.v = v; }
+    if (!c.held && (s.gx < 16 || s.gx > vw - 16 || s.gy - s.h < 4 || s.gy > vh - 6)) { const [u, v] = inverse(clamp(s.gx, 30, vw - 30), clamp(s.gy, s.h + 8, vh - 14)); c.u = u; c.v = v; c.target = pickTarget(c); }
     // shadow on the surface
     g.fillStyle = `rgba(20,12,18,${(0.35 * (1 - Math.min(1, c.z / 200))).toFixed(3)})`;
     g.beginPath(); g.ellipse(s.gx, s.gy, s.w * 0.42 * (1 - Math.min(0.5, c.z / 300)), s.h * 0.08, 0, 0, TAU); g.fill();
     g.save();
+    if (!c.held && inProseXY(s.x, s.y - s.h * 0.4)) g.globalAlpha = 0.35;
     g.translate(s.x, s.y);
     // held reactions: each kind wriggles in its own way; landing squashes
     const R = c.react, t = now / 1000;

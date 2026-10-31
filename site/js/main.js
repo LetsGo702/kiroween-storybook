@@ -854,7 +854,9 @@ function frame(now) {
       Crowd.setQuad({ tl: q('tl'), tr: q('tr'), bl: q('bl'), br: q('br') });
     }
     if (Hands.mode === 'carry') Crowd.move(Hands.x * st.vw, Hands.y * st.vh);
-    Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos() });
+    const pr = pages[0].getBoundingClientRect();
+    const prose = st.mode === 'wide' && pr.height > 4 ? { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom } : (st.mode === 'tall' ? { left: 0, top: st.vh - (st.panel || 0), right: st.vw, bottom: st.vh } : null);
+    Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos(), vw: st.vw, vh: st.vh, prose });
   }
   Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), mothAt: mothLure(now, cur, curP), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
   Crowd.draw(now, st.vw, st.vh);
