@@ -256,6 +256,7 @@ function computeFrames() {
   const vw = st.vw, vh = st.vh, saveRig = rig.style.transform, saveBook = book.style.transform;
   rig.style.transform = st.rigBase; book.style.transform = bookTransform(0, 0);
   const leafR = $('#leafR').getBoundingClientRect(), leafL = $('#leafL').getBoundingClientRect();
+  st.leafRbase = [leafR.left + leafR.width / 2, leafR.top + leafR.height / 2];
   let safe;
   if (st.mode === 'wide') safe = st.short ? { l: 8, r: vw - 58, t: 6, b: vh - 40 } : { l: vw * 0.03, r: vw * 0.97, t: vh * 0.04, b: vh - 58 };
   else if (st.mode === 'side') safe = { l: st.panelW + 14, r: vw - 64, t: 10, b: vh - 34 };
@@ -622,6 +623,7 @@ function frame(now) {
   st.frame++;
   runTween(now);
   const ir = Intro.update(now, Audio);
+  st.introCam = ir;
   if (ir) html.style.setProperty('--introCopy', ir.copy.toFixed(3));
   maybeSelfTurn(now);
 
@@ -686,7 +688,17 @@ function frame(now) {
   const ck = st.cam ? 2.6 : 1e9;
   st.cam = st.cam || { z: fz, ox: fox, oy: foy };
   st.cam.z = smooth(st.cam.z, fz, dt, ck); st.cam.ox = smooth(st.cam.ox, fox, dt, ck); st.cam.oy = smooth(st.cam.oy, foy, dt, ck);
-  const camPre = `translate(${st.cam.ox.toFixed(1)}px, ${st.cam.oy.toFixed(1)}px) scale(${st.cam.z.toFixed(4)}) `;
+  let camPre = `translate(${st.cam.ox.toFixed(1)}px, ${st.cam.oy.toFixed(1)}px) scale(${st.cam.z.toFixed(4)}) `;
+  // the intro's slow push-in on the book, and its jolts
+  if (st.introCam) {
+    const ic = st.introCam;
+    // pivot on the closed book (it lies on the right leaf): its centre in camera space, then while it is
+    // closed, slide it to the middle of the screen
+    const lb = st.leafRbase || [st.vw / 2, st.vh / 2];
+    const hx = st.cam.ox + st.cam.z * lb[0], hy = st.cam.oy + st.cam.z * lb[1];
+    const cx = (st.vw / 2 - hx) * ic.cen, cy = (st.vh * 0.56 - hy) * ic.cen;
+    camPre = `translate(${(ic.shake[0] + cx).toFixed(1)}px, ${(ic.shake[1] + cy).toFixed(1)}px) translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px) scale(${ic.zoom.toFixed(4)}) translate(${(-hx).toFixed(1)}px, ${(-hy).toFixed(1)}px) ` + camPre;
+  }
   let rigX = '';
   if (endZ !== 1) rigX = ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
   else if (zs !== 1) rigX = ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)`;
