@@ -22,9 +22,9 @@
   ]
  },
  "totals": {
-  "desktopBytes": 10966006,
-  "phoneBytes": 3569740,
-  "layers": 91
+  "desktopBytes": 11112542,
+  "phoneBytes": 3617854,
+  "layers": 95
  },
  "layers": [
   {
@@ -345,6 +345,64 @@
    "bytes": 37848,
    "phoneBytes": 12314,
    "note": "plum ribbon skin for narration range"
+  },
+  {
+   "spread": "shared",
+   "id": "G05b",
+   "stem": "card-back-2",
+   "file": "shared/card-back-2.webp",
+   "phone": "shared/card-back-2@phone.webp",
+   "width": 512,
+   "height": 512,
+   "phoneWidth": 256,
+   "phoneHeight": 256,
+   "alpha": false,
+   "band": "surface",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    512,
+    512
+   ],
+   "bytes": 29088,
+   "phoneBytes": 4854,
+   "note": "reverse stock with fold creases; mask to door/shutter/wall/rib silhouettes"
+  },
+  {
+   "spread": "shared",
+   "id": "G13",
+   "stem": "moths",
+   "file": "shared/moths.webp",
+   "phone": "shared/moths@phone.webp",
+   "width": 512,
+   "height": 128,
+   "phoneWidth": 256,
+   "phoneHeight": 64,
+   "alpha": true,
+   "band": "D6",
+   "z": 150,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.498,
+    0.5
+   ],
+   "content": [
+    12,
+    6,
+    486,
+    116
+   ],
+   "bytes": 26592,
+   "phoneBytes": 10838,
+   "note": "moth sheet: 4 frames of 128x128 left to right (open, half up, up, half down)"
   },
   {
    "spread": "shared",
@@ -1067,8 +1125,8 @@
     350,
     742
    ],
-   "bytes": 35194,
-   "phoneBytes": 14194,
+   "bytes": 37242,
+   "phoneBytes": 15100,
    "note": "blank reverse of house-A"
   },
   {
@@ -1096,8 +1154,8 @@
     420,
     742
    ],
-   "bytes": 42714,
-   "phoneBytes": 16316,
+   "bytes": 45500,
+   "phoneBytes": 17812,
    "note": "blank reverse of house-B"
   },
   {
@@ -1125,8 +1183,8 @@
     360,
     742
    ],
-   "bytes": 37894,
-   "phoneBytes": 15302,
+   "bytes": 39954,
+   "phoneBytes": 16582,
    "note": "blank reverse of house-C"
   },
   {
@@ -2436,6 +2494,35 @@
   },
   {
    "spread": "07",
+   "id": "07c-back",
+   "stem": "nib-back",
+   "file": "07/nib-back.webp",
+   "phone": "07/nib-back@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9831
+   ],
+   "content": [
+    82,
+    13,
+    348,
+    742
+   ],
+   "bytes": 66312,
+   "phoneBytes": 21772,
+   "note": "Nib from behind, registered to nib-free (same content box); swap/crossfade UNMIRRORED - tear and bag sides already match the front image"
+  },
+  {
+   "spread": "07",
    "id": "07d",
    "stem": "ground-shadow",
    "file": "07/ground-shadow.webp",
@@ -2636,6 +2723,35 @@
    "bytes": 59682,
    "phoneBytes": 21048,
    "note": "miniature gate, one open slat"
+  },
+  {
+   "spread": "08",
+   "id": "08f",
+   "stem": "reader-silhouette",
+   "file": "08/reader-silhouette.webp",
+   "phone": "08/reader-silhouette@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    32,
+    244,
+    192
+   ],
+   "bytes": 17650,
+   "phoneBytes": 6968,
+   "note": "generic silhouette, palms on the window glass (optional)"
   },
   {
    "spread": "08",

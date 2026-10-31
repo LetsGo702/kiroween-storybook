@@ -21,6 +21,8 @@ SPREADS = {
         ("G09", "paper-flecks", 256, 256, "cut", "D6", "none", "six fibre scraps"),
         ("G10", "ribbon-sound", 128, 768, "cut", "overlay", "none", "teal ribbon skin for sound range"),
         ("G11", "ribbon-voice", 128, 768, "cut", "overlay", "none", "plum ribbon skin for narration range"),
+        ("G05b", "card-back-2", 512, 512, "opaque", "surface", "none", "reverse stock with fold creases; mask to door/shutter/wall/rib silhouettes"),
+        ("G13", "moths", 512, 128, "derived", "D6", "none", "moth sheet: 4 frames of 128x128 left to right (open, half up, up, half down)"),
         ("G12", "title-lettering", 1536, 640, "print", "text", "flat", "THE LAST HOUSE / ON THE PAGE lettering"),
     ],
     "01": [
@@ -99,6 +101,7 @@ SPREADS = {
         ("07a", "outside-wide", 2048, 1024, "opaque", "D0", "flat", "wide dawn street seen from inside"),
         ("07b", "gate", 1536, 512, "cut", "D2", "B", "low crooked garden gate"),
         ("07c", "nib-free", 512, 768, "cut", "D3", "B", "Nib outside looking back, cloth coat"),
+        ("07c-back", "nib-back", 512, 768, "derived", "D3", "B", "Nib from behind, registered to nib-free (same content box); swap/crossfade UNMIRRORED - tear and bag sides already match the front image"),
         ("07d", "ground-shadow", 1024, 256, "print", "receiver", "flat", "Nib's dawn shadow"),
         ("07e", "seam-loop", 1536, 1024, "print", "frame", "flat", "red stitches outlining viewport doorway"),
         ("07f", "gutter-remnant", 256, 1024, "cut", "D1", "flat", "peeling strip of gutter + loose thread"),
@@ -108,6 +111,7 @@ SPREADS = {
         ("08b", "neighbors", 1536, 768, "cut", "D2", "B", "two neighbouring houses + bare tree"),
         ("08c", "child", 256, 512, "cut", "D4", "B", "new trick-or-treater silhouette, cat-ear hood"),
         ("08d", "gate", 768, 384, "cut", "D5", "B", "miniature gate, one open slat"),
+        ("08f", "reader-silhouette", 256, 256, "cut", "D4", "flat", "generic silhouette, palms on the window glass (optional)"),
         ("08e", "binding-tail", 1024, 256, "print", "D6", "flat", "red stitch into loose binding thread"),
     ],
 }
