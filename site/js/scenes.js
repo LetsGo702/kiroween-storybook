@@ -129,20 +129,20 @@ const s03 = {
 };
 
 // ----------------------------------------------------------------- 04 stairs / ribs (hero)
-const STEPS = 7, RISE = 54, DEPTH = 62, STAIR_W = 300;
+const STEPS = 7, RISE = 48, DEPTH = 58, STAIR_W = 280;
 function stairChain() {
   // nested riser > tread > riser ... each child hinged on its parent's top edge
   let child = null;
   for (let i = STEPS - 1; i >= 0; i--) {
     const k = i;
     const tread = {
-      id: 'tread' + k, a: '04c', ph: ['tread'], x: 0, y: -DEPTH, w: STAIR_W, h: DEPTH, hinge: 'B', noShade: false,
+      id: 'tread' + k, a: '04c', ph: ['tread'], x: 0, y: -DEPTH, w: STAIR_W, h: DEPTH, hinge: 'B', fitArt: false,
       anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, 80, 0) }),
       children: child ? [child] : [],
       stitch: k,
     };
     const riser = {
-      id: 'riser' + k, a: '04d', ph: ['tread', { riser: true }], x: 0, y: k === 0 ? 0 : -RISE, w: STAIR_W, h: RISE, hinge: 'B',
+      id: 'riser' + k, a: '04d', ph: ['tread', { riser: true }], x: 0, y: k === 0 ? 0 : -RISE, w: STAIR_W, h: RISE, hinge: 'B', fitArt: false,
       anim: (s) => ({ rx: fold(s.p, 0.14 + k * 0.035, 0.3 + k * 0.035, -80, 0) }),
       children: [tread],
     };
@@ -164,23 +164,27 @@ function fan(side) {
   const sign = side === 'L' ? -1 : 1;
   const angles = [12, 28, 44, 60, 76];
   return {
-    id: 'fan' + side, group: true, x: side === 'L' ? 230 : 694, y: 330, w: 100, h: 520, band: 5, contact: true,
+    id: 'fan' + side, group: true, x: side === 'L' ? 250 : 674, y: 340, w: 100, h: 520, band: 5, contact: true,
     anim: stand(0.22, 0.46, -78),
-    children: angles.map((ang, i) => ({
-      id: 'rib' + side + (i + 1), a: '04' + (side === 'L' ? 'e' : 'f') + '-' + side + (i + 1),
-      ph: ['rib', { k: i }], back: ['ribBack'], x: 0, y: 40 - i * 26, w: 100, h: 480 + i * 26, origin: '50% 96%', z: i * 1.5,
+    children: angles.map((ang, i) => {
+      const C = [[257, 703], [253, 803], [303, 904], [306, 1004], [280, 1014]][i];
+      const h = C[1] * 0.56, w = C[0] * 0.56;
+      return {
+      id: 'rib' + side + (i + 1), a: '04/rib-' + side + (i + 1),
+      ph: ['rib', { k: i }], back: ['ribBack'], x: 50 - w / 2, y: 520 - h, w, h, origin: '50% 97%', z: i * 1.5, fitArt: false,
       anim: (s) => {
         const open = ease(seg(s.p, 0.3 + i * 0.03, 0.56 + i * 0.02));
         // blades breathe a hair with the heart once fully open
         const br = seg(s.p, 0.56, 0.82) > 0 ? S(s.t * 1.05 - i * 0.3) * 1.2 * seg(s.p, 0.56, 0.62) : 0;
-        return { rz: sign * (ang * open + br), ry: sign * -24 * open };
+        return { rz: sign * (ang * open * 0.62 + br), ry: sign * -28 * open };
       },
-    })),
+    }; }),
   };
 }
 const s04 = {
   id: '04',
   ground: { a: '04a', tint: '#201D25' },
+  slip: 0.94,
   len: 2.7,
   pieces: [
     { id: 'tall', a: '04b', ph: ['tallBack'], x: 60, y: 0, w: 900, h: 560, band: 2, anim: stand(0.1, 0.34, -80), cast: true },
@@ -208,12 +212,12 @@ const s05 = {
     { id: 'mid', a: '05c', ph: ['portraits', { n: 2 }], x: 40, y: 300, w: 470, h: 350, band: 3, anim: stand(0.16, 0.38, -82), cast: true, contact: true },
     { id: 'front', a: '05d', ph: ['portraits', { n: 2 }], x: 560, y: 380, w: 440, h: 330, band: 4, anim: stand(0.22, 0.44, -82), cast: true, contact: true },
     {
-      id: 'eighth', a: '05e', ph: ['oval'], x: 360, y: 520, w: 290, h: 400, band: 5, contact: true, cast: true,
+      id: 'eighth', a: '05e', ph: ['oval'], x: 330, y: 420, w: 340, h: 506, fitArt: false, band: 5, contact: true, cast: true,
       anim: (s) => ({ rx: fold(s.p, 0.46, 0.6, -96, 3) }),
       children: [
-        { id: 'shL', a: '05f', ph: ['shutter'], back: ['card'], x: 80, y: 70, w: 66, h: 210, hinge: 'L', z: -1,
+        { id: 'shL', a: '05f', ph: ['shutter'], back: ['card'], x: 62, y: 96, w: 108, h: 200, hinge: 'L', z: -1, fitArt: false,
           anim: (s) => ({ ry: -(14 + 60 * clamp(-s.lx) * seg(s.p, 0.55, 0.6) + 70 * ease(seg(s.p, 0.64, 0.74))) }) },
-        { id: 'shR', a: '05g', ph: ['shutter'], back: ['card'], x: 144, y: 70, w: 66, h: 210, hinge: 'R', z: -1,
+        { id: 'shR', a: '05g', ph: ['shutter'], back: ['card'], x: 170, y: 90, w: 108, h: 212, hinge: 'R', z: -1, fitArt: false,
           anim: (s) => ({ ry: 14 + 60 * clamp(s.lx) * seg(s.p, 0.55, 0.6) + 70 * ease(seg(s.p, 0.64, 0.74)) }) },
       ],
     },

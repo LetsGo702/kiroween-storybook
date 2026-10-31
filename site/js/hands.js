@@ -24,7 +24,13 @@ let video, landmarker, raf = 0, lastDetect = 0, smoothLm = null, pinchStart = nu
 function emit(name, arg) { (H.listeners[name] || []).forEach((f) => f(arg)); }
 export function on(name, f) { (H.listeners[name] ||= []).push(f); }
 
-export const available = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false;
+export const available = () => {
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || window.isSecureContext === false) return false;
+  // inside a frame that may not use the camera (e.g. a sandboxed preview), don't invite the reader at all
+  const pol = document.permissionsPolicy || document.featurePolicy;
+  try { if (pol && pol.allowsFeature && !pol.allowsFeature('camera')) return false; } catch (e) { /* unknown policy: try */ }
+  return true;
+};
 
 export async function start({ phone = false } = {}) {
   if (H.status === 'loading' || H.status === 'on') return;

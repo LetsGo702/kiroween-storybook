@@ -178,7 +178,7 @@ html.tall #copy .title { font-size: 1.9em; }
 .ribbon.heard .ribbon-note { opacity: 0; }
 html.tall .ribbon { right: 12px; }
 html.tall .ribbon input { height: 104px; }
-html.tall .ribbon-note { top: 110px; width: 104px; font-size: 13px; }
+html.tall .ribbon-note { top: 6px; right: 44px; width: 120px; font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
 
 /* ------------------------------------------------------------------ scroll story + colophon */
 #story { position: relative; z-index: 1; pointer-events: none; }

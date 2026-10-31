@@ -478,7 +478,7 @@ function frame(now) {
     if (turnIdx >= 0) {
       const vt = views[turnIdx];
       const ps = reduced ? 0.8 : p;
-      vt.root.style.transform = `translateZ(2px) rotateY(${(-180 * rot).toFixed(2)}deg)`;
+      vt.root.style.transform = `translateZ(${(14 * (1 - rot) + 2).toFixed(1)}px) rotateY(${(-180 * rot).toFixed(2)}deg)`;
       vt.update({ ...s, p: ps, k: 1 - collapse });
       vt.updateGlow({ ...s, k: 1 - collapse }, st.glowRects);
       vt.turnShade.style.opacity = (Math.sin(rot * Math.PI) * 0.9).toFixed(3);
