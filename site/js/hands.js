@@ -138,11 +138,11 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
   const P = (i) => [clamp01((L[i].x - 0.15) / 0.7) * vw, clamp01((L[i].y - 0.12) / 0.66) * vh];
   const wob = (i, k) => Math.sin(t * 9 + i * 1.7 + k) * 1.4;
   g.save();
-  g.globalAlpha = 0.78 * alpha;
+  g.globalAlpha = 0.5 * alpha;
   g.lineCap = 'round'; g.lineJoin = 'round';
   const scale = Math.max(0.6, Math.min(1.6, Math.hypot(P(0)[0] - P(9)[0], P(0)[1] - P(9)[1]) / 120));
   // cream paper underlay, then soot ink, like a cut-paper hand puppet
-  for (const [w, col] of [[16 * scale, 'rgba(233,217,181,.55)'], [5.5 * scale, 'rgba(32,29,37,.92)']]) {
+  for (const [w, col] of [[9 * scale, 'rgba(233,217,181,.45)'], [3 * scale, 'rgba(32,29,37,.9)']]) {
     g.strokeStyle = col; g.lineWidth = w;
     g.beginPath();
     CONNECT.forEach(([a, b], k) => {
@@ -157,6 +157,14 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
     const [x, y] = P(i);
     g.fillStyle = i === 8 ? 'rgba(255,200,110,.95)' : 'rgba(231,161,63,.6)';
     g.beginPath(); g.arc(x, y, (i === 8 ? 6 : 3.5) * scale, 0, 6.283); g.fill();
+  }
+  // pinch acquisition: an ink ring closes as thumb and finger meet
+  {
+    const A = P(4), B = P(8), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+    g.globalAlpha = 0.9 * alpha;
+    g.strokeStyle = H.pinch ? '#B64037' : 'rgba(233,217,181,.8)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(mx, my, 22 * scale, -Math.PI / 2, -Math.PI / 2 + 6.283 * Math.max(0.08, H.pinchAmt)); g.stroke();
+    g.globalAlpha = 0.5 * alpha;
   }
   if (H.pinch || H.pinchAmt > 0.5) {
     const A = P(4), B = P(8);

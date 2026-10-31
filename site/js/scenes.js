@@ -190,9 +190,9 @@ const s04 = {
   slip: 0.94,
   len: 2.7,
   pieces: [
-    { id: 'secret', secret: 'a heart needs a body', x: 620, y: 940, w: 440, h: 50, band: 1, z: 0.8, rot: -6 },
+    { id: 'secret', secret: 'a heart needs a body', x: 520, y: 940, w: 440, h: 50, band: 1, z: 0.8, rot: -6 },
     { id: 'tall', a: '04b', ph: ['tallBack'], x: 60, y: 0, w: 900, h: 560, band: 2, anim: stand(0.1, 0.34, -80), cast: true },
-    { id: 'chimney', a: '04i', ph: ['chimney'], x: 760, y: 40, w: 180, h: 230, band: 5,
+    { id: 'chimney', a: '04i', ph: ['chimney'], x: 760, y: 40, w: 180, h: 230, band: 5, smoke: true,
       anim: (s) => ({ rx: fold(s.p, 0.5, 0.62, -84), sy: 1 + 0.04 * S(s.t * 0.9) * seg(s.p, 0.62, 0.7) }) },
     fan('L'), fan('R'),
     { id: 'stairs', group: true, x: 512 - STAIR_W / 2, y: 900, w: STAIR_W, h: 1, band: 4, contact: true,

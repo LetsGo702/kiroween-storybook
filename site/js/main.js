@@ -17,6 +17,7 @@ const html = document.documentElement;
 const stage = $('#stage'), rig = $('#rig'), book = $('#book'), scenesEl = $('#scenes');
 const copyEl = $('#copy'), pages = [...copyEl.querySelectorAll('.page')];
 const marginEl = $('#margin');
+const curlBack = $('#curlBack');
 const curl = $('#curl'), curlPaper = $('.curl-paper'), lightEl = $('#light');
 const enc = $('#enclosure'), sweep = $('#sweep'), turnShadow = $('#turnShadow');
 const groundL = $('.groundL'), dust = $('#dust');
@@ -84,6 +85,7 @@ function copyHTML(i, mode) {
 function marginHTML(i) {
   const s = STORY[i];
   let h = s.margin ? `<p>${s.margin}</p>` : '';
+  if (i === 7) h += `<p class="cam">${st.found ? `You read ${st.found} of 7 lines written in the dark.` : 'Some lines are only written in the dark. Hold your light closer.'}</p>`;
   if (i === 0 && HandsMod.available()) h += `<p class="cam">${camLine()}</p>`;
   return h;
 }
@@ -105,6 +107,7 @@ function buildScenes() {
     if (def.enclosure) { views.push(null); return; }
     const v = new SceneView(def, i, { tier: st.tier });
     v.root.hidden = true;
+    v.onFound = (g, r) => secretFound(r);
     scenesEl.appendChild(v.root);
     views.push(v);
   });
@@ -117,6 +120,14 @@ function buildScenes() {
   });
 }
 const nextBook = (i) => (i >= 7 ? null : i === 5 ? 7 : i === 6 ? 7 : i + 1);
+
+function secretFound(r) {
+  st.found = (st.found || 0) + 1;
+  Audio.play('thread');
+  Fx.bloom(r.x + r.w / 2, r.y + r.h / 2, [182, 64, 55], 0.8);
+  Fx.crawl(r.x + r.w, r.y + r.h / 2, 3, 0);
+  st.copyKey = '';
+}
 
 // ------------------------------------------------------------------ enclosure setup
 function setupEnclosure() {
@@ -207,6 +218,10 @@ function measure() {
   if (st.mode === 'wide') marginEl.style.cssText = `right:${(st.vw - st.curlBox.x + 10).toFixed(0)}px;top:${(rc.bottom + 6).toFixed(0)}px;`;
   else marginEl.style.cssText = `right:${(cs + 14)}px;top:${(st.curlBox.y + cs - 44).toFixed(0)}px;`;
   curl.style.top = st.curlBox.y + 'px';
+  const rl = $('.probe-back').getBoundingClientRect();
+  curlBack.style.width = curlBack.style.height = cs + 'px';
+  curlBack.style.left = (st.mode === 'tall' ? 4 : rl.left - 4) + 'px';
+  curlBack.style.top = (st.mode === 'tall' ? st.curlBox.y : rl.bottom - cs + 2) + 'px';
   st.copyKey = '';
   st.glowDirty = true;
 }
@@ -308,7 +323,19 @@ function initInput() {
     const d = (st.curlDrag.x - e.clientX) + (st.curlDrag.y - e.clientY) * 0.6;
     scrollTo(0, st.curlDrag.s + d * 2);
   });
-  const cend = () => { st.curlDrag = null; st.lastScrollT = performance.now(); };
+  const cend = (e) => {
+    if (st.curlDrag && e && e.type === 'pointerup' && Math.hypot(e.clientX - st.curlDrag.x, e.clientY - st.curlDrag.y) < 6) turnBy(1);
+    st.curlDrag = null; st.lastScrollT = performance.now();
+  };
+  // the left corner turns back
+  curlBack.addEventListener('pointerdown', (e) => { e.stopPropagation(); cancelTween(); curlBack.setPointerCapture(e.pointerId); st.backDrag = { x: e.clientX, y: e.clientY, s: scrollY }; });
+  curlBack.addEventListener('pointermove', (e) => { if (!st.backDrag) return; const d = (e.clientX - st.backDrag.x) + (st.backDrag.y - e.clientY) * 0.3; scrollTo(0, st.backDrag.s - d * 2); });
+  const bend = (e) => {
+    if (st.backDrag && e.type === 'pointerup' && Math.hypot(e.clientX - st.backDrag.x, e.clientY - st.backDrag.y) < 6) turnBy(-1);
+    st.backDrag = null; st.lastScrollT = performance.now();
+  };
+  curlBack.addEventListener('pointerup', bend);
+  curlBack.addEventListener('pointercancel', bend);
   curl.addEventListener('pointerup', cend);
   curl.addEventListener('pointercancel', cend);
 
@@ -474,7 +501,7 @@ function frame(now) {
 
   st.pop = smooth(st.pop || 0, Hands.present ? Hands.pop : 0, dt, Hands.pop > st.pop ? 10 : 3.5);
   const popP = st.pop > 0.01 && !reduced ? Math.max(curP, Math.min(0.62, st.pop * 0.62)) : curP;
-  const s = { pop: st.pop, p: reduced ? Math.max(curP, 0.8) : popP, lx: reduced ? 0 : st.lx, ly: reduced ? 0 : st.ly, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
+  const s = { dt, pop: st.pop, p: reduced ? Math.max(curP, 0.8) : popP, lx: reduced ? 0 : st.lx, ly: reduced ? 0 : st.ly, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
   if (bookOn) {
     const vc = views[cur];
     if (vc) {
@@ -518,6 +545,9 @@ function frame(now) {
   curlPaper.style.transform = `scale(${(0.55 + lift * 0.9).toFixed(3)})`;
   curl.style.opacity = turning || inHouse || i === 7 ? 0 : 1;
   curl.style.pointerEvents = turning || i === 7 ? 'none' : 'auto';
+  const backOn = !turning && !inHouse && (i > 0 || p > 0.2);
+  curlBack.style.opacity = backOn ? 0.85 : 0;
+  curlBack.style.pointerEvents = backOn ? 'auto' : 'none';
 
   // knocks: idle knocking on the title, the ending knocks back
   updateKnocks(now, dt);
@@ -545,7 +575,7 @@ function frame(now) {
   st.prevTurn = tNow;
   st.prevI = i; st.prevP = p;
 
-  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p) });
+  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
   monitor(dt, speed);
   requestAnimationFrame(frame);
 }
@@ -561,9 +591,14 @@ function hintState(now, i, p) {
   return { x: st.curlBox.x + cs * 0.55, y: st.curlBox.y + cs * 0.6, phase };
 }
 
+function smokeSources(v, p) {
+  if (!v || !v.smokers || p < 0.55) return null;
+  return v.smokers.map((n) => st.glowRects.get(n)).filter(Boolean).map((r) => ({ x: r.x + r.w * 0.5, y: r.y + r.h * 0.12 }));
+}
+
 function measureGlows(v) {
   st.glowRects = new Map();
-  for (const g of [...v.glows, ...(v.secrets || [])]) {
+  for (const g of [...v.glows, ...(v.secrets || []), ...(v.smokers || [])]) {
     const r = g.el.getBoundingClientRect();
     st.glowRects.set(g, { x: r.left, y: r.top, w: r.width, h: r.height });
   }

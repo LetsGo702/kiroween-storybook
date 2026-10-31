@@ -45,6 +45,7 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 .groundL { position: absolute; inset: 0; mix-blend-mode: multiply; background-size: 2048px 1024px; background-position: 0 0; background-repeat: no-repeat; border-radius: inherit; }
 .probe { position: absolute; left: 140px; top: 250px; width: 700px; height: 660px; }
 .probe-title { position: absolute; left: 140px; top: 90px; width: 720px; height: 280px; }
+.probe-back { position: absolute; left: 0; bottom: 0; width: 160px; height: 160px; }
 .probe-gutter { position: absolute; left: 0; bottom: 30px; width: 2px; height: 2px; }
 .probe-corner { position: absolute; right: 0; bottom: 0; width: 160px; height: 160px; }
 #gutter { left: 964px; top: 0; width: 120px; height: 1024px; transform: translateZ(0.6px); pointer-events: none;
@@ -70,6 +71,7 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 .piece.glow { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), #fff3c4 0%, #ffcf6a 22%, #e7a13f 48%, rgba(180,90,30,.0) 78%); background-size: 160% 160%; background-position: 50% 50%; border-radius: 6px; box-shadow: 0 0 40px 12px rgba(231,161,63,.35); }
 .piece .halo { position: absolute; left: -60%; top: -50%; width: 220%; height: 200%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,200,110,.75), rgba(231,161,63,.25) 55%, transparent); opacity: 0; transform: translateZ(-2px); }
 .piece.secret { font: italic 50px/1.1 'Fell', Georgia, serif; color: #7a1f18; white-space: nowrap; opacity: 0; transform-origin: 0 50%; rotate: var(--rot); pointer-events: none; text-shadow: 0 0 1px rgba(122,31,24,.6); }
+.piece.secret.found::before { content: '¹6'; color: #B64037; margin-right: .35em; font-style: normal; font-size: .7em; }
 .piece.arms svg { width: 100%; height: 100%; display: block; }
 .cast { position: absolute; transform-origin: 50% 100%; opacity: 0; pointer-events: none; }
 .cast img.art { position: absolute; max-width: none; filter: brightness(0) blur(7px); }
@@ -119,7 +121,7 @@ html.wide #copy.card .page { mix-blend-mode: normal; }
 /* phone: cream leaf below the theatre */
 html.tall #copy { left: 0; right: 0; bottom: 0; height: var(--panel, 42svh); padding: 18px max(18px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   font-size: 18.5px; line-height: 1.5; background: var(--paper); background-size: 512px 512px; box-shadow: 0 -18px 30px rgba(0,0,0,.55); overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 26px), transparent); }
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
 html.tall #copy::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 10px; background: linear-gradient(180deg, rgba(0,0,0,.3), transparent); }
 html.tall #copy .page { left: 18px; right: 18px; top: 18px; bottom: auto; }
 html.tall #copy .title { font-size: 1.9em; }
@@ -163,6 +165,10 @@ html.tall #copy .title { font-size: 1.9em; }
 /* page corner: drag it to turn */
 #curl { position: fixed; z-index: 6; width: 86px; height: 86px; cursor: grab; touch-action: none; }
 #curl:active { cursor: grabbing; }
+#curlBack { position: fixed; z-index: 6; cursor: w-resize; touch-action: none; opacity: 0; transition: opacity .4s; }
+#curlBack .curl-paper { position: absolute; left: 0; bottom: 0; width: 70%; height: 70%; transform-origin: 0 100%;
+  background: linear-gradient(225deg, transparent 49%, rgba(0,0,0,.25) 50%, #efe1bf 51%, #d8c49a 70%, #b9a27a 100%); border-radius: 0 0 0 6px; filter: drop-shadow(4px -4px 6px rgba(0,0,0,.35)); }
+#curlBack:hover .curl-paper { width: 85%; height: 85%; }
 #curl .curl-paper { position: absolute; right: 0; bottom: 0; width: 100%; height: 100%; transform-origin: 100% 100%;
   background: linear-gradient(135deg, transparent 49%, rgba(0,0,0,.25) 50%, #efe1bf 51%, #d8c49a 70%, #b9a27a 100%); border-radius: 0 0 6px 0; filter: drop-shadow(-4px -4px 6px rgba(0,0,0,.35)); }
 

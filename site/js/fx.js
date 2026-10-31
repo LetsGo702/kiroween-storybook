@@ -216,6 +216,36 @@ function drawHint(h) {
   g.restore();
 }
 
+// smoke drawn as graphite: each puff is a curl being sketched upward, hatched, then rubbed out
+const puffs = [];
+function drawSmoke(dt, src, t) {
+  if (src) for (const p of src) {
+    if (Math.random() < dt * 1.3 && puffs.length < 14) puffs.push({ x: p.x, y: p.y, t: 0, life: 3.2 + Math.random(), seed: Math.random() * 10, w: 0.6 + Math.random() * 0.8 });
+  }
+  g.save();
+  g.lineCap = 'round';
+  for (let i = puffs.length - 1; i >= 0; i--) {
+    const q = puffs[i];
+    q.t += dt;
+    if (q.t > q.life) { puffs.splice(i, 1); continue; }
+    const drawn = Math.min(1, q.t / 1.2), fade = 1 - Math.max(0, (q.t - 1.6) / (q.life - 1.6));
+    const N = 26, upto = Math.max(2, Math.floor(N * drawn));
+    for (let k = 0; k < 3; k++) {
+      g.strokeStyle = `rgba(222,212,192,${(0.5 * fade * (1 - k * 0.25)).toFixed(3)})`;
+      g.lineWidth = q.w * (1.6 - k * 0.4);
+      g.beginPath();
+      for (let j = 0; j < upto; j++) {
+        const u = j / N;
+        const x = q.x + Math.sin(u * 7 + q.seed + t * 0.6) * (8 + u * 46) + k * 2.5 + u * 20;
+        const y = q.y - u * 170 - q.t * 14;
+        j ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+  g.restore();
+}
+
 export function frame(dt, s) {
   if (!cv) return;
   if (W !== s.vw || H !== s.vh) resize(s.vw, s.vh);
@@ -227,5 +257,6 @@ export function frame(dt, s) {
   if (!s.low) drawEmbers(dt, s);
   if (s.moth) drawMoth(dt, s);
   if (s.hint) drawHint(s.hint);
+  drawSmoke(dt, s.smoke, s.t);
   drawGhost(g, W, H, s.t);
 }

@@ -133,6 +133,7 @@ export class SceneView {
       }
     }
     if (def.flat) e.classList.add('flat');
+    if (def.smoke) (this.smokers ||= []).push(node);
     if (def.cast && top) {
       const c = el('div', 'cast', parent);
       c.style.left = x + 'px'; c.style.top = y + 'px'; c.style.width = w + 'px'; c.style.height = h + 'px';
@@ -292,7 +293,12 @@ export class SceneView {
       if (!r) continue;
       const dx = s.lpx - (r.x + r.w / 2), dy = s.lpy - (r.y + r.h / 2);
       const near = clamp(1.2 - Math.hypot(dx * 0.7, dy) / (s.vw * 0.16));
-      const v = near * near * (s.k > 0.5 ? 1 : 0) * (s.p > 0.1 ? 1 : 0);
+      let v = near * near * (s.k > 0.5 ? 1 : 0) * (s.p > 0.1 ? 1 : 0);
+      if (!g.found) {
+        g.dwell = v > 0.7 ? (g.dwell || 0) + (s.dt || 0.016) : 0;
+        if (g.dwell > 0.55) { g.found = true; g.el.classList.add('found'); this.onFound && this.onFound(g, r); }
+      }
+      if (g.found) v = Math.max(v, 0.82 * (s.k > 0.5 ? 1 : 0));
       g.el.style.opacity = (v * 0.92).toFixed(3);
       g.el.style.filter = v > 0.02 ? `blur(${((1 - v) * 2.4).toFixed(2)}px)` : 'none';
     }
