@@ -509,22 +509,22 @@
   "t-hand-up": {
    "kind": "tutorial",
    "spread": "tutorial",
-   "text": "Hold your hand up above your phone. Palm open. Let me see it.",
+   "text": "Place your phone on a flat surface. Then hold your hand above the camera. Let me see it.",
    "takes": [
     {
      "file": "voice/t-hand-up.mp3",
-     "duration": 4.14
+     "duration": 5.66
     }
    ]
   },
   "t-hand-up-pc": {
    "kind": "tutorial",
    "spread": "tutorial",
-   "text": "Hold your hand up in front of the screen. Palm open. Let me see it.",
+   "text": "Hold your hand up in front of the camera. Palm open. Let me see it.",
    "takes": [
     {
      "file": "voice/t-hand-up-pc.mp3",
-     "duration": 4.48
+     "duration": 4.3
     }
    ]
   },
@@ -1065,5 +1065,5 @@
    ]
   }
  },
- "bytes": 6999624
+ "bytes": 7008751
 }
