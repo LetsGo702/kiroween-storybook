@@ -234,9 +234,9 @@ const s06 = {
   ground: { a: '06a', tint: '#201D25' },
   len: 2.5,
   pieces: [
-    { id: 'outside', a: '06b', ph: ['outside'], x: 300, y: 260, w: 420, h: 420, band: 0, flat: true, z: -2, anim: (s) => ({ o: 0.4 + 0.6 * seg(s.p, 0.3, 0.6) }) },
-    { id: 'roof', a: '06e', ph: ['roofUnder'], x: 70, y: 0, w: 880, h: 420, band: 5, cast: true,
-      anim: (s) => ({ rx: fold(s.p, 0.12, 0.36, -82) - 22 * ease(seg(s.p, 0.36, 0.5)) - 3 * Math.max(0, S(s.t * 9)) * seg(s.p, 0.06, 0.1) * (1 - seg(s.p, 0.12, 0.14)) }) },
+    { id: 'outside', a: '06b', ph: ['outside'], x: 322, y: 120, w: 380, h: 380, band: 2, anim: stand(0.3, 0.46, -84), fitArt: false, cast: true },
+    { id: 'roof', a: '06e', ph: ['roofUnder'], x: 70, y: -190, w: 880, h: 440, band: 1, cast: true, fitArt: false,
+      anim: (s) => ({ rx: fold(s.p, 0.12, 0.36, -82) - 0 * ease(seg(s.p, 0.36, 0.5)) - 3 * Math.max(0, S(s.t * 9)) * seg(s.p, 0.06, 0.1) * (1 - seg(s.p, 0.12, 0.14)) }) },
     { id: 'wallL', a: '06c', ph: ['wall'], back: ['card'], x: 40, y: 280, w: 330, h: 460, band: 3, origin: '0% 100%', cast: true, contact: true,
       anim: (s) => ({ rx: fold(s.p, 0.18, 0.4, -84), ry: -fold(s.p, 0.36, 0.5, 28) }) },
     { id: 'wallR', a: '06d', ph: ['wall', { dark: true }], back: ['card'], x: 654, y: 280, w: 330, h: 460, band: 3, origin: '100% 100%', cast: true, contact: true,
@@ -244,20 +244,20 @@ const s06 = {
     { id: 'sill', a: '06f', ph: ['threshold'], x: 300, y: 690, w: 420, h: 100, band: 1, flat: true, z: 1 },
     { id: 'thread', thread: true, path: 'M 300 740 L 300 290 L 720 290 L 720 740', from: 0.44, to: 0.56, band: 1, tighten: [0.56, 0.62] },
     {
-      id: 'nib', group: true, x: 440, y: 560, w: 150, h: 250, band: 4,
+      id: 'nib', group: true, x: 425, y: 540, w: 180, h: 300, band: 4,
       anim: (s) => {
         const w = ease(seg(s.p, 0.5, 0.74));
-        return { rx: fold(s.p, 0.24, 0.4, -80), tz: 0, ty: 0, tx: 0, walkY: -300 * w };
+        return { rx: fold(s.p, 0.24, 0.4, -80), tz: 0, ty: 0, tx: 0, walkY: -270 * w, sx: 1 - 0.2 * w, sy: 1 - 0.2 * w };
       },
       walk: true,
       children: [
-        { id: 'n1', a: '06g', ph: ['nib', { pose: 1 }], x: 0, y: 0, w: 150, h: 250, anim: (s) => ({ o: 1 - seg(s.p, 0.56, 0.6) }) },
-        { id: 'n2', a: '06h', ph: ['nib', { pose: 2 }], x: 0, y: 0, w: 150, h: 250, anim: (s) => ({ o: seg(s.p, 0.56, 0.6) - seg(s.p, 0.66, 0.7) }) },
-        { id: 'n3', a: '06i', ph: ['nib', { pose: 3 }], x: 0, y: 0, w: 150, h: 250, anim: (s) => ({ o: seg(s.p, 0.66, 0.7) }) },
+        { id: 'n1', full: true, fitArt: false, a: '06g', ph: ['nib', { pose: 1 }], x: 0, y: 0, w: 180, h: 300, anim: (s) => ({ o: 1 - seg(s.p, 0.56, 0.6) }) },
+        { id: 'n2', full: true, fitArt: false, a: '06h', ph: ['nib', { pose: 2 }], x: 0, y: 0, w: 180, h: 300, anim: (s) => ({ o: seg(s.p, 0.56, 0.6) - seg(s.p, 0.66, 0.7) }) },
+        { id: 'n3', full: true, fitArt: false, a: '06i', ph: ['nib', { pose: 3 }], x: 0, y: 0, w: 180, h: 300, anim: (s) => ({ o: seg(s.p, 0.66, 0.7) }) },
       ],
     },
-    { id: 'nibShadow', a: '06j', ph: ['readerShadow'], x: 420, y: 520, w: 190, h: 80, band: 1, flat: true, z: 1, nibShadow: true,
-      anim: (s) => { const g = seg(s.p, 0.68, 0.8); return { o: g * 0.8, sx: 0.3 + 0.7 * g, ty: -300 * ease(seg(s.p, 0.5, 0.74)) }; } },
+    { id: 'nibShadow', a: '06j', ph: ['readerShadow'], x: 430, y: 790, w: 230, h: 76, band: 1, flat: true, z: 1, nibShadow: true, fitArt: false,
+      anim: (s) => { const g = seg(s.p, 0.68, 0.8); return { o: g * 0.85, sx: 0.3 + 0.7 * g, ty: -270 * ease(seg(s.p, 0.5, 0.74)) }; } },
   ],
   cues: [{ at: 0.07, snd: 'rumble' }, { at: 0.14, snd: 'fold' }, { at: 0.22, snd: 'fold2' }, { at: 0.5, snd: 'thread' },
     { at: 0.56, snd: 'step' }, { at: 0.62, snd: 'step' }, { at: 0.68, snd: 'step' }, { at: 0.74, snd: 'silence' }],
@@ -291,27 +291,24 @@ const s08 = {
   pieces: [
     { id: 'neighbors', a: '08b', ph: ['neighbors'], x: 40, y: 60, w: 940, h: 420, band: 2, anim: stand(0.08, 0.3, -80), cast: true },
     {
-      id: 'house', group: true, x: 330, y: 330, w: 360, h: 240, band: 3, contact: true, cast: 'house',
-      anim: (s) => {
-        const knock = s.knock || 0;
-        return { rx: fold(s.p, 0.14, 0.4, -82), tz: knock * 6 };
-      },
+      id: 'house', group: true, x: 300, y: 150, w: 320, h: 490, band: 3, contact: true, cast: 'house',
+      anim: (s) => ({ rx: fold(s.p, 0.14, 0.4, -82), tz: (s.knock || 0) * 6 }),
       children: [
-        { id: 'glowL', glow: true, x: 248, y: 86, w: 57, h: 57, z: -2, origin: '50% 50%' },
-        { id: 'halfL', a: '01c', ph: ['houseHalf', { side: 'L' }], x: 0, y: 0, w: 180, h: 240, origin: '100% 100%', anim: (s) => ({ ry: -fold(s.p, 0.2, 0.42, 24, 1) }) },
-        { id: 'halfR', a: '01d', ph: ['houseHalf', { side: 'R' }], x: 180, y: 0, w: 180, h: 240, origin: '0% 100%', anim: (s) => ({ ry: fold(s.p, 0.2, 0.42, 24, 1) }),
-          children: [{ id: 'door', a: '01f', ph: ['door'], back: ['doorBack'], x: 15, y: 150, w: 49, h: 90, hinge: 'L', z: 1, anim: () => ({}) }] },
-        { id: 'roof', a: '01e', ph: ['roof'], back: ['card'], x: -12, y: -143, w: 384, h: 172, hinge: 'B', z: -1,
+        { id: 'roof', a: '01e', ph: ['roof'], back: ['card'], x: -36, y: -36, w: 392, h: 242, hinge: 'B', z: -60, fitArt: false,
           anim: (s) => { const h = ease(seg(s.p, 0.14, 0.4)), r = ease(seg(s.p, 0.22, 0.46)); return { rx: 170 * (1 - h) + 82 * (h - r) }; } },
+        { id: 'glow', glow: true, x: 117, y: 168, w: 86, h: 56, z: -2, origin: '50% 50%' },
+        { id: 'halfL', a: '01c', ph: ['houseHalf', { side: 'L' }], x: 0, y: 0, w: 160, h: 490, origin: '100% 100%', fitArt: false, anim: (s) => ({ ry: -fold(s.p, 0.2, 0.42, 24, 1) }) },
+        { id: 'halfR', a: '01d', ph: ['houseHalf', { side: 'R' }], x: 160, y: 0, w: 160, h: 490, origin: '0% 100%', fitArt: false, anim: (s) => ({ ry: fold(s.p, 0.2, 0.42, 24, 1) }) },
+        { id: 'door', a: '01f', ph: ['door'], back: ['doorBack'], x: 125, y: 330, w: 69, h: 142, hinge: 'L', z: 3, fitArt: false, anim: (s) => ({ ry: -10 * (s.knock || 0) }) },
       ],
     },
-    { id: 'seamH', thread: true, path: 'M 510 580 C 515 640, 505 700, 512 1010', from: 0.3, to: 0.5, band: 1 },
-    { id: 'child', a: '08c', ph: ['child'], x: 700, y: 640, w: 120, h: 220, band: 4, contact: true, cast: true,
+    { id: 'seamH', thread: true, path: 'M 460 642 C 465 720, 455 800, 470 1010', from: 0.3, to: 0.5, band: 1 },
+    { id: 'child', a: '08c', ph: ['child'], x: 860, y: 650, w: 110, h: 220, band: 4, contact: true, cast: true,
       anim: (s) => ({ rx: fold(s.p, 0.3, 0.42, -80), tx: -210 * ease(seg(s.p, 0.38, 0.58)), ty: 0 }) },
-    { id: 'gate', a: '08d', ph: ['gate'], x: 300, y: 640, w: 420, h: 200, band: 5, contact: true, anim: stand(0.26, 0.44, -80), cast: true },
+    { id: 'gate', a: '08d', ph: ['gate'], x: 560, y: 650, w: 360, h: 190, band: 5, contact: true, anim: stand(0.26, 0.44, -80), cast: true },
     { id: 'tail', thread: true, path: 'M 512 1010 C 600 990, 800 1010, 1000 980 S 1030 900, 1015 800', from: 0.72, to: 0.86, band: 6 },
   ],
-  knocks: { at: [[470, 560], [512, 575], [555, 560]], from: 0.64 },
+  knocks: { at: [[410, 690], [460, 705], [510, 690]], from: 0.64 },
   cues: [{ at: 0.12, snd: 'fold' }, { at: 0.3, snd: 'fold2' }, { at: 0.45, snd: 'steps' }, { at: 0.64, snd: 'knock' }, { at: 0.8, snd: 'chime' }],
 };
 

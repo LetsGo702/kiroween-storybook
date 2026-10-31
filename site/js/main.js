@@ -170,7 +170,7 @@ function layout() {
   st.sections.forEach((s, i) => {
     const len = (SPREADS[i].len || 2.2) * (tall ? 1.15 : 1);
     s.h = Math.round(len * vh);
-    s.el.style.height = s.h + 'px';
+    s.el.style.height = (s.h + (i === st.sections.length - 1 ? vh * 0.9 : 0)) + 'px';
     s.top = y;
     y += s.h;
   });

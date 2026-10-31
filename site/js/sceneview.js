@@ -19,13 +19,13 @@ function el(tag, cls, parent) {
 }
 
 // Image that shows only the art's content box inside the face rect.
-function artImg(parent, L, ph, w, h, tier, cls = '') {
+function artImg(parent, L, ph, w, h, tier, cls = '', full = false) {
   const img = el('img', 'art ' + cls, parent);
   img.alt = '';
   img.draggable = false;
   img.decoding = 'async';
   if (L) {
-    const [cx, cy, cw, ch] = contentBox(L);
+    const [cx, cy, cw, ch] = full ? [0, 0, 1, 1] : contentBox(L);
     img.style.width = (100 / cw) + '%';
     img.style.height = (100 / ch) + '%';
     img.style.left = (-cx / cw * 100) + '%';
@@ -109,9 +109,9 @@ export class SceneView {
       const ph = placeholder((def.ph || ['card'])[0], Math.round(w), Math.round(h), (def.ph || [])[1] || {});
       const front = el('div', 'face front', e);
       node.front = front;
-      node.img = artImg(front, L, ph, w, h, this.tier);
+      node.img = artImg(front, L, ph, w, h, this.tier, '', def.full);
       if (!def.flat && !def.noShade && this.tier !== 'phone') {
-        node.shade = artImg(front, L, ph, w, h, this.tier, 'shade');
+        node.shade = artImg(front, L, ph, w, h, this.tier, 'shade', def.full);
       }
       if (def.back) {
         const bk = el('div', 'face back', e);
