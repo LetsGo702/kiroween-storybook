@@ -82,7 +82,7 @@ function copyHTML(i, mode) {
   let h = '';
   if (i === 0) {
     const G = resolve('G12');
-    h += G ? `<h2 class="title"><img alt="${TITLE.join(' ')}" src="${url(G, st.tier)}"></h2>`
+    h += G ? `<h2 class="title"><img alt="${TITLE.join(' ')}" width="1536" height="640" src="${url(G, st.tier)}"></h2>`
       : `<h2 class="title"><span>${TITLE[0]}</span><span>${TITLE[1]}</span></h2>`;
   }
   h += s.paras.map((p, j) => `<p class="ink${j === s.paras.length - 1 ? ' last' : ''}" data-j="${j}">${p}</p>`).join('');

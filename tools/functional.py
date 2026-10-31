@@ -84,11 +84,13 @@ def hands_run(pw, w, h, label):
             cur_grab['converted'] = True
         if s['mode'] == 'grab':
             if cur_grab is None:
-                cur_grab = {'spread': s['i'], 'peak': 0, 'inside': None, 'hand_on': True}
+                cur_grab = {'spread': s['i'], 'peak': 0, 'inside': None, 'hand_on': True, 'ev0': s['nEvents']}
             if s['pop'] >= cur_grab['peak']:
                 cur_grab['peak'] = s['pop']; cur_grab['inside'] = s['inside']
             cur_grab['hand_on'] = cur_grab['hand_on'] and (0 <= s['hx'] <= w and 0 <= s['hy'] <= h)
         elif cur_grab is not None:
+            new = s['events'][-(s['nEvents'] - cur_grab['ev0']):] if s['nEvents'] > cur_grab['ev0'] else []
+            if any(e.startswith('grab -> swipe') or e == 'swipe 1' for e in new): cur_grab['converted'] = True
             grabs.append(cur_grab)
             if cur_grab['peak'] >= 0.5 and first_ok is None: first_ok = time.time() - t_on
             cur_grab = None
