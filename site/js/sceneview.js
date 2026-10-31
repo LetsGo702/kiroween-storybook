@@ -8,6 +8,7 @@ import { seg, clamp } from './timeline.js';
 
 const BAND_AMP = [2, 0, 4, 7, 11, 16, 18];
 const BAND_Z = [-3, 0, 1.2, 2.4, 3.6, 4.8, 6];
+export let STAND = 0.82;
 const ORIGIN = { B: '50% 100%', T: '50% 0%', L: '0% 50%', R: '100% 50%' };
 
 function el(tag, cls, parent) {
@@ -145,6 +146,7 @@ export class SceneView {
       node.contact = c;
     }
     for (const ch of def.children || []) {
+      if (ch.armsShadow && L) continue; // the real art already prints the shadow in the window
       const k = this.buildPiece(ch, e, false);
       if (k) node.kids.push(k);
     }
@@ -199,7 +201,7 @@ export class SceneView {
   hydrate() {
     if (this.hydrated) return;
     this.hydrated = true;
-    if (this.groundEl.dataset.bg) this.groundEl.style.backgroundImage = `url("${this.groundEl.dataset.bg}"), var(--paper)`;
+    if (this.groundEl.dataset.bg) this.groundEl.style.backgroundImage = `url("${this.groundEl.dataset.bg}"), var(--leafR, var(--paper))`;
     for (const img of this.root.querySelectorAll('img[data-src]')) {
       const src = img.dataset.src;
       const pre = new Image();
@@ -243,15 +245,16 @@ export class SceneView {
   apply(n, s, k, top) {
     const d = n.def;
     const a = d.anim ? d.anim(s) : {};
-    let rx = (a.rx || 0) * k, ry = (a.ry || 0) * k, rz = (a.rz || 0) * k;
+    let rx = (a.rx || 0) * k * (top && a.rx < 0 ? STAND : 1), ry = (a.ry || 0) * k, rz = (a.rz || 0) * k;
     let tx = (a.tx || 0) * k, ty = ((a.ty || 0) + (a.walkY || 0)) * k, tz = (a.tz || 0) * k;
     if (top) {
       const amp = (BAND_AMP[n.band] || 0) * 1.6 * k;
       tx += (s.lx * 0.6 + s.dx) * amp;
       ty += s.ly * amp * 0.35;
+      if (s.pop) tz += s.pop * (40 + (n.band || 0) * 34) * k;
     }
     const sx = 1 + ((a.sx ?? 1) - 1) * k, sy = 1 + ((a.sy ?? 1) - 1) * k;
-    n.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,${(n.z + tz).toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)` + (sx !== 1 || sy !== 1 ? ` scale(${sx.toFixed(3)},${sy.toFixed(3)})` : '');
+    n.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,${((top ? n.z : n.z * k) + tz).toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)` + (sx !== 1 || sy !== 1 ? ` scale(${sx.toFixed(3)},${sy.toFixed(3)})` : '');
     if (a.o !== undefined) n.el.style.opacity = clamp(a.o).toFixed(3);
     const stand = Math.abs(Math.sin(rx * Math.PI / 180));
     if (n.shade) {
@@ -296,6 +299,6 @@ export class SceneView {
 
   setVerso(html, bg) {
     this.verso.innerHTML = html;
-    this.verso.style.backgroundImage = bg ? `${bg}, var(--paper)` : 'var(--paper)';
+    this.verso.style.backgroundImage = bg ? `${bg}, var(--leafL, var(--paper))` : 'var(--leafL, var(--paper))';
   }
 }

@@ -8,11 +8,14 @@ import { SceneView } from './sceneview.js';
 import { loadManifest, resolve, url } from './assets.js';
 import { Audio } from './audio.js';
 import { clamp, seg, ease, lerp, smooth } from './timeline.js';
+import Hands, * as HandsMod from './hands.js';
+import * as Fx from './fx.js';
 
 const $ = (q) => document.querySelector(q);
 const html = document.documentElement;
 const stage = $('#stage'), rig = $('#rig'), book = $('#book'), scenesEl = $('#scenes');
 const copyEl = $('#copy'), pages = [...copyEl.querySelectorAll('.page')];
+const marginEl = $('#margin');
 const curl = $('#curl'), curlPaper = $('.curl-paper'), lightEl = $('#light');
 const enc = $('#enclosure'), sweep = $('#sweep'), turnShadow = $('#turnShadow');
 const groundL = $('.groundL'), dust = $('#dust');
@@ -75,8 +78,23 @@ function copyHTML(i, mode) {
       : `<h2 class="title"><span>${TITLE[0]}</span><span>${TITLE[1]}</span></h2>`;
   }
   h += s.paras.map((p, j) => `<p class="ink${j === s.paras.length - 1 ? ' last' : ''}" data-j="${j}">${p}</p>`).join('');
-  if (s.margin) h += `<p class="margin">${s.margin}</p>`;
   return h;
+}
+function marginHTML(i) {
+  const s = STORY[i];
+  let h = s.margin ? `<p>${s.margin}</p>` : '';
+  if (i === 0 && HandsMod.available()) h += `<p class="cam">${camLine()}</p>`;
+  return h;
+}
+
+function camLine() {
+  return {
+    off: 'Or hold your hand up to the candle.',
+    loading: 'The candle is looking for your hand…',
+    on: 'Pinch the air to hold the page: pull up to raise it, sweep sideways to turn it.',
+    denied: 'Then your finger will have to do.',
+    unavailable: 'Then your finger will have to do.',
+  }[Hands.status] || '';
 }
 
 // ------------------------------------------------------------------ scenes
@@ -126,7 +144,7 @@ function layout() {
   html.classList.toggle('wide', !tall);
   let k, tx, ty;
   if (!tall) {
-    st.tilt0 = 46;
+    st.tilt0 = 42;
     k = Math.min((vw * 0.9) / 2048, vh / 1300);
     tx = vw / 2 - 1024 * k;
     ty = vh * 0.6 - 560 * k;
@@ -172,10 +190,12 @@ function measure() {
   const r = $('.probe').getBoundingClientRect();
   const rt = $('.probe-title').getBoundingClientRect();
   const rc = $('.probe-corner').getBoundingClientRect();
+  const rg = $('.probe-gutter').getBoundingClientRect();
+  st.gutter = { x: rg.left, y: rg.top };
   book.style.transform = saved;
   st.copyRect = r; st.titleRect = rt;
   if (st.mode === 'wide') {
-    const fs = clamp(34 * st.k * 0.98, 16.5, 23);
+    const fs = clamp(31 * st.k, 16.5, 22);
     html.style.setProperty('--fs', fs.toFixed(1) + 'px');
   }
   const cs = st.mode === 'tall' ? 64 : clamp(rc.width * 0.6, 60, 110);
@@ -183,6 +203,8 @@ function measure() {
   st.curlBox = { x: rc.right - cs + 4, y: rc.bottom - cs + 2 };
   if (st.mode === 'tall') st.curlBox = { x: st.vw - cs - 4, y: st.vh * 0.6 - cs - 6 };
   curl.style.left = st.curlBox.x + 'px';
+  if (st.mode === 'wide') marginEl.style.cssText = `right:${(st.vw - st.curlBox.x + 10).toFixed(0)}px;top:${(rc.bottom + 6).toFixed(0)}px;`;
+  else marginEl.style.cssText = `right:${(cs + 14)}px;top:${(st.curlBox.y + cs - 44).toFixed(0)}px;`;
   curl.style.top = st.curlBox.y + 'px';
   st.copyKey = '';
   st.glowDirty = true;
@@ -198,7 +220,7 @@ function placeCopy(i, card) {
   }
   const r = st.copyRect, rt = st.titleRect;
   const top = i === 0 ? rt.top : r.top;
-  copyEl.style.cssText = `left:${r.left.toFixed(0)}px;top:${top.toFixed(0)}px;width:${r.width.toFixed(0)}px;height:${(r.bottom - top).toFixed(0)}px;`;
+  copyEl.style.cssText = `left:${r.left.toFixed(0)}px;top:${top.toFixed(0)}px;width:${r.width.toFixed(0)}px;`;
   if (i === 0) copyEl.querySelectorAll('.title').forEach((t) => (t.style.fontSize = (rt.height * 0.36).toFixed(0) + 'px'));
 }
 
@@ -218,11 +240,14 @@ function setCopy(i, card, alpha, p) {
   if (st.copyKey !== key) {
     st.copyKey = key;
     pages[0].innerHTML = copyHTML(i);
+    marginEl.innerHTML = card ? '' : marginHTML(i);
     placeCopy(i, card);
+    copyEl.style.setProperty('--slip', (SPREADS[i].slip ?? 0).toString());
     st.inkEls = [...pages[0].querySelectorAll('p.ink')];
     st.copyScroll = 0;
   }
   pages[0].style.opacity = alpha.toFixed(3);
+  marginEl.style.opacity = alpha.toFixed(3);
   // paragraphs ink themselves in as the construction rises (all present from the start)
   const n = st.inkEls.length;
   st.inkEls.forEach((e, j) => {
@@ -248,6 +273,7 @@ function onPointerMove(e) {
 function initInput() {
   addEventListener('pointermove', onPointerMove, { passive: true });
   stage.addEventListener('pointerdown', (e) => {
+    bloomAt(e.clientX, e.clientY);
     st.drag = { id: e.pointerId, x: e.clientX };
     st.touching = true;
     st.lastPointer = performance.now();
@@ -285,6 +311,18 @@ function initInput() {
   curl.addEventListener('pointerup', cend);
   curl.addEventListener('pointercancel', cend);
 
+  // hand tracking: invited by the title page, started by a tap on it
+  stage.addEventListener('pointerup', () => {
+    const { i, p } = locate(scrollY);
+    if (i === 0 && p < TURN && Hands.status === 'off' && !st.camAsked && !params.has('nocam')) {
+      st.camAsked = true;
+      HandsMod.start({ phone: st.tier === 'phone' });
+    }
+  });
+  HandsMod.on('status', () => { st.copyKey = ''; html.classList.toggle('hands', Hands.status === 'on'); });
+  HandsMod.on('swipe', (dir) => turnBy(dir));
+  HandsMod.on('pinch', () => { Audio.play('fold'); bloomAt(Hands.x * st.vw, Hands.y * st.vh, 1.3); });
+
   // tilt: decorative only, never requests permission
   addEventListener('deviceorientation', (e) => {
     if (e.gamma == null) return;
@@ -317,6 +355,14 @@ function initInput() {
 }
 
 // ------------------------------------------------------------------ the book turns its own pages
+function turnBy(dir) {
+  const { i } = locate(scrollY);
+  const S = st.sections;
+  let to;
+  if (dir > 0) { if (i >= 7) return; to = S[i + 1].top + 2; }
+  else { if (i <= 0) to = 0; else to = S[i - 1].top + S[i - 1].h * 0.66; }
+  st.tween = { from: scrollY, to, t0: performance.now(), dur: dir > 0 ? 1700 : 1200 };
+}
 function cancelTween() { st.tween = null; }
 function maybeSelfTurn(now) {
   if (reduced || st.tween || st.touching || st.curlDrag || now - st.lastScrollT < 320) return;
@@ -338,6 +384,7 @@ function runTween(now) {
 
 // ------------------------------------------------------------------ knocks
 function knock(at = 0) {
+  if (st.gutter) setTimeout(() => Fx.crawl(st.gutter.x + st.vw * 0.12, st.gutter.y - st.vh * 0.08, 4), at + 700);
   const now = performance.now() + at;
   for (let j = 0; j < 3; j++) st.knockQueue.push(now + j * 340);
   setTimeout(() => Audio.play('knock'), at);
@@ -350,30 +397,8 @@ function updateKnocks(now, dt) {
   });
 }
 
-// ------------------------------------------------------------------ dust (at most a few slow fibres in the light)
-const motes = [];
-function initDust() {
-  const n = st.tier === 'phone' ? 7 : 14;
-  for (let i = 0; i < n; i++) motes.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, vx: (Math.random() - 0.5) * 0.004, vy: -0.002 - Math.random() * 0.006, ph: Math.random() * 6 });
-}
-function drawDust(dt) {
-  const c = dust, g = c.getContext('2d');
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  if (c.width !== Math.round(st.vw * dpr)) { c.width = Math.round(st.vw * dpr); c.height = Math.round(st.vh * dpr); }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, st.vw, st.vh);
-  if (st.low || reduced) return;
-  for (const m of motes) {
-    m.x += m.vx * dt + Math.sin(st.t * 0.4 + m.ph) * 0.0004;
-    m.y += m.vy * dt;
-    if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
-    const px = m.x * st.vw, py = m.y * st.vh;
-    const d = Math.hypot(px - st.lpx, py - st.lpy) / Math.max(st.vw, st.vh);
-    const a = clamp(0.75 - d * 2.4) * 0.8 + 0.05;
-    g.fillStyle = `rgba(255,226,170,${a.toFixed(3)})`;
-    g.beginPath(); g.arc(px, py, m.r, 0, 6.283); g.fill();
-  }
-}
+const PALETTE = [[231, 161, 63], [84, 113, 108], [81, 68, 95], [231, 161, 63], [84, 113, 108], [182, 64, 55], [182, 64, 55], [231, 161, 63]];
+function bloomAt(x, y, size = 1) { const { i } = locate(scrollY); Fx.bloom(x, y, PALETTE[i], size); }
 
 // ------------------------------------------------------------------ frame
 let last = performance.now();
@@ -395,7 +420,8 @@ function frame(now) {
   // light: pointer > tilt > candle wander
   const idle = now - st.lastPointer > 4500;
   let tx = st.tlx, ty = st.tly;
-  if (st.tilt && now - st.tilt.t < 1000 && idle) { tx = st.vw * (0.5 + st.tilt.x * 0.4); ty = st.vh * (0.45 + st.tilt.y * 0.35); }
+  if (Hands.present) { tx = Hands.x * st.vw; ty = Hands.y * st.vh; st.lastPointer = now; }
+  else if (st.tilt && now - st.tilt.t < 1000 && idle) { tx = st.vw * (0.5 + st.tilt.x * 0.4); ty = st.vh * (0.45 + st.tilt.y * 0.35); }
   else if (idle) { tx = st.vw * (0.62 + 0.18 * Math.sin(st.t * 0.23)); ty = st.vh * (0.36 + 0.1 * Math.sin(st.t * 0.31 + 1)); }
   if (reduced) { tx = st.vw * 0.6; ty = st.vh * 0.4; }
   st.lpx = smooth(st.lpx || tx, tx, dt, idle ? 1.5 : 7);
@@ -438,7 +464,9 @@ function frame(now) {
   const pre = views[nextBook(cur)];
   if (pre && !pre.hydrated) pre.hydrate();
 
-  const s = { p: reduced ? Math.max(curP, 0.8) : curP, lx: reduced ? 0 : st.lx, ly: reduced ? 0 : st.ly, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
+  st.pop = smooth(st.pop || 0, Hands.present ? Hands.pop : 0, dt, Hands.pop > st.pop ? 10 : 3.5);
+  const popP = st.pop > 0.01 && !reduced ? Math.max(curP, Math.min(0.62, st.pop * 0.62)) : curP;
+  const s = { pop: st.pop, p: reduced ? Math.max(curP, 0.8) : popP, lx: reduced ? 0 : st.lx, ly: reduced ? 0 : st.ly, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
   if (bookOn) {
     const vc = views[cur];
     if (vc) {
@@ -463,7 +491,9 @@ function frame(now) {
     book.style.transform = bookTransform(reduced ? 0 : st.lx * 0.6 + st.dx * 0.5, reduced ? 0 : st.ly * 0.5);
   }
 
-  // enclosure (spread 07)
+  // enclosure (spread 07): ink creeps in from every edge when the house closes around you
+  if (inHouse && !st.wasInHouse) for (let q = 0; q < 10; q++) { const e = q % 4; Fx.crawl(e === 0 ? 0 : e === 1 ? st.vw : Math.random() * st.vw, e === 2 ? 0 : e === 3 ? st.vh : Math.random() * st.vh, 2, [0, Math.PI, Math.PI / 2, -Math.PI / 2][e]); }
+  st.wasInHouse = inHouse;
   if (enc.classList.contains('on')) updateEnclosure(i === 6 ? p : 0, s);
 
   // copy
@@ -498,6 +528,7 @@ function frame(now) {
       if (st.prevP < c.at && p >= c.at && now - (st.cueT[i + ':' + c.at] || 0) > 250) {
         st.cueT[i + ':' + c.at] = now;
         if (c.snd !== 'knock') Audio.play(c.snd);
+        if (c.snd === 'thread' && st.gutter) Fx.crawl(st.gutter.x, st.gutter.y, 7, -Math.PI / 2);
       }
     }
   }
@@ -506,7 +537,7 @@ function frame(now) {
   st.prevTurn = tNow;
   st.prevI = i; st.prevP = p;
 
-  drawDust(dt * 60);
+  Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6 });
   monitor(dt, speed);
   requestAnimationFrame(frame);
 }
@@ -558,13 +589,13 @@ async function boot() {
   const desk = resolve('G01');
   if (desk) { $('#desk').style.backgroundImage = `url("${url(desk, st.tier)}")`; $('#desk').classList.add('art'); }
   const leafLA = resolve('G03'), leafRA = resolve('G04');
-  if (leafLA) $('#leafL').style.backgroundImage = `url("${url(leafLA, st.tier)}")`;
-  if (leafRA) $('#leafR').style.backgroundImage = `url("${url(leafRA, st.tier)}")`;
+  if (leafLA) html.style.setProperty('--leafL', `url("${new URL(url(leafLA, st.tier), location.href).href}")`);
+  if (leafRA) html.style.setProperty('--leafR', `url("${new URL(url(leafRA, st.tier), location.href).href}")`);
   buildScenes();
   setupEnclosure();
   layout();
   initInput();
-  initDust();
+  Fx.init(dust, { tier: st.tier });
   st.lpx = st.vw * 0.62; st.lpy = st.vh * 0.36; st.tlx = st.lpx; st.tly = st.lpy;
   addEventListener('resize', () => { clearTimeout(st.rz); st.rz = setTimeout(layout, 120); });
   if (params.has('y')) scrollTo(0, +params.get('y'));
@@ -575,6 +606,6 @@ async function boot() {
   }
   html.classList.add('ready');
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate };
+  window.__book = { st, views, locate, Hands };
 }
 boot();

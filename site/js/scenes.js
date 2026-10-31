@@ -30,7 +30,7 @@ const s01 = {
         return { rx: fold(s.p, 0.12, 0.42, -82) - idle, tz: (s.knock || 0) * 4 };
       },
       children: [
-        { id: 'roof', a: '01e', ph: ['roof'], back: ['card'], x: -45, y: -45, w: 490, h: 302, hinge: 'B', z: -3, fitArt: false,
+        { id: 'roof', a: '01e', ph: ['roof'], back: ['card'], x: -45, y: -45, w: 490, h: 302, hinge: 'B', z: -70, fitArt: false,
           anim: (s) => {
             const house = ease(seg(s.p, 0.12, 0.42));
             const roof = ease(seg(s.p, 0.22, 0.5));
@@ -59,12 +59,13 @@ const s01 = {
 const s02 = {
   id: '02',
   ground: { a: '02a', tint: '#54716C' },
+  slip: 0.94,
   len: 2.4,
   pieces: [
     {
       id: 'hall', a: '02b', ph: ['hall'], x: 120, y: 30, w: 780, h: 520, band: 2, anim: stand(0.1, 0.34, -80), cast: true,
       children: [
-        { id: 'keeper', a: '02c', ph: ['keeper'], x: 300, y: 120, w: 180, h: 360, z: 1,
+        { id: 'keeper', a: '02c', ph: ['keeper'], x: 330, y: 110, w: 110, h: 385, z: 1, fitArt: false,
           anim: (s) => {
             const walk = seg(s.p, 0.3, 0.8);
             return { tx: lerp(260, -300, walk) - s.lx * 90, o: clamp(seg(s.p, 0.28, 0.36) - seg(s.p, 0.78, 0.86)) * 0.9 };
@@ -74,7 +75,7 @@ const s02 = {
     {
       id: 'frame', a: '02d', ph: ['doorframe'], x: 230, y: 220, w: 520, h: 520, band: 3, anim: stand(0.14, 0.4, -82), cast: true, contact: true,
       children: [
-        { id: 'leaf', a: '02e', ph: ['doorleaf'], back: ['doorBack'], x: 130, y: 156, w: 262, h: 364, hinge: 'L', z: 2,
+        { id: 'leaf', a: '02e', ph: ['doorleaf'], back: ['doorBack'], x: 158, y: 236, w: 232, h: 418, hinge: 'L', z: 2, fitArt: false,
           anim: (s) => ({ ry: -fold(s.p, 0.52, 0.72, 105, 2) }) },
       ],
     },
@@ -82,8 +83,8 @@ const s02 = {
       id: 'nib', a: '02f', ph: ['nib', { noArm: true }], x: 620, y: 480, w: 230, h: 330, band: 4, contact: true, cast: true,
       anim: (s) => ({ rx: fold(s.p, 0.24, 0.46, -80), ry: 90 * (1 - ease(seg(s.p, 0.3, 0.5))) }),
       children: [
-        { id: 'arm', a: '02g', ph: ['arm'], x: 145, y: 110, w: 90, h: 140, origin: '50% 6%', z: 1,
-          anim: (s) => ({ rz: -20 - 55 * ease(seg(s.p, 0.42, 0.56)) + 4 * S(s.t * 2.1) * seg(s.p, 0.5, 0.56) }) },
+        { id: 'arm', a: '02g', ph: ['arm'], x: 150, y: 190, w: 150, h: 68, origin: '4% 50%', z: 1, fitArt: false,
+          anim: (s) => ({ rz: 30 - 62 * ease(seg(s.p, 0.42, 0.56)) + 4 * S(s.t * 2.1) * seg(s.p, 0.5, 0.56) }) },
       ],
     },
     { id: 'reader', a: '02h', ph: ['readerShadow'], x: 520, y: 760, w: 520, h: 260, band: 1, flat: true, z: 1,
