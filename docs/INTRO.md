@@ -44,6 +44,20 @@ Audio stays silent until the sound ribbon is touched (existing rule). If sound i
 The narration lines (`lines.i-*`) have 2 takes each; pick one at random. Never overlap a line with another line or with spread
 narration. If a line is still playing when the next beat wants one, skip the newer one.
 
+## Kiroween guests (owner request, built 2026-10-31)
+
+The official Kiroween mascot joins the book (paper cut-out style; inline-SVG stand-ins in `site/js/kiro.js`
+until `kiro/*` sheets land):
+
+| When | What |
+|---|---|
+| Beat 4-5 (4.6-7.6 s) | The **Kiro ghost** (witch hat, little cauldron) floats in from the right holding the key, slides it into the lock and turns it. |
+| Beat 5-6 (7.6-9.4 s) | It waves (a quick wobble with the lock rattle) and floats up and away. |
+| Beat 6 (9.3-11.5 s) | Five **mini costumed ghosts** (pumpkin, vampire, bat, sheet, witch hat) tumble out of the opening cover in arcs and land on the desk, then fade as the title settles. |
+| Beat 7 (11.0-14 s) | A **"Kiroween" plate** in dripping orange lettering rises above the book with the torn-paper title. |
+| Spread 01 / 08 | The first characters to emerge on the title and the last page are mini Kiro ghosts; they can be picked up like every other character. |
+| Ending (spread 08, p > 0.86) | The mini ghosts gather around the last window, and a Kiroween sign hangs on the house above the door. |
+
 ## Spare one-liners
 
 `lines.i-paper` ("Don't be frightened. It's only paper. Mostly.") and `lines.i-storm` can fill an idle pause if the reader

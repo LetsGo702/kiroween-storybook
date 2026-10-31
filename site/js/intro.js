@@ -5,6 +5,7 @@
 
 import { resolve, url } from './assets.js';
 import { seg, ease, clamp } from './timeline.js';
+import { ghostSVG, kiroweenSVG } from './kiro.js';
 
 const END = 14.0, SKIP_TO = 11.0;
 const FLASHES = [[2.0, 0.09], [2.23, 0.07], [11.55, 0.08]];
@@ -55,12 +56,16 @@ export function start({ tier, book, html }) {
     <div class="isp web" style="background-image:url('${img('hw/web-corner', tier)}')"></div>
     <div class="isp spider" style="background-image:url('${img('hw/spider', tier)}')"></div>
     <div class="isp candles" style="background-image:url('${img('hw/candle-cluster', tier)}')"></div>
-    <div class="isp cat"></div>`;
+    <div class="isp cat"></div>
+    <div class="ikiro">${ghostSVG({ size: 130 })}</div>
+    <div class="iminis">${['pumpkin', 'vampire', 'bat', 'sheet', null].map((c) => `<div class="imini">${ghostSVG({ size: 54, cauldron: false, hat: c ? null : '#6b3fc4', costume: c })}</div>`).join('')}</div>
+    <div class="isign">${kiroweenSVG({ width: 300 })}</div>`;
   document.getElementById('stage').appendChild(fx);
   fx.querySelector('.irain').style.backgroundImage = `url("${img('I15', tier)}")`;
   sheet(fx.querySelector('.cat'), 'hw/cat', tier, 3);
   els = { cover, words, dust, fx, html, wordImgs: [...words.querySelectorAll('img')], lc: cover.querySelector('.lc'), lo: cover.querySelector('.lo'),
     lock: cover.querySelector('.ilock'), key: cover.querySelector('.ikey'), rain: fx.querySelector('.irain'), flash: fx.querySelector('.iflash'),
+    kiro: fx.querySelector('.ikiro'), minis: [...fx.querySelectorAll('.imini')], sign: fx.querySelector('.isign'),
     dim: fx.querySelector('.idim'), cat: fx.querySelector('.cat'), spider: fx.querySelector('.spider') };
   // touching the sound ribbons starts the audio without skipping the show
   const skip = (e) => { if (e && e.target && e.target.closest && e.target.closest('.ribbon')) return; skipNow(); };
@@ -103,6 +108,26 @@ export function update(now, Audio) {
   if (T > 9.0) els.html.classList.remove('intro-closed');
   els.cover.style.opacity = (1 - seg(T, 11.0, 11.6)).toFixed(3);
   els.cover.style.visibility = T > 11.6 ? 'hidden' : 'visible';
+  // the Kiro ghost floats in with the key, turns it, waves, and floats off
+  if (T > 4.6 && T < 9.6) {
+    const kr = els.key.getBoundingClientRect();
+    const inA = ease(seg(T, 4.6, 5.5)), outA = ease(seg(T, 8.0, 9.4)), wave = T > 7.6 && T < 8.4 ? Math.sin((T - 7.6) * 14) : 0;
+    const gx = kr.right - 40 + (1 - inA) * 260, gy = kr.top - 120 - outA * 220 + Math.sin(T * 2.2) * 6;
+    els.kiro.style.transform = `translate(${gx.toFixed(0)}px, ${gy.toFixed(0)}px) rotate(${(wave * 8).toFixed(1)}deg)`;
+    els.kiro.style.opacity = (inA * (1 - outA)).toFixed(3);
+  } else els.kiro.style.opacity = 0;
+  // ...and its mini ghosts tumble out of the opening book onto the desk
+  const cr = els.dust.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  els.minis.forEach((m, k) => {
+    const u = ease(seg(T, 9.3 + k * 0.18, 10.6 + k * 0.18));
+    const x0 = cr.left + cr.width * 0.3, y0 = cr.top + cr.height * 0.4;
+    const x1 = vw * (0.12 + k * 0.17), y1 = vh * (0.82 - (k % 2) * 0.06);
+    const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * vh * 0.28;
+    m.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) rotate(${((1 - u) * 540 * (k % 2 ? 1 : -1)).toFixed(0)}deg)`;
+    m.style.opacity = (seg(T, 9.3 + k * 0.18, 9.5 + k * 0.18) * (1 - seg(T, 12.4, 13.4))).toFixed(3);
+  });
+  els.sign.style.opacity = (ease(seg(T, 11.0, 11.8)) * (1 - seg(T, 13.2, 14))).toFixed(3);
+  els.sign.style.transform = `translate(-50%, ${((1 - ease(seg(T, 11.0, 11.8))) * -40).toFixed(0)}px) rotate(-3deg)`;
   // dust puffs along the opening edge
   const dp = seg(T, 9.2, 10.6);
   els.dust.style.opacity = (Math.sin(dp * Math.PI) * 0.9).toFixed(3);

@@ -294,3 +294,8 @@ html.intro-on #curl, html.intro-on #curlBack { opacity: 0 !important; }
 .leaf .q.tl { left: 0; top: 0; } .leaf .q.bl { left: 0; bottom: 0; } .leaf .q.tr { right: 0; top: 0; } .leaf .q.br { right: 0; bottom: 0; }
 
 #copy p.more { font: italic 1.1em/1 'Fell', var(--body); color: #8a3a2e; margin: -.2em 0 0; letter-spacing: .2em; }
+
+#intro .ikiro, #intro .imini { position: absolute; left: 0; top: 0; opacity: 0; filter: drop-shadow(4px 8px 6px rgba(0,0,0,.45)); }
+#intro .isign { position: absolute; left: 50%; top: 3vh; opacity: 0; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+#kiroEnd { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; }
+#kiroEnd > div { position: absolute; left: 0; top: 0; filter: drop-shadow(3px 6px 5px rgba(0,0,0,.45)); }

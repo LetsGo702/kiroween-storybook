@@ -90,7 +90,9 @@ export function update(now, dt, { spread, alive, open, play, mothAt, candle }) {
     // emerge one by one from the pop-up's foot
     const due = Math.min(C.max, 1 + Math.floor((now - C.aliveSince) / 900));
     while (C.list.length < due) {
-      const kind = KINDS[(spread * 3 + C.list.length * 7 + (C.seq % 3)) % KINDS.length];
+      // the title and the last page belong to the Kiro ghosts first
+      const lead = spread === 0 || spread === 7 ? ['kiro', 'kiro', 'ghost', 'pumpkin', 'kiro'] : null;
+      const kind = lead ? lead[C.list.length % lead.length] : KINDS[(spread * 3 + C.list.length * 7 + (C.seq % 3)) % KINDS.length];
       spawn(kind, 0.74 + (Math.random() - 0.5) * 0.12, 0.62 + Math.random() * 0.1, now);
     }
   }

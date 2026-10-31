@@ -15,6 +15,7 @@ import * as Tear from './tear.js';
 import * as Intro from './intro.js';
 import { spritePieces } from './sprites.js';
 import * as Crowd from './crowd.js';
+import { ghostSVG, kiroweenSVG } from './kiro.js';
 import { manifest } from './assets.js';
 
 const $ = (q) => document.querySelector(q);
@@ -688,7 +689,8 @@ function frame(now) {
   else if (zs !== 1) rigX = ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)`;
   rig.style.transform = camPre + st.rigBase + rigX;
   if (endZ !== 1) st.glowDirty = true;
-  const moved = Math.abs(st.cam.z - fz) > 0.002 || Math.abs(st.cam.ox - fox) > 1 || Math.abs(st.cam.oy - foy) > 1;
+  const moved = Math.abs(st.cam.z - fz) > 0.002 || Math.abs(st.cam.ox - fox) > 1 || Math.abs(st.cam.oy - foy) > 1 || (endZ !== 1 && Math.abs(endZ - (st.lastEndZ || 1)) > 0.003);
+  st.lastEndZ = endZ;
   if ((moved && st.frame % 6 === 0) || st.camWasMoving && !moved) measure();
   st.camWasMoving = moved;
   enc.classList.toggle('on', encA > 0.01);
@@ -762,6 +764,8 @@ function frame(now) {
   if (wa === 0) warn._built = false;
   warn.style.opacity = wa.toFixed(3);
   if (wa > 0 && st.mode === 'wide') { const r = st.copyRect; warn.style.cssText += `;left:${st.copyL}px;top:${(r.top + 10).toFixed(0)}px;width:${st.copyW}px`; }
+
+  kiroEnding(i, p);
 
   // stitch marks along the book's foot: how far the house has been sewn
   updateStitches(i, p);
@@ -859,6 +863,27 @@ function mothLure(now, cur, p) {
   const r = st.glowRects.get(sec);
   if (!r || (now / 1000) % 9 > 4) return null;
   return { x: r.x + r.w * 0.35, y: r.y - 6 };
+}
+
+// the ending: the Kiro ghosts gather at the last window, and a Kiroween sign hangs on the house
+function kiroEnding(i, p) {
+  const box = $('#kiroEnd');
+  const a = i === 7 && !reduced ? seg(p, 0.86, 0.94) : 0;
+  box.style.opacity = a.toFixed(3);
+  if (a <= 0 || !views[7]) return;
+  if (!box.childElementCount) {
+    box.innerHTML = `<div class="ksign">${kiroweenSVG({ width: 150 })}</div>` +
+      ['pumpkin', null, 'bat', 'vampire'].map((c) => `<div class="kmini">${ghostSVG({ size: 40, cauldron: false, hat: c ? null : '#6b3fc4', costume: c })}</div>`).join('');
+  }
+  const gr = st.glowRects.get(views[7].glows[0]);
+  if (!gr) return;
+  const cx = gr.x + gr.w / 2, cy = gr.y + gr.h / 2, R = Math.max(gr.w, gr.h);
+  const sign = box.querySelector('.ksign');
+  sign.style.transform = `translate(${(cx - 75).toFixed(0)}px, ${(cy + R * 1.2).toFixed(0)}px) rotate(${(Math.sin(st.t * 1.3) * 3 - 2).toFixed(1)}deg)`;
+  box.querySelectorAll('.kmini').forEach((m, k) => {
+    const ang = Math.PI * (0.95 + k * 0.37), r = R * 1.25 * (1 + 0.05 * Math.sin(st.t * 2 + k));
+    m.style.transform = `translate(${(cx + Math.cos(ang) * r * 1.3 - 20).toFixed(0)}px, ${(cy + Math.sin(ang) * r * 0.8 - 30 + Math.sin(st.t * 2.5 + k) * 4).toFixed(0)}px)`;
+  });
 }
 
 function trappedState() {
