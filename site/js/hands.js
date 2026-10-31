@@ -133,9 +133,13 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 // ------------------------------------------------------------------ the ink "ghost hand"
 export function drawGhost(g, vw, vh, t, alpha = 1) {
+  // (g is reassigned below while drawing into the silhouette layer)
   if (!H.present || !H.lm) return;
   const L = H.lm;
-  const P = (i) => [clamp01((L[i].x - 0.15) / 0.7) * vw, clamp01((L[i].y - 0.12) / 0.66) * vh];
+  const P0 = (i) => [clamp01((L[i].x - 0.15) / 0.7) * vw, clamp01((L[i].y - 0.12) / 0.66) * vh];
+  // keep the shadow hand modest: shrink it around the index fingertip (the candle point)
+  const c0 = P0(8), raw = Math.hypot(P0(0)[0] - P0(9)[0], P0(0)[1] - P0(9)[1]) || 1, sf = Math.min(1, Math.min(vw, vh) * 0.11 / raw);
+  const P = (i) => { const q = P0(i); return [c0[0] + (q[0] - c0[0]) * sf, c0[1] + (q[1] - c0[1]) * sf]; };
   const wob = (i, k) => Math.sin(t * 9 + i * 1.7 + k) * 1.4;
   g.save();
   g.lineCap = 'round'; g.lineJoin = 'round';
@@ -152,10 +156,17 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
     g.lineWidth = fw + extra;
     for (const f of fingers) { g.beginPath(); f.forEach((id, k) => { const q = P(id); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
   };
-  g.globalAlpha = 0.55 * alpha;
-  g.fillStyle = g.strokeStyle = 'rgba(233,217,181,.9)'; g.lineWidth = fw + 5; shape(5);
-  g.globalAlpha = 0.6 * alpha;
-  g.fillStyle = g.strokeStyle = 'rgba(52,38,60,.95)'; g.lineWidth = fw; shape(0);
+  // draw opaque into a layer, then lay the whole silhouette down once (no patchy overlaps)
+  const lay = (drawGhost.layer ||= document.createElement('canvas'));
+  if (lay.width !== g.canvas.width || lay.height !== g.canvas.height) { lay.width = g.canvas.width; lay.height = g.canvas.height; }
+  const lg = lay.getContext('2d');
+  lg.setTransform(g.getTransform()); lg.clearRect(0, 0, vw, vh);
+  lg.lineCap = 'round'; lg.lineJoin = 'round';
+  const gg = g; g = lg;
+  g.fillStyle = g.strokeStyle = '#e9d9b5'; g.lineWidth = fw + 5; shape(5);
+  g.fillStyle = g.strokeStyle = '#34263c'; g.lineWidth = fw; shape(0);
+  g = gg;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.62 * alpha; g.drawImage(lay, 0, 0); g.restore();
   // trail
   H.trail = H.trail || [];
   H.trail.push(P(8)); if (H.trail.length > 14) H.trail.shift();
