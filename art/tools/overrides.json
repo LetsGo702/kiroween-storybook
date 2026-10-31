@@ -1,0 +1,41 @@
+{
+    "01/parcel-ground":  {
+                             "mode":  "key",
+                             "bg":  [
+                                        1,
+                                        1,
+                                        1
+                                    ]
+                         },
+    "shared/leaf-left":  {
+                             "mode":  "key",
+                             "bg":  [
+                                        1,
+                                        1,
+                                        1
+                                    ],
+                             "cover":  true
+                         },
+    "shared/leaf-right":  {
+                              "mode":  "key",
+                              "bg":  [
+                                         1,
+                                         1,
+                                         1
+                                     ],
+                              "cover":  true
+                          },
+    "shared/leaf-verso":  {
+                              "mode":  "key",
+                              "bg":  [
+                                         1,
+                                         1,
+                                         1
+                                     ],
+                              "cover":  true
+                          },
+    "shared/gutter-occlusion":  {
+                                    "cover":  true,
+                                    "floor":  0.05
+                                }
+}

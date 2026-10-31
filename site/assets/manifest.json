@@ -1,0 +1,640 @@
+{
+ "version": 1,
+ "designSpace": [
+  2048,
+  1024
+ ],
+ "notes": "Canvas sizes follow docs/DESIGN.md section 5. 'content' is the opaque bounding box [x,y,w,h] in canvas px; 'pivot' is normalised [x,y] in canvas space derived from the hinge type; 'z' is the D-band depth in design px. Phone files are exactly half size. Layer order within a spread = ledger row order (back to front).",
+ "reuse": {
+  "07": [
+   "06/wall-left",
+   "06/wall-right",
+   "06/roof",
+   "shared/card-back"
+  ],
+  "08": [
+   "01/house-left",
+   "01/house-right",
+   "01/roof",
+   "01/door",
+   "01/window-glow",
+   "01/seam"
+  ]
+ },
+ "totals": {
+  "desktopBytes": 2211662,
+  "phoneBytes": 657716,
+  "layers": 21
+ },
+ "layers": [
+  {
+   "spread": "shared",
+   "id": "G01",
+   "stem": "desk",
+   "file": "shared/desk.webp",
+   "phone": "shared/desk@phone.webp",
+   "width": 2048,
+   "height": 1536,
+   "phoneWidth": 1024,
+   "phoneHeight": 768,
+   "alpha": false,
+   "band": "background",
+   "z": -60,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    2048,
+    1536
+   ],
+   "bytes": 346734,
+   "phoneBytes": 117488,
+   "note": "ink-washed timber desk"
+  },
+  {
+   "spread": "shared",
+   "id": "G02",
+   "stem": "book-block",
+   "file": "shared/book-block.webp",
+   "phone": "shared/book-block@phone.webp",
+   "width": 2048,
+   "height": 1152,
+   "phoneWidth": 1024,
+   "phoneHeight": 576,
+   "alpha": true,
+   "band": "D0",
+   "z": -28,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    93,
+    29,
+    1862,
+    1094
+   ],
+   "bytes": 278980,
+   "phoneBytes": 77990,
+   "note": "open book silhouette, page edges + plum cloth spine"
+  },
+  {
+   "spread": "shared",
+   "id": "G03",
+   "stem": "leaf-left",
+   "file": "shared/leaf-left.webp",
+   "phone": "shared/leaf-left@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": false,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5005,
+    0.5
+   ],
+   "content": [
+    1,
+    0,
+    1023,
+    1024
+   ],
+   "bytes": 157686,
+   "phoneBytes": 33886,
+   "note": "blank left leaf, gutter wear on right"
+  },
+  {
+   "spread": "shared",
+   "id": "G04",
+   "stem": "leaf-right",
+   "file": "shared/leaf-right.webp",
+   "phone": "shared/leaf-right@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": false,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    1024,
+    1024
+   ],
+   "bytes": 144620,
+   "phoneBytes": 28546,
+   "note": "blank right leaf, gutter wear on left"
+  },
+  {
+   "spread": "shared",
+   "id": "G05",
+   "stem": "card-back",
+   "file": "shared/card-back.webp",
+   "phone": "shared/card-back@phone.webp",
+   "width": 512,
+   "height": 512,
+   "phoneWidth": 256,
+   "phoneHeight": 256,
+   "alpha": false,
+   "band": "surface",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    512,
+    512
+   ],
+   "bytes": 15018,
+   "phoneBytes": 1556,
+   "note": "blank reverse stock, tileable"
+  },
+  {
+   "spread": "shared",
+   "id": "G06",
+   "stem": "leaf-verso",
+   "file": "shared/leaf-verso.webp",
+   "phone": "shared/leaf-verso@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": false,
+   "band": "turn",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.502,
+    0.499
+   ],
+   "content": [
+    4,
+    4,
+    1020,
+    1014
+   ],
+   "bytes": 145446,
+   "phoneBytes": 31970,
+   "note": "back of turning leaf"
+  },
+  {
+   "spread": "shared",
+   "id": "G07",
+   "stem": "gutter-occlusion",
+   "file": "shared/gutter-occlusion.webp",
+   "phone": "shared/gutter-occlusion@phone.webp",
+   "width": 256,
+   "height": 1024,
+   "phoneWidth": 128,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    9,
+    0,
+    238,
+    1024
+   ],
+   "bytes": 114426,
+   "phoneBytes": 33944,
+   "note": "gutter shadow, transparent both sides"
+  },
+  {
+   "spread": "shared",
+   "id": "G08",
+   "stem": "contact-shadow",
+   "file": "shared/contact-shadow.webp",
+   "phone": "shared/contact-shadow@phone.webp",
+   "width": 512,
+   "height": 256,
+   "phoneWidth": 256,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "receiver",
+   "z": null,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    83,
+    500,
+    90
+   ],
+   "bytes": 22672,
+   "phoneBytes": 6616,
+   "note": "tintable contact shadow"
+  },
+  {
+   "spread": "shared",
+   "id": "G09",
+   "stem": "paper-flecks",
+   "file": "shared/paper-flecks.webp",
+   "phone": "shared/paper-flecks@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D6",
+   "z": 150,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    6,
+    244,
+    244
+   ],
+   "bytes": 18022,
+   "phoneBytes": 7796,
+   "note": "six fibre scraps"
+  },
+  {
+   "spread": "shared",
+   "id": "G10",
+   "stem": "ribbon-sound",
+   "file": "shared/ribbon-sound.webp",
+   "phone": "shared/ribbon-sound@phone.webp",
+   "width": 128,
+   "height": 768,
+   "phoneWidth": 64,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "overlay",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.4961,
+    0.5
+   ],
+   "content": [
+    5,
+    4,
+    117,
+    760
+   ],
+   "bytes": 41638,
+   "phoneBytes": 14060,
+   "note": "teal ribbon skin for sound range"
+  },
+  {
+   "spread": "shared",
+   "id": "G11",
+   "stem": "ribbon-voice",
+   "file": "shared/ribbon-voice.webp",
+   "phone": "shared/ribbon-voice@phone.webp",
+   "width": 128,
+   "height": 768,
+   "phoneWidth": 64,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "overlay",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.4993
+   ],
+   "content": [
+    4,
+    7,
+    120,
+    753
+   ],
+   "bytes": 37848,
+   "phoneBytes": 12314,
+   "note": "plum ribbon skin for narration range"
+  },
+  {
+   "spread": "shared",
+   "id": "G12",
+   "stem": "title-lettering",
+   "file": "shared/title-lettering.webp",
+   "phone": "shared/title-lettering@phone.webp",
+   "width": 1536,
+   "height": 640,
+   "phoneWidth": 768,
+   "phoneHeight": 320,
+   "alpha": true,
+   "band": "text",
+   "z": null,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.4997,
+    0.5
+   ],
+   "content": [
+    105,
+    16,
+    1325,
+    608
+   ],
+   "bytes": 151124,
+   "phoneBytes": 58862,
+   "note": "THE LAST HOUSE / ON THE PAGE lettering"
+  },
+  {
+   "spread": "01",
+   "id": "01a",
+   "stem": "parcel-ground",
+   "file": "01/parcel-ground.webp",
+   "phone": "01/parcel-ground@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    2048,
+    1024
+   ],
+   "bytes": 308288,
+   "phoneBytes": 88320,
+   "note": "torn parcel wrapper, open centre, three dents"
+  },
+  {
+   "spread": "01",
+   "id": "01b",
+   "stem": "night-cutout",
+   "file": "01/night-cutout.webp",
+   "phone": "01/night-cutout@phone.webp",
+   "width": 1024,
+   "height": 512,
+   "phoneWidth": 512,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9746
+   ],
+   "content": [
+    66,
+    13,
+    892,
+    486
+   ],
+   "bytes": 116004,
+   "phoneBytes": 43402,
+   "note": "moon + two trees silhouette"
+  },
+  {
+   "spread": "01",
+   "id": "01c",
+   "stem": "house-left",
+   "file": "01/house-left.webp",
+   "phone": "01/house-left@phone.webp",
+   "width": 768,
+   "height": 1024,
+   "phoneWidth": 384,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "V",
+   "fold": "V-fold half: hinge is the central seam edge, bottom glue tab fixed to the leaf",
+   "pivot": [
+    0.9688,
+    0.9766
+   ],
+   "content": [
+    425,
+    24,
+    319,
+    976
+   ],
+   "bytes": 80150,
+   "phoneBytes": 24866,
+   "note": "left half of house frontage; seam on right edge"
+  },
+  {
+   "spread": "01",
+   "id": "01d",
+   "stem": "house-right",
+   "file": "01/house-right.webp",
+   "phone": "01/house-right@phone.webp",
+   "width": 768,
+   "height": 1024,
+   "phoneWidth": 384,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "V",
+   "fold": "V-fold half: hinge is the central seam edge, bottom glue tab fixed to the leaf",
+   "pivot": [
+    0.0312,
+    0.9766
+   ],
+   "content": [
+    24,
+    24,
+    325,
+    976
+   ],
+   "bytes": 79950,
+   "phoneBytes": 24468,
+   "note": "right half; window hole transparent; seam on left edge"
+  },
+  {
+   "spread": "01",
+   "id": "01e",
+   "stem": "roof",
+   "file": "01/roof.webp",
+   "phone": "01/roof@phone.webp",
+   "width": 1024,
+   "height": 512,
+   "phoneWidth": 512,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4995,
+    0.9746
+   ],
+   "content": [
+    117,
+    13,
+    789,
+    486
+   ],
+   "bytes": 76912,
+   "phoneBytes": 24744,
+   "note": "three-peaked roof strip"
+  },
+  {
+   "spread": "01",
+   "id": "01f",
+   "stem": "door",
+   "file": "01/door.webp",
+   "phone": "01/door@phone.webp",
+   "width": 256,
+   "height": 512,
+   "phoneWidth": 128,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "L",
+   "fold": "left-edge hinge: swings about a vertical axis at the content's left edge",
+   "pivot": [
+    0.0234,
+    0.499
+   ],
+   "content": [
+    6,
+    6,
+    244,
+    499
+   ],
+   "bytes": 38896,
+   "phoneBytes": 11960,
+   "note": "teal front door with knocker"
+  },
+  {
+   "spread": "01",
+   "id": "01g",
+   "stem": "window-glow",
+   "file": "01/window-glow.webp",
+   "phone": "01/window-glow@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.498,
+    0.5
+   ],
+   "content": [
+    6,
+    6,
+    243,
+    244
+   ],
+   "bytes": 15086,
+   "phoneBytes": 5768,
+   "note": "amber glow card behind window hole"
+  },
+  {
+   "spread": "01",
+   "id": "01h",
+   "stem": "orange-sleeve",
+   "file": "01/orange-sleeve.webp",
+   "phone": "01/orange-sleeve@phone.webp",
+   "width": 256,
+   "height": 256,
+   "phoneWidth": 128,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9766
+   ],
+   "content": [
+    77,
+    6,
+    102,
+    244
+   ],
+   "bytes": 9640,
+   "phoneBytes": 3926,
+   "note": "Nib's sleeve + hand peeking"
+  },
+  {
+   "spread": "01",
+   "id": "01i",
+   "stem": "seam",
+   "file": "01/seam.webp",
+   "phone": "01/seam@phone.webp",
+   "width": 256,
+   "height": 768,
+   "phoneWidth": 128,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    112,
+    6,
+    32,
+    756
+   ],
+   "bytes": 12522,
+   "phoneBytes": 5234,
+   "note": "vertical red binding thread"
+  }
+ ]
+}
