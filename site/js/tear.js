@@ -19,7 +19,10 @@ function loadThree() {
 const VERT = `
 uniform float uProg; uniform float uSide; uniform float uAspect; uniform float uFly;
 varying vec2 vUv; varying float vShade; varying float vD;
-float tearX(float v) { return 0.5 + 0.018 * sin(v * 47.0) + 0.012 * sin(v * 113.0 + 1.7) + 0.006 * sin(v * 291.0); }
+float hh(float x) { return fract(sin(x * 127.1) * 43758.5453); }
+float vn(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hh(i), hh(i + 1.0), f); }
+// an irregular rip: a slow wander, uneven teeth of varying size, and fine fibre jitter
+float tearX(float v) { return 0.5 + 0.05 * (vn(v * 3.1) - 0.5) + 0.028 * (vn(v * 17.0 + 4.0) - 0.5) * (0.4 + vn(v * 5.0)) + 0.008 * (vn(v * 90.0) - 0.5); }
 void main() {
   vUv = uv;
   float t = tearX(uv.y);
