@@ -680,7 +680,8 @@ function captions() {
   // the practice caption also outranks the page's own text where they meet (small phones)
   if (pr) {
     const a = pr.querySelector('.pr-cap').getBoundingClientRect(), b = copyEl.getBoundingClientRect();
-    const hit = a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right;
+    // with a margin: the title's ink (rotated, drop-shadowed) reaches a few px outside the copy box
+    const m = 10, hit = a.bottom + m > b.top && a.top - m < b.bottom && a.right + m > b.left && a.left - m < b.right;
     copyEl.classList.toggle('cap-wait', hit);
   } else if (!pr && copyEl.classList.contains('cap-wait')) copyEl.classList.remove('cap-wait');
   const order = ['practice', 'idle', 'ribbon', 'margin'], top = order.find((k) => on[k]);

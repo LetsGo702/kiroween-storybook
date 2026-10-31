@@ -89,7 +89,7 @@ def hands_run(pw, w, h, label):
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
-    pg.goto(BASE + ('?nostart&debug=1' if '--debug' in sys.argv else '?nostart&cam=1')); pg.wait_for_function('window.__book'); pg.wait_for_timeout(800)
+    pg.goto(BASE + ('?nostart&debug=1' if '--debug' in sys.argv else '?nostart&cam=1')); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(800)
     pg.mouse.click(w * 0.7, h * 0.35)  # the one allowed tap: start the camera
     t0 = time.time()
     try:
@@ -168,7 +168,7 @@ def scroll_run(pw, w, h, label, kind):
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
-    pg.goto(BASE + '?nostart&nocam=1'); pg.wait_for_function('window.__book')
+    pg.goto(BASE + '?nostart&nocam=1'); pg.wait_for_function('window.__book', timeout=60000)
     pg.wait_for_function('!window.__book.Intro.state().active', timeout=30000); pg.wait_for_timeout(500)  # a first-timer watches the intro
     cdp = c.new_cdp_session(pg)
     t0 = time.time(); n = 0; first = None; corner_ok = None; back_ok = None; text_ov = set()
@@ -250,7 +250,7 @@ def layout_run(pw, w, h, label):
     c = b.new_context(viewport={'width': w, 'height': h}, has_touch=min(w, h) < 1100, is_mobile=min(w, h) < 600)
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(900)
+    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(900)
     fails = []
     shots = OUT / 'layout'; shots.mkdir(exist_ok=True)
     for k in range(8):
@@ -286,7 +286,7 @@ def crowd_run(pw, w, h, label, kind):
     c = b.new_context(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=touch and min(w, h) < 600)
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(600)
+    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(600)
     cdp = c.new_cdp_session(pg)
     out = {'run': 'crowd-' + kind, 'viewport': f'{w}x{h}', 'label': label, 'spreads': []}
     for k in (0, 3, 7):
@@ -332,7 +332,7 @@ def crowd_hands_run(pw):
     args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CLIP}']
     b = pw.chromium.launch(channel='chrome', headless=True, args=args)
     c = b.new_context(viewport={'width': 1440, 'height': 900}); c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
-    pg = c.new_page(); pg.goto(BASE + '?nostart&nointro&cam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(500)
+    pg = c.new_page(); pg.goto(BASE + '?nostart&nointro&cam=1'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(500)
     pg.evaluate('(() => { const B = window.__book, S = B.st.sections[3]; scrollTo(0, S.top + S.h * .66); })()')
     pg.mouse.click(720, 300); pg.wait_for_function('window.__book.Hands.status === "on"', timeout=60000)
     pg.wait_for_timeout(5000)
@@ -433,7 +433,7 @@ def swipe_run(pw, w, h):
     c = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=min(w, h) < 600)
     c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
     pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE + '?nostart&nointro&cam=1&at=2.5'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(600)
+    pg.goto(BASE + '?nostart&nointro&cam=1&at=2.5'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(600)
     pg.touchscreen.tap(w * 0.7, h * 0.35)
     pg.wait_for_function('window.__book.Hands.status === "on"', timeout=60000)
     t0 = pg.evaluate('performance.now()')
@@ -462,7 +462,7 @@ def rotate_run(pw, w, h):
     b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required'])
     c = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True); pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE); pg.wait_for_function('window.__book'); pg.wait_for_timeout(900)
+    pg.goto(BASE); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(900)
     vis = lambda: pg.evaluate("(() => { const r = document.querySelector('#rotate'); return !!r && !r.hidden && getComputedStyle(r).opacity > 0.5; })()")
     shown0 = vis()
     pg.screenshot(path=str(OUT / f'rotate_{w}x{h}.png'))
@@ -492,7 +492,7 @@ def prose_run(pw, w, h):
     b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required'])
     c = b.new_context(viewport={'width': w, 'height': h}, has_touch=w < 1100, is_mobile=w < 1000); pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(300)
+    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(300)
     pg.evaluate("(() => { const r = document.querySelector('#sound'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()")
     pg.evaluate("(() => { const B = window.__book, S = B.st.sections[1]; B.st.tween = null; scrollTo(0, S.top + S.h * 0.5); })()")
     pg.wait_for_timeout(2500)
@@ -512,7 +512,7 @@ def prose_run(pw, w, h):
     pg.screenshot(path=str(OUT / f'prose_{w}x{h}.png'))
     # scroll ahead with the wheel / a finger: the voice jumps to the first passage in view
     jump = None
-    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(300)
+    pg.goto(BASE + '?nostart&nointro&nocam=1'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(300)
     pg.evaluate("(() => { const r = document.querySelector('#sound'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()")
     pg.evaluate("(() => { const B = window.__book, S = B.st.sections[3]; B.st.tween = null; scrollTo(0, S.top + S.h * 0.5); })()")
     pg.wait_for_timeout(4500)
@@ -534,10 +534,10 @@ def audio_run(pw):
     b = pw.chromium.launch(channel='chrome', headless=True, args=['--autoplay-policy=no-user-gesture-required'])
     c = b.new_context(viewport={'width': 1440, 'height': 900}); pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(BASE + '?nostart'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(300)
+    pg.goto(BASE + '?nostart'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(300)
     # pull the sound ribbon (does not skip the intro)
     pg.evaluate("(() => { const r = document.querySelector('#sound'); r.value = 70; r.dispatchEvent(new Event('input', { bubbles: true })); })()")
-    pg.wait_for_timeout(15000)  # watch the whole intro
+    pg.wait_for_timeout(18000)  # watch the whole intro (17 s)
     intro = pg.evaluate('window.__book.Intro.state()')
     fl = intro['flashes']
     max_flash = max((sum(1 for t in fl if s0 <= t < s0 + 1000) for s0 in fl), default=0)

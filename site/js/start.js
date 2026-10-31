@@ -37,6 +37,9 @@ export function show({ tier, Audio, onDone }) {
   const seen = store.get() === 'done';
   S.seen = seen;
   const G12 = resolve('G12');
+  // the hands choice is the painted candle with its flame sheet (the drawn SVG is only a fallback)
+  const pc = resolve('hw/candle'), pf = resolve('hw/flame');
+  const candle = pc && pf ? `<span class="st-pc" aria-hidden="true"><img src="${url(pc, tier)}" alt="" width="128" height="384"><b style="background-image:url('${url(pf, tier)}')"></b></span>` : CANDLE;
   root = document.createElement('div');
   root.id = 'start';
   root.innerHTML = `
@@ -44,7 +47,7 @@ export function show({ tier, Audio, onDone }) {
     ${G12 ? `<img class="st-title" alt="The Last House on the Page" src="${url(G12, tier)}" width="1536" height="640">` : '<h1 class="st-title">The Last House on the Page</h1>'}
     <p class="st-lead">How will you read tonight?</p>
     <div class="st-choices" role="group" aria-label="How to read">
-      <button class="st-obj rec" data-mode="hands"><em class="st-rec">recommended</em>${CANDLE}<span>With your hands</span><i>hold one up to the camera</i></button>
+      <button class="st-obj rec" data-mode="hands"><em class="st-rec">recommended</em>${candle}<span>With your hands</span><i>hold one up to the camera</i></button>
       <button class="st-obj" data-mode="touch">${PRINT}<span>With a finger</span><i>touch and swipe</i></button>
       <button class="st-obj" data-mode="mouse">${QUILL}<span>With a mouse</span><i>scroll, drag and click</i></button>
     </div>
