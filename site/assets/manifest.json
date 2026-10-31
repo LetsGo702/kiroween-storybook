@@ -22,9 +22,9 @@
   ]
  },
  "totals": {
-  "desktopBytes": 2211662,
-  "phoneBytes": 657716,
-  "layers": 21
+  "desktopBytes": 4555850,
+  "phoneBytes": 1445066,
+  "layers": 40
  },
  "layers": [
   {
@@ -400,8 +400,8 @@
     2048,
     1024
    ],
-   "bytes": 308288,
-   "phoneBytes": 88320,
+   "bytes": 105380,
+   "phoneBytes": 38780,
    "note": "torn parcel wrapper, open centre, three dents"
   },
   {
@@ -635,6 +635,557 @@
    "bytes": 12522,
    "phoneBytes": 5234,
    "note": "vertical red binding thread"
+  },
+  {
+   "spread": "02",
+   "id": "02a",
+   "stem": "hall-ground",
+   "file": "02/hall-ground.webp",
+   "phone": "02/hall-ground@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5017,
+    0.5
+   ],
+   "content": [
+    36,
+    0,
+    1983,
+    1024
+   ],
+   "bytes": 520824,
+   "phoneBytes": 181614,
+   "note": "plank hallway floor + striped runner"
+  },
+  {
+   "spread": "02",
+   "id": "02b",
+   "stem": "hall-back",
+   "file": "02/hall-back.webp",
+   "phone": "02/hall-back@phone.webp",
+   "width": 1536,
+   "height": 1024,
+   "phoneWidth": 768,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9746
+   ],
+   "content": [
+    59,
+    26,
+    1418,
+    972
+   ],
+   "bytes": 339926,
+   "phoneBytes": 92134,
+   "note": "teal wallpaper hall into darkness"
+  },
+  {
+   "spread": "02",
+   "id": "02c",
+   "stem": "keeper-shadow",
+   "file": "02/keeper-shadow.webp",
+   "phone": "02/keeper-shadow@phone.webp",
+   "width": 512,
+   "height": 1024,
+   "phoneWidth": 256,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.499,
+    0.5
+   ],
+   "content": [
+    113,
+    13,
+    285,
+    998
+   ],
+   "bytes": 92624,
+   "phoneBytes": 28918,
+   "note": "tall plum silhouette with two window gaps"
+  },
+  {
+   "spread": "02",
+   "id": "02d",
+   "stem": "door-frame",
+   "file": "02/door-frame.webp",
+   "phone": "02/door-frame@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.4995,
+    0.9746
+   ],
+   "content": [
+    146,
+    26,
+    731,
+    972
+   ],
+   "bytes": 128724,
+   "phoneBytes": 41906,
+   "note": "freestanding doorway surround, open centre"
+  },
+  {
+   "spread": "02",
+   "id": "02e",
+   "stem": "door-leaf",
+   "file": "02/door-leaf.webp",
+   "phone": "02/door-leaf@phone.webp",
+   "width": 512,
+   "height": 1024,
+   "phoneWidth": 256,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "L",
+   "fold": "left-edge hinge: swings about a vertical axis at the content's left edge",
+   "pivot": [
+    0.0254,
+    0.4995
+   ],
+   "content": [
+    13,
+    74,
+    486,
+    875
+   ],
+   "bytes": 133816,
+   "phoneBytes": 36596,
+   "note": "inside of the teal door"
+  },
+  {
+   "spread": "02",
+   "id": "02f",
+   "stem": "nib-body",
+   "file": "02/nib-body.webp",
+   "phone": "02/nib-body@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.499,
+    0.9831
+   ],
+   "content": [
+    96,
+    13,
+    319,
+    742
+   ],
+   "bytes": 71656,
+   "phoneBytes": 24654,
+   "note": "Nib frightened, left forearm omitted"
+  },
+  {
+   "spread": "02",
+   "id": "02g",
+   "stem": "nib-forearm",
+   "file": "02/nib-forearm.webp",
+   "phone": "02/nib-forearm@phone.webp",
+   "width": 256,
+   "height": 384,
+   "phoneWidth": 128,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "elbow",
+   "fold": "limb: pivot at the elbow end that overlaps the body",
+   "pivot": [
+    0.0234,
+    0.6979
+   ],
+   "content": [
+    6,
+    268,
+    244,
+    110
+   ],
+   "bytes": 12226,
+   "phoneBytes": 4892,
+   "note": "Nib's reaching left forearm"
+  },
+  {
+   "spread": "02",
+   "id": "02h",
+   "stem": "reader-shadow",
+   "file": "02/reader-shadow.webp",
+   "phone": "02/reader-shadow@phone.webp",
+   "width": 1024,
+   "height": 512,
+   "phoneWidth": 512,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.7324,
+    0.5
+   ],
+   "content": [
+    476,
+    0,
+    548,
+    512
+   ],
+   "bytes": 75650,
+   "phoneBytes": 22516,
+   "note": "generic reader shadow lower right"
+  },
+  {
+   "spread": "02",
+   "id": "02i",
+   "stem": "red-stitch",
+   "file": "02/red-stitch.webp",
+   "phone": "02/red-stitch@phone.webp",
+   "width": 1024,
+   "height": 256,
+   "phoneWidth": 512,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    46,
+    1012,
+    164
+   ],
+   "bytes": 27002,
+   "phoneBytes": 10558,
+   "note": "first red stitch"
+  },
+  {
+   "spread": "03",
+   "id": "03a",
+   "stem": "street-ground",
+   "file": "03/street-ground.webp",
+   "phone": "03/street-ground@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.5974,
+    0.5
+   ],
+   "content": [
+    418,
+    0,
+    1611,
+    1024
+   ],
+   "bytes": 521740,
+   "phoneBytes": 182500,
+   "note": "crooked street with striped path"
+  },
+  {
+   "spread": "03",
+   "id": "03b",
+   "stem": "sky",
+   "file": "03/sky.webp",
+   "phone": "03/sky@phone.webp",
+   "width": 1536,
+   "height": 512,
+   "phoneWidth": 768,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "D2",
+   "z": 16,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9746
+   ],
+   "content": [
+    13,
+    92,
+    1510,
+    407
+   ],
+   "bytes": 166656,
+   "phoneBytes": 47262,
+   "note": "plum night wash, torn clouds, moon"
+  },
+  {
+   "spread": "03",
+   "id": "03c",
+   "stem": "house-A",
+   "file": "03/house-A.webp",
+   "phone": "03/house-A@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "L",
+   "fold": "left-edge hinge: swings about a vertical axis at the content's left edge",
+   "pivot": [
+    0.1582,
+    0.5
+   ],
+   "content": [
+    81,
+    13,
+    350,
+    742
+   ],
+   "bytes": 69292,
+   "phoneBytes": 23254,
+   "note": "soot terrace front"
+  },
+  {
+   "spread": "03",
+   "id": "03d",
+   "stem": "house-B",
+   "file": "03/house-B.webp",
+   "phone": "03/house-B@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D3",
+   "z": 40,
+   "hinge": "R",
+   "fold": "right-edge hinge: swings about a vertical axis at the content's right edge",
+   "pivot": [
+    0.9102,
+    0.5
+   ],
+   "content": [
+    46,
+    13,
+    420,
+    742
+   ],
+   "bytes": 92158,
+   "phoneBytes": 30090,
+   "note": "teal terrace front"
+  },
+  {
+   "spread": "03",
+   "id": "03e",
+   "stem": "house-C",
+   "file": "03/house-C.webp",
+   "phone": "03/house-C@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "L",
+   "fold": "left-edge hinge: swings about a vertical axis at the content's left edge",
+   "pivot": [
+    0.1484,
+    0.5
+   ],
+   "content": [
+    76,
+    13,
+    360,
+    742
+   ],
+   "bytes": 79512,
+   "phoneBytes": 26914,
+   "note": "plum terrace front with chimney"
+  },
+  {
+   "spread": "03",
+   "id": "03f",
+   "stem": "back-A",
+   "file": "03/back-A.webp",
+   "phone": "03/back-A@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "reverse",
+   "z": null,
+   "hinge": "L",
+   "fold": "reverse face of house-A: same canvas registration as the front; mount on the rotateY(180deg) back face",
+   "pivot": [
+    0.1582,
+    0.5
+   ],
+   "content": [
+    81,
+    13,
+    350,
+    742
+   ],
+   "bytes": 35194,
+   "phoneBytes": 14194,
+   "note": "blank reverse of house-A"
+  },
+  {
+   "spread": "03",
+   "id": "03g",
+   "stem": "back-B",
+   "file": "03/back-B.webp",
+   "phone": "03/back-B@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "reverse",
+   "z": null,
+   "hinge": "R",
+   "fold": "reverse face of house-B: same canvas registration as the front; mount on the rotateY(180deg) back face",
+   "pivot": [
+    0.9102,
+    0.5
+   ],
+   "content": [
+    46,
+    13,
+    420,
+    742
+   ],
+   "bytes": 42714,
+   "phoneBytes": 16316,
+   "note": "blank reverse of house-B"
+  },
+  {
+   "spread": "03",
+   "id": "03h",
+   "stem": "back-C",
+   "file": "03/back-C.webp",
+   "phone": "03/back-C@phone.webp",
+   "width": 512,
+   "height": 768,
+   "phoneWidth": 256,
+   "phoneHeight": 384,
+   "alpha": true,
+   "band": "reverse",
+   "z": null,
+   "hinge": "L",
+   "fold": "reverse face of house-C: same canvas registration as the front; mount on the rotateY(180deg) back face",
+   "pivot": [
+    0.1484,
+    0.5
+   ],
+   "content": [
+    76,
+    13,
+    360,
+    742
+   ],
+   "bytes": 37894,
+   "phoneBytes": 15302,
+   "note": "blank reverse of house-C"
+  },
+  {
+   "spread": "03",
+   "id": "03i",
+   "stem": "nib",
+   "file": "03/nib.webp",
+   "phone": "03/nib@phone.webp",
+   "width": 384,
+   "height": 640,
+   "phoneWidth": 192,
+   "phoneHeight": 320,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9844
+   ],
+   "content": [
+    70,
+    10,
+    244,
+    620
+   ],
+   "bytes": 52546,
+   "phoneBytes": 17948,
+   "note": "Nib looking away nervously"
+  },
+  {
+   "spread": "03",
+   "id": "03j",
+   "stem": "seam",
+   "file": "03/seam.webp",
+   "phone": "03/seam@phone.webp",
+   "width": 1536,
+   "height": 256,
+   "phoneWidth": 768,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "flat",
+   "fold": "printed flat on the receiving plane; no fold",
+   "pivot": [
+    0.4997,
+    0.5
+   ],
+   "content": [
+    11,
+    6,
+    1513,
+    244
+   ],
+   "bytes": 46942,
+   "phoneBytes": 19322,
+   "note": "two joined red stitches"
   }
  ]
 }

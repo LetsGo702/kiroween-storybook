@@ -37,5 +37,9 @@
     "shared/gutter-occlusion":  {
                                     "cover":  true,
                                     "floor":  0.05
-                                }
+                                },
+    "02/reader-shadow":  {
+                             "anchor":  "br",
+                             "margin":  0
+                         }
 }

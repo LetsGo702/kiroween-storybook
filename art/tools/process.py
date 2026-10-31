@@ -101,8 +101,26 @@ def fit(img, W, H, anchor="bottom", margin=None):
     can = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     x = (W - nw) // 2
     y = H - m - nh if anchor == "bottom" else (H - nh) // 2
+    if anchor == "br":  # bleeds off the bottom-right corner
+        x, y = W - nw, H - nh
     can.paste(img, (x, y))
     return can, (x, y, nw, nh)
+
+
+def prose_clear(img):
+    """Fade any paint out of the left-leaf prose safe zone (x 8-40%, y 38-84% of the spread), with a ragged wash edge."""
+    W, H = img.size
+    m = np.zeros((H, W), np.float32)
+    x0, x1, y0, y1 = int(W * 0.05), int(W * 0.43), int(H * 0.33), int(H * 0.89)
+    m[y0:y1, x0:x1] = 1
+    rng = np.random.default_rng(7)
+    noise = cv2.GaussianBlur(rng.random((H, W)).astype(np.float32), (0, 0), 18)
+    noise = (noise - noise.min()) / (noise.max() - noise.min() + 1e-6)
+    m = cv2.GaussianBlur(m, (0, 0), 40)
+    m = np.clip((m - 0.35 + (noise - 0.5) * 0.5) * 3.0, 0, 1)
+    arr = np.asarray(img).astype(np.float32)
+    arr[..., 3] *= (1 - m)
+    return Image.fromarray(arr.astype(np.uint8), "RGBA")
 
 
 def to_rgba(rgb, a):
@@ -156,8 +174,9 @@ def prepare(src, mode, ov, W=None, H=None, hinge="flat", fit_it=True):
                 bg = np.array([1.0, 1.0, 1.0], np.float32)
             col, a = color_to_alpha(rgb, bg)
             # paper-grain noise floor measured on the border strips
-            bd = np.concatenate([a[:16].ravel(), a[-16:].ravel(), a[:, :16].ravel(), a[:, -16:].ravel()])
-            fl = ov.get("floor", max(0.04, float(np.percentile(bd, 99.5)) + 0.03))
+            strips = [a[:16], a[-16:], a[:, :16], a[:, -16:]]
+            noise = min(float(np.percentile(s, 99.5)) for s in strips)  # cleanest side
+            fl = ov.get("floor", min(0.15, max(0.04, noise + 0.03)))
             a = cv2.GaussianBlur(a, (0, 0), 0.8) if ov.get("smooth", True) else a
             a = np.clip((a - fl) / (1 - fl), 0, 1)
             print(f"  print floor {fl:.3f}")
@@ -186,6 +205,8 @@ def prepare(src, mode, ov, W=None, H=None, hinge="flat", fit_it=True):
             return img, alpha
         if full:
             out = cover(img, W, H)
+            if (W, H) == (2048, 1024) and ov.get("prose_clear", True):
+                out = prose_clear(out)
         else:
             x0, y0, x1, y1 = bbox(a)
             img = img.crop((x0, y0, x1, y1))
