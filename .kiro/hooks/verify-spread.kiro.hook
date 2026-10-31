@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Verify spreads after a task",
+  "description": "After the agent finishes a spec task, run headless QA at phone and desktop sizes and review screenshots against the task's acceptance criteria.",
+  "version": "1",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Serve site/ on 127.0.0.1:8917 and run `python tools/qa.py`. Read reports/qa/report.json and look at the screenshots for the spreads the task touched. Check: no console errors, every spread reachable, prose readable and not covered by art, frame times near 16.7 ms. If hands.js changed also run tools/fakecam/test_hands.py. Report which acceptance criteria are met and which still need a physical device; never mark phone testing complete from an emulator."
+  }
+}

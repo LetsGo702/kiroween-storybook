@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Validate fold timelines",
+  "description": "When a timeline, scene rig or scene view changes, sample every piece at random progress values in headless Chrome: transforms must be finite, within authored limits and deterministic.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "site/js/scenes.js",
+      "site/js/timeline.js",
+      "site/js/sceneview.js"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python tools/check_timeline.py"
+  }
+}

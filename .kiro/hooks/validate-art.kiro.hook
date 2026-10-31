@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Validate story asset contracts",
+  "description": "When the art manifest, a processed layer or the scene rigs change, check every layer exists, decodes at its declared size, has real alpha, and that every asset code used by scenes.js resolves.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "site/assets/manifest.json",
+      "site/assets/**/*.webp",
+      "site/js/scenes.js"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python tools/check_assets.py"
+  }
+}

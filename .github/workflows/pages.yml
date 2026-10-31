@@ -1,0 +1,36 @@
+# Deploys site/ (static, no build step) to GitHub Pages.
+# Not active until the owner enables Pages (Settings > Pages > Source: GitHub Actions) and sets the
+# repository variable PAGES_ENABLED=true (pushes are skipped until then; manual runs always try).
+# Pages serves over HTTPS, so the optional webcam hand tracking works there.
+name: Deploy book to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
