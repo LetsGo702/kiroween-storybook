@@ -22,9 +22,9 @@
   ]
  },
  "totals": {
-  "desktopBytes": 11881118,
-  "phoneBytes": 3899096,
-  "layers": 119
+  "desktopBytes": 13917900,
+  "phoneBytes": 4496106,
+  "layers": 134
  },
  "layers": [
   {
@@ -3477,6 +3477,441 @@
    "bytes": 27362,
    "phoneBytes": 9790,
    "note": "amber window, shadow hands sliding down"
+  },
+  {
+   "spread": "intro",
+   "id": "I01",
+   "stem": "book-closed",
+   "file": "intro/book-closed.webp",
+   "phone": "intro/book-closed@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "D1",
+   "z": 0,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    34,
+    26,
+    956,
+    972
+   ],
+   "bytes": 437042,
+   "phoneBytes": 99942,
+   "note": "closed book from above (cover face), clasp at right edge"
+  },
+  {
+   "spread": "intro",
+   "id": "I02",
+   "stem": "cover-inside",
+   "file": "intro/cover-inside.webp",
+   "phone": "intro/cover-inside@phone.webp",
+   "width": 1024,
+   "height": 1024,
+   "phoneWidth": 512,
+   "phoneHeight": 512,
+   "alpha": false,
+   "band": "turn",
+   "z": null,
+   "hinge": "L",
+   "fold": "left-edge hinge: swings about a vertical axis at the content's left edge",
+   "pivot": [
+    0.0,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    1024,
+    1024
+   ],
+   "bytes": 328508,
+   "phoneBytes": 93978,
+   "note": "inside of the front cover (endpaper), back face of book-closed"
+  },
+  {
+   "spread": "intro",
+   "id": "I03",
+   "stem": "lock-closed",
+   "file": "intro/lock-closed.webp",
+   "phone": "intro/lock-closed@phone.webp",
+   "width": 256,
+   "height": 384,
+   "phoneWidth": 128,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    6,
+    61,
+    244,
+    262
+   ],
+   "bytes": 21870,
+   "phoneBytes": 7376,
+   "note": "brass clasp lock, closed"
+  },
+  {
+   "spread": "intro",
+   "id": "I04",
+   "stem": "lock-open",
+   "file": "intro/lock-open.webp",
+   "phone": "intro/lock-open@phone.webp",
+   "width": 256,
+   "height": 384,
+   "phoneWidth": 128,
+   "phoneHeight": 192,
+   "alpha": true,
+   "band": "D4",
+   "z": 78,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.4987
+   ],
+   "content": [
+    6,
+    61,
+    244,
+    261
+   ],
+   "bytes": 19906,
+   "phoneBytes": 6706,
+   "note": "brass clasp lock, sprung open"
+  },
+  {
+   "spread": "intro",
+   "id": "I05",
+   "stem": "key",
+   "file": "intro/key.webp",
+   "phone": "intro/key@phone.webp",
+   "width": 384,
+   "height": 256,
+   "phoneWidth": 192,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.498
+   ],
+   "content": [
+    6,
+    45,
+    372,
+    165
+   ],
+   "bytes": 20698,
+   "phoneBytes": 7966,
+   "note": "house-bow key; pivot at shaft tip for the turn"
+  },
+  {
+   "spread": "intro",
+   "id": "I06",
+   "stem": "spine-edge",
+   "file": "intro/spine-edge.webp",
+   "phone": "intro/spine-edge@phone.webp",
+   "width": 64,
+   "height": 1024,
+   "phoneWidth": 32,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "turn",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    64,
+    1024
+   ],
+   "bytes": 23486,
+   "phoneBytes": 8090,
+   "note": "cover thickness strip (cropped from book-closed spine)"
+  },
+  {
+   "spread": "intro",
+   "id": "I07",
+   "stem": "word-the",
+   "file": "intro/word-the.webp",
+   "phone": "intro/word-the@phone.webp",
+   "width": 384,
+   "height": 256,
+   "phoneWidth": 192,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9766
+   ],
+   "content": [
+    6,
+    50,
+    372,
+    200
+   ],
+   "bytes": 22092,
+   "phoneBytes": 8602,
+   "note": "torn-paper word THE (used twice)"
+  },
+  {
+   "spread": "intro",
+   "id": "I08",
+   "stem": "word-last",
+   "file": "intro/word-last.webp",
+   "phone": "intro/word-last@phone.webp",
+   "width": 512,
+   "height": 256,
+   "phoneWidth": 256,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.499,
+    0.9766
+   ],
+   "content": [
+    58,
+    6,
+    395,
+    244
+   ],
+   "bytes": 28160,
+   "phoneBytes": 10364,
+   "note": "torn-paper word LAST"
+  },
+  {
+   "spread": "intro",
+   "id": "I09",
+   "stem": "word-house",
+   "file": "intro/word-house.webp",
+   "phone": "intro/word-house@phone.webp",
+   "width": 640,
+   "height": 256,
+   "phoneWidth": 320,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9766
+   ],
+   "content": [
+    65,
+    6,
+    510,
+    244
+   ],
+   "bytes": 36896,
+   "phoneBytes": 13206,
+   "note": "torn-paper word HOUSE"
+  },
+  {
+   "spread": "intro",
+   "id": "I10",
+   "stem": "word-on",
+   "file": "intro/word-on.webp",
+   "phone": "intro/word-on@phone.webp",
+   "width": 320,
+   "height": 256,
+   "phoneWidth": 160,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9766
+   ],
+   "content": [
+    6,
+    33,
+    308,
+    217
+   ],
+   "bytes": 22060,
+   "phoneBytes": 7934,
+   "note": "torn-paper word ON"
+  },
+  {
+   "spread": "intro",
+   "id": "I11",
+   "stem": "word-page",
+   "file": "intro/word-page.webp",
+   "phone": "intro/word-page@phone.webp",
+   "width": 512,
+   "height": 256,
+   "phoneWidth": 256,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D5",
+   "z": 120,
+   "hinge": "B",
+   "fold": "bottom-centre hinge: lies flat on the page, rises to upright with scroll (angle -82deg * smoothstep)",
+   "pivot": [
+    0.5,
+    0.9766
+   ],
+   "content": [
+    31,
+    6,
+    450,
+    244
+   ],
+   "bytes": 30586,
+   "phoneBytes": 10876,
+   "note": "torn-paper word PAGE"
+  },
+  {
+   "spread": "intro",
+   "id": "I12",
+   "stem": "dust",
+   "file": "intro/dust.webp",
+   "phone": "intro/dust@phone.webp",
+   "width": 768,
+   "height": 256,
+   "phoneWidth": 384,
+   "phoneHeight": 128,
+   "alpha": true,
+   "band": "D6",
+   "z": 150,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5495,
+    0.498
+   ],
+   "content": [
+    89,
+    35,
+    666,
+    185
+   ],
+   "bytes": 26196,
+   "phoneBytes": 9716,
+   "note": "3 frames 256x256: puff small -> wide drift"
+  },
+  {
+   "spread": "intro",
+   "id": "I13",
+   "stem": "lightning-plate",
+   "file": "intro/lightning-plate.webp",
+   "phone": "intro/lightning-plate@phone.webp",
+   "width": 2048,
+   "height": 1024,
+   "phoneWidth": 1024,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "overlay",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5061,
+    0.5
+   ],
+   "content": [
+    201,
+    0,
+    1671,
+    1024
+   ],
+   "bytes": 742394,
+   "phoneBytes": 217586,
+   "note": "window-light flash on the desk; add/screen blend"
+  },
+  {
+   "spread": "intro",
+   "id": "I14",
+   "stem": "lightning-bolt",
+   "file": "intro/lightning-bolt.webp",
+   "phone": "intro/lightning-bolt@phone.webp",
+   "width": 512,
+   "height": 1024,
+   "phoneWidth": 256,
+   "phoneHeight": 512,
+   "alpha": true,
+   "band": "overlay",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.499,
+    0.5
+   ],
+   "content": [
+    69,
+    13,
+    373,
+    998
+   ],
+   "bytes": 145114,
+   "phoneBytes": 49034,
+   "note": "bolt; add/screen blend, 2-3 frame flash"
+  },
+  {
+   "spread": "intro",
+   "id": "I15",
+   "stem": "rain",
+   "file": "intro/rain.webp",
+   "phone": "intro/rain@phone.webp",
+   "width": 512,
+   "height": 512,
+   "phoneWidth": 256,
+   "phoneHeight": 256,
+   "alpha": true,
+   "band": "overlay",
+   "z": null,
+   "hinge": "none",
+   "fold": "no hinge (shared texture / skin)",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "content": [
+    0,
+    0,
+    512,
+    512
+   ],
+   "bytes": 131774,
+   "phoneBytes": 45634,
+   "note": "tileable rain streaks; scroll diagonally, screen blend"
   }
  ],
  "frames": {

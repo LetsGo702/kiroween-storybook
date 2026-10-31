@@ -146,7 +146,7 @@ SPREADS = {
         ("I03", "lock-closed", 256, 384, "cut", "D4", "none", "brass clasp lock, closed"),
         ("I04", "lock-open", 256, 384, "cut", "D4", "none", "brass clasp lock, sprung open"),
         ("I05", "key", 384, 256, "cut", "D5", "none", "house-bow key; pivot at shaft tip for the turn"),
-        ("I06", "spine-edge", 64, 1024, "cut", "turn", "none", "cover thickness strip"),
+        ("I06", "spine-edge", 64, 1024, "derived", "turn", "none", "cover thickness strip (cropped from book-closed spine)"),
         ("I07", "word-the", 384, 256, "cut", "D5", "B", "torn-paper word THE (used twice)"),
         ("I08", "word-last", 512, 256, "cut", "D5", "B", "torn-paper word LAST"),
         ("I09", "word-house", 640, 256, "cut", "D5", "B", "torn-paper word HOUSE"),
