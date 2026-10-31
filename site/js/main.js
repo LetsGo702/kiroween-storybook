@@ -95,7 +95,7 @@ function camLine() {
   return {
     off: 'Or hold your hand up to the candle.',
     loading: 'The candle is looking for your hand…',
-    on: 'Pinch the air to hold the page: pull up to raise it, sweep sideways to turn it.',
+    on: 'Pinch the pop-up and pull your hand back to raise it. Pinch the page and sweep to turn it.',
     denied: 'Then your finger will have to do.',
     unavailable: 'Then your finger will have to do.',
   }[Hands.status] || '';
@@ -369,6 +369,13 @@ function initInput() {
   });
   HandsMod.on('status', () => { st.copyKey = ''; html.classList.toggle('hands', Hands.status === 'on'); });
   HandsMod.on('swipe', (dir) => turnBy(dir));
+  // which part of the book a pinch lands on: the pop-up leaf (right page / phone theatre) or the rest
+  Hands.grabTest = (sx, sy) => {
+    const x = sx * st.vw, y = sy * st.vh;
+    if (st.mode === 'tall') return y < st.vh * 0.6 ? 'popup' : 'page';
+    const r = $('#leafR').getBoundingClientRect();
+    return x > r.left - 20 && y < r.bottom + 20 ? 'popup' : 'page';
+  };
   HandsMod.on('pinch', () => { Audio.play('fold'); bloomAt(Hands.x * st.vw, Hands.y * st.vh, 1.3); });
 
   // tilt: decorative only, never requests permission

@@ -16,17 +16,32 @@ def frame(im, cx, cy, scale=0.9):
     h = int(H * scale); w = int(im.width * h / im.height)
     can.paste(im.resize((w, h)), (int(cx * W - w / 2), int(cy * H - h / 2)))
     return can
-def seg(n, im, x0, y0, x1, y1):
-    return [frame(im, x0 + (x1 - x0) * k / max(1, n - 1), y0 + (y1 - y0) * k / max(1, n - 1)) for k in range(n)]
+def seg(n, im, x0, y0, x1, y1, s0=0.9, s1=None):
+    s1 = s0 if s1 is None else s1
+    f = lambda k: k / max(1, n - 1)
+    return [frame(im, x0 + (x1 - x0) * f(k), y0 + (y1 - y0) * f(k), s0 + (s1 - s0) * f(k)) for k in range(n)]
+import os
 frames = []
-frames += seg(45, openh, .5, .55, .5, .55)
-frames += seg(12, pinch, .5, .55, .5, .55)       # pinch, hold
-frames += seg(18, pinch, .5, .55, .8, .55)       # camera-space move right == mirrored screen move LEFT -> forward
-frames += seg(30, openh, .8, .55, .5, .55)
-frames += seg(12, pinch, .5, .62, .5, .62)
-frames += seg(24, pinch, .5, .62, .5, .32)       # pull up
-frames += seg(20, pinch, .5, .32, .5, .32)       # hold the pop
-frames += seg(40, openh, .5, .55, .5, .55)
+if os.environ.get('CLIP') == 'depth':
+    # camera x 0.3 == screen right (mirrored) == the pop-up side; the hand shrinks = pulled back
+    frames += seg(40, openh, .3, .55, .3, .55, .9)
+    frames += seg(12, pinch, .3, .55, .3, .55, .9)
+    frames += seg(36, pinch, .3, .55, .3, .55, .9, .6)    # pull back
+    frames += seg(20, pinch, .3, .55, .3, .55, .6)        # hold
+    frames += seg(20, pinch, .3, .55, .3, .55, .6, .8)    # push forward a bit (lowers)
+    frames += seg(30, openh, .3, .55, .3, .55, .9)        # release
+    frames += seg(12, pinch, .75, .55, .75, .55, .9)      # pinch on the page side (screen left)
+    frames += seg(18, pinch, .7, .55, .98, .55, .9)       # camera-right == screen-left sweep -> next page
+    frames += seg(40, openh, .6, .55, .6, .55, .9)
+else:
+    frames += seg(45, openh, .5, .55, .5, .55)
+    frames += seg(12, pinch, .5, .55, .5, .55)
+    frames += seg(18, pinch, .5, .55, .8, .55)
+    frames += seg(30, openh, .8, .55, .5, .55)
+    frames += seg(12, pinch, .5, .62, .5, .62)
+    frames += seg(24, pinch, .5, .62, .5, .32)
+    frames += seg(20, pinch, .5, .32, .5, .32)
+    frames += seg(40, openh, .5, .55, .5, .55)
 out = open(sys.argv[1], 'wb')
 out.write(f'YUV4MPEG2 W{W} H{H} F{FPS}:1 Ip A1:1 C420jpeg\n'.encode())
 for im in frames:

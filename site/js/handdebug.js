@@ -73,7 +73,9 @@ export function mount(host, { compact = false } = {}) {
       ['pinch', `raw ${D.pinchRaw.toFixed(2)}  smooth ${D.pinchSmooth.toFixed(2)}  (on < ${TUNE.pinchOn}, off > ${TUNE.pinchOff})`],
       ['gesture', `<b>${D.gesture}</b>`],
       ['travel', `dx ${D.dx.toFixed(2)}  dy ${D.dy.toFixed(2)} palm  vx ${D.vx.toFixed(1)} palm/s  (swipe at ${TUNE.swipe})`],
-      ['pull', Hands.pop.toFixed(2)],
+      ['grabbed', D.grabbed || '-'],
+      ['pull-back', `${D.back.toFixed(2)} (palm ${(D.palmRatio * 100).toFixed(0)}% of start, full at ${TUNE.backFull})`],
+      ['pop', Hands.pop.toFixed(2)],
       ['light', `${Hands.x.toFixed(2)}, ${Hands.y.toFixed(2)}`],
     ];
     if (compact) rows.splice(1, 3);

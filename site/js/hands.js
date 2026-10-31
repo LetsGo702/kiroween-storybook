@@ -21,9 +21,10 @@ export const CONNECT = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], 
 export const TUNE = {
   pinchOn: 0.42, pinchOff: 0.62,       // world thumb-index / palm length
   decide: 0.35,                         // palm lengths of travel before swipe vs pull is decided
-  swipe: 1.1,                           // palm lengths sideways to turn a page
+  swipe: 0.8,                           // palm lengths sideways to turn a page
   swipeWindow: 2500,                    // ms after the pinch starts
-  pullFull: 1.8,                        // palm lengths upward for full pop
+  pullFull: 1.8,                        // palm lengths upward for full pop (secondary cue)
+  backFull: 0.32,                       // palm shrink ratio (1 - now/start) for full pop when pulling the hand back
   lostMs: 450,
 };
 
@@ -32,7 +33,7 @@ const H = {
   present: false, x: 0.5, y: 0.5, pinch: false, pinchAmt: 0, pop: 0, mode: null,
   lm: null, rawLm: null, lastSeen: 0, listeners: {}, fps: 0, detectMs: 0, video: null,
   dbg: { stage: 'idle', delegate: '', times: {}, videoW: 0, videoH: 0, detFps: 0, latency: 0, handedness: '',
-    score: 0, pinchRaw: 0, pinchSmooth: 0, dx: 0, dy: 0, vx: 0, gesture: 'idle', events: [], errors: [], ios: false, simd: null },
+    score: 0, grabbed: '', back: 0, palmRatio: 1, pinchRaw: 0, pinchSmooth: 0, dx: 0, dy: 0, vx: 0, gesture: 'idle', events: [], errors: [], ios: false, simd: null },
 };
 let video, landmarker, raf = 0, lastDetect = 0, smoothLm = null, pinchStart = null, interval = 1000 / 24, minInterval = 1000 / 24;
 let pinchS = 1, detCount = 0, detWindow = 0, lastPx = null;
@@ -188,12 +189,25 @@ function loop() {
   if (lastPx) H.dbg.vx = H.dbg.vx * 0.6 + (((px - lastPx.x) * ar / palm) / Math.max(0.001, (now - lastPx.t) / 1000)) * 0.4;
   lastPx = { x: px, t: now };
   const pinched = H.pinch ? pinchS < TUNE.pinchOff : pinchS < TUNE.pinchOn;
-  if (pinched && !H.pinch) { H.pinch = true; pinchStart = { x: px, y: py, t: now }; H.mode = null; emit('pinch'); }
+  if (pinched && !H.pinch) {
+    H.pinch = true;
+    const sx = clamp01((px - 0.15) / 0.7), sy = clamp01((py - 0.12) / 0.66);
+    const target = H.grabTest ? H.grabTest(sx, sy) : 'page';
+    pinchStart = { x: px, y: py, t: now, palm, wz: wl ? wl[0].z : 0, target, base: H.pop };
+    H.mode = target === 'popup' ? 'grab' : null;
+    H.dbg.grabbed = target;
+    emit('pinch', target);
+  }
   else if (!pinched && H.pinch) { release('open'); }
   if (H.pinch && pinchStart) {
     // travel in palm lengths; +dx = toward the reader's right on the mirrored screen
     const dx = (px - pinchStart.x) * ar / palm, dy = (py - pinchStart.y) / palm;
     H.dbg.dx = dx; H.dbg.dy = dy;
+    // pulling the hand back: the palm looks smaller than when the pinch began
+    const ratio = palm / pinchStart.palm;
+    const back = (1 - ratio) / TUNE.backFull;
+    H.dbg.back = back; H.dbg.palmRatio = ratio;
+    if (H.mode === 'grab' && Math.abs(dx) > TUNE.decide * 2 && Math.abs(dx) > Math.abs(dy) * 2.2 && Math.abs(1 - ratio) < 0.12) { H.mode = 'swipe'; logEvent('grab -> swipe (clear horizontal sweep)'); }
     if (!H.mode) {
       if (Math.abs(dx) > TUNE.decide && Math.abs(dx) > Math.abs(dy) * 1.2) H.mode = 'swipe';
       else if (dy < -TUNE.decide && Math.abs(dy) > Math.abs(dx)) H.mode = 'pull';
@@ -205,8 +219,10 @@ function loop() {
       emit('swipe', dx < 0 ? 1 : -1);
     }
     if (H.mode === 'pull') H.pop = clamp01(-dy / TUNE.pullFull);
-    H.dbg.gesture = H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
-  } else { H.dbg.gesture = 'open hand'; H.dbg.dx = 0; H.dbg.dy = 0; }
+    // grab: back (depth) is primary; upward motion helps when depth is noisy; pushing forward lowers
+    if (H.mode === 'grab') H.pop = clamp01(back + Math.max(0, -dy / TUNE.pullFull) * 0.6);
+    H.dbg.gesture = H.mode === 'grab' ? 'grab pop-up ' + H.pop.toFixed(2) : H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
+  } else { H.dbg.gesture = 'open hand'; H.dbg.dx = 0; H.dbg.dy = 0; H.dbg.back = 0; H.dbg.grabbed = ''; }
 }
 
 function release(why) {
@@ -271,6 +287,15 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
     g.strokeStyle = H.pinch ? '#B64037' : 'rgba(233,217,181,.8)'; g.lineWidth = 2;
     g.beginPath(); g.arc(mx, my, 22 * scale, -Math.PI / 2, -Math.PI / 2 + 6.283 * Math.max(0.08, H.pinchAmt)); g.stroke();
     g.globalAlpha = 0.5 * alpha;
+  }
+  if (H.mode === 'grab') {
+    const A = P(4), B = P(8), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, lift = H.pop * 26 * scale;
+    g.save(); g.globalAlpha = 0.9 * alpha;
+    g.fillStyle = '#e9d9b5'; g.strokeStyle = '#201D25'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(mx - 30 * scale, my + 18 * scale); g.lineTo(mx + 26 * scale, my + 14 * scale);
+    g.lineTo(mx + 14 * scale, my - lift); g.lineTo(mx - 20 * scale, my + 2 * scale - lift * 0.6); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(32,29,37,.25)'; g.beginPath(); g.ellipse(mx, my + 24 * scale, 30 * scale, 6 * scale, 0, 0, 6.283); g.fill();
+    g.restore();
   }
   if (H.pinch || H.pinchAmt > 0.5) {
     const A = P(4), B = P(8);
