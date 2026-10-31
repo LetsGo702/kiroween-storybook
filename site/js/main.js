@@ -752,7 +752,13 @@ function frame(now) {
     if (rot < 0.5) setCopy(turnIdx, false, 1 - seg(rot, 0.36, 0.5), 1);
     else setCopy(cur, false, st.mode !== 'wide' ? seg(rot, 0.5, 0.7) : seg(rot, 0.985, 1), 0);
   } else if (i === 6) setCopy(7, false, seg(zout, 0.6, 0.9), 0);
-  else setCopy(cur, false, i === 7 && st.mode === 'wide' ? 1 - seg(p, 0.9, 0.985) : 1, curP);
+  else {
+    // the prose inks to the furthest the page has been opened, by scrolling or by pulling it up by hand
+    st.inkMax = st.inkMax || {};
+    if (st.inkFor !== cur) { st.inkFor = cur; st.inkMax[cur] = 0; }
+    st.inkMax[cur] = Math.max(st.inkMax[cur] || 0, curP, st.pop > 0.3 ? 0.66 * st.pop : 0);
+    setCopy(cur, false, i === 7 && st.mode === 'wide' ? 1 - seg(p, 0.9, 0.985) : 1, st.inkMax[cur]);
+  }
 
   // the lines found in the dark are sewn together into one warning on the last page
   const warn = $('#warning');

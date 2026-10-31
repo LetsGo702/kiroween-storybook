@@ -67,7 +67,7 @@ def hands_run(pw, w, h, label):
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'favicon' not in m.text else None)
-    pg.goto(BASE + '?debug=1'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(800)
+    pg.goto(BASE + ('?debug=1' if '--debug' in sys.argv else '?cam=1')); pg.wait_for_function('window.__book'); pg.wait_for_timeout(800)
     pg.mouse.click(w * 0.7, h * 0.35)  # the one allowed tap: start the camera
     t0 = time.time()
     try:
