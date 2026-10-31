@@ -30,12 +30,18 @@ addEventListener('unhandledrejection', (e) => {
 });
 
 // ------------------------------------------------------------------ was the last visit killed?
+// iOS also throws away tabs that sit in the background (another tab or app in front) without a pagehide:
+// that is normal and not a crash, so only a visit that ended while it was on screen counts as killed
 const prev = ls.get(ALIVE);
-if (prev && !prev.clean) log('killed', `previous visit ended without closing (likely out of memory): spread ${prev.spread}, ~${prev.mb} MB, ${prev.hands ? 'hands on' : 'hands off'}`, { at: prev.t });
-let beat = { t: 0, spread: '?', mb: 0, hands: false, clean: false };
+if (prev && !prev.clean) {
+  if (prev.hidden) log('closed', `previous visit was closed by the browser while in the background (normal, not a crash): spread ${prev.spread}, ~${prev.mb} MB`, { at: prev.t });
+  else log('killed', `previous visit ended on screen without closing (likely out of memory): spread ${prev.spread}, ~${prev.mb} MB, ${prev.hands ? 'hands on' : 'hands off'}`, { at: prev.t });
+}
+let beat = { t: 0, spread: '?', mb: 0, hands: false, clean: false, hidden: document.visibilityState === 'hidden' };
 export function heartbeat(info) { beat = { ...beat, ...info, t: new Date().toISOString(), clean: false }; ls.set(ALIVE, beat); }
 addEventListener('pagehide', () => ls.set(ALIVE, { ...beat, clean: true }));
 addEventListener('pageshow', () => ls.set(ALIVE, { ...beat, clean: false }));
+addEventListener('visibilitychange', () => { beat = { ...beat, hidden: document.visibilityState === 'hidden' }; ls.set(ALIVE, beat); });
 
 // ------------------------------------------------------------------ what holds memory
 // every canvas that ever got a context (WeakRefs: nothing is kept alive by counting it)

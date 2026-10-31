@@ -82,7 +82,7 @@ export function mount(host, { compact = false } = {}) {
     if (window.__mem && (!frame.memT || performance.now() - frame.memT > 1000)) { frame.memT = performance.now(); try { frame.mem = window.__mem(); } catch (e) { /* */ } }
     if (frame.mem) { const m = frame.mem; rows.push(['memory', `~${m.total} MB: img ${m.images}, canvas ${m.canvases}, gl ${m.webgl}, audio ${m.audio}, wasm ${m.wasm}, js ${m.jsHeap}`]); }
     const errs = (window.__book && window.__book.Mem) ? window.__book.Mem.errors() : [];
-    rows.push(['errors', errs.length ? errs.slice(-5).reverse().map((e) => `<div class="bad">${e.t.slice(11, 19)} ${e.kind}: ${String(e.msg).replace(/</g, '&lt;')} ${e.src || ''}</div>`).join('') : '<span class="ok">none</span>']);
+    rows.push(['errors', errs.length ? errs.slice(-5).reverse().map((e) => `<div class="${e.kind === 'closed' ? 'ok' : 'bad'}">${e.t.slice(11, 19)} ${e.kind}: ${String(e.msg).replace(/</g, '&lt;')} ${e.src || ''}</div>`).join('') : '<span class="ok">none</span>']);
     if (compact) rows.splice(1, 3);
     tbody.innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
     if (D.events.length && D.events[D.events.length - 1].t !== lastLog) {
