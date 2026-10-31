@@ -1,0 +1,882 @@
+{
+ "version": 1,
+ "notes": "Paths are relative to site/assets/audio/. narration[spread] = one clip per story paragraph in order (passage = index into story.js paras). lines = recurring whispers / margin lines / intro one-liners with several takes to rotate. Voice mastered to -16 LUFS integrated (TP -1.5), music -24 LUFS, SFX per cue. Music files are seamless loops: loop the whole decoded buffer (Ogg Opus first, MP3 fallback may carry encoder padding, so prefer Web Audio loopStart=0/loopEnd=duration).",
+ "voice": {
+  "id": "1BfrkuYXmEwp8AWqSLWk",
+  "name": "Declan - Horror, Narrator (ElevenLabs Voice Library)",
+  "model": "eleven_v3"
+ },
+ "narration": {
+  "01": [
+   {
+    "passage": 0,
+    "file": "voice/n01-01.mp3",
+    "duration": 4.08,
+    "text": "Every Halloween, one house goes missing."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n01-02.mp3",
+    "duration": 3.01,
+    "text": "Tonight, it arrived at your door."
+   },
+   {
+    "passage": 2,
+    "file": "voice/n01-03.mp3",
+    "duration": 9.28,
+    "text": "There was no address on the parcel. Only a little square window, warm as a sweet in somebody else’s hand."
+   },
+   {
+    "passage": 3,
+    "file": "voice/n01-04.mp3",
+    "duration": 3.68,
+    "text": "Something inside knocked three times."
+   }
+  ],
+  "02": [
+   {
+    "passage": 0,
+    "file": "voice/n02-01.mp3",
+    "duration": 5.04,
+    "text": "A boy in a pumpkin coat pressed his cheek against the window."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n02-02.mp3",
+    "duration": 4.56,
+    "text": "“I’m Nib. I came for sweets. The house kept me.”"
+   },
+   {
+    "passage": 2,
+    "file": "voice/n02-03.mp3",
+    "duration": 5.12,
+    "text": "His little paper fingers could not reach the edge of the page."
+   },
+   {
+    "passage": 3,
+    "file": "voice/n02-04.mp3",
+    "duration": 5.78,
+    "text": "“The Keeper comes at midnight. Help me put the house back together before it does.”"
+   },
+   {
+    "passage": 4,
+    "file": "voice/n02-05.mp3",
+    "duration": 5.52,
+    "text": "You opened the door. A red stitch appeared across your shadow."
+   }
+  ],
+  "03": [
+   {
+    "passage": 0,
+    "file": "voice/n03-01.mp3",
+    "duration": 4.96,
+    "text": "Outside, the street stood in a row like birthday cards."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n03-02.mp3",
+    "duration": 7.28,
+    "text": "You leaned to look behind it. There was no behind. Only white paper."
+   },
+   {
+    "passage": 2,
+    "file": "voice/n03-03.mp3",
+    "duration": 5.0,
+    "text": "“It needs walls,” Nib said. “It gets cold without walls.”"
+   },
+   {
+    "passage": 3,
+    "file": "voice/n03-04.mp3",
+    "duration": 7.42,
+    "text": "You lifted the houses. In every upstairs window, the same shadow lifted its arms."
+   },
+   {
+    "passage": 4,
+    "file": "voice/n03-05.mp3",
+    "duration": 3.13,
+    "text": "Another red stitch joined the first."
+   }
+  ],
+  "04": [
+   {
+    "passage": 0,
+    "file": "voice/n04-01.mp3",
+    "duration": 2.73,
+    "text": "The stairs had been folded flat."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n04-02.mp3",
+    "duration": 2.92,
+    "text": "“A little higher,” Nib whispered."
+   },
+   {
+    "passage": 2,
+    "file": "voice/n04-03.mp3",
+    "duration": 11.64,
+    "text": "You raised the first step. Six more followed. The banisters spread like ribs, and a warm orange light began to beat between them."
+   },
+   {
+    "passage": 3,
+    "file": "voice/n04-04.mp3",
+    "duration": 3.22,
+    "text": "Somewhere above you, a chimney breathed."
+   },
+   {
+    "passage": 4,
+    "file": "voice/n04-05.mp3",
+    "duration": 5.28,
+    "text": "“It needs a heart,” said Nib. “Please. Before the Keeper comes.”"
+   }
+  ],
+  "05": [
+   {
+    "passage": 0,
+    "file": "voice/n05-01.mp3",
+    "duration": 2.96,
+    "text": "Seven portraits waited upstairs."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n05-02.mp3",
+    "duration": 9.04,
+    "text": "Each showed a child holding a book. Each book showed a house. Each house had a face at its window."
+   },
+   {
+    "passage": 2,
+    "file": "voice/n05-03.mp3",
+    "duration": 2.56,
+    "text": "The eighth frame was empty."
+   },
+   {
+    "passage": 3,
+    "file": "voice/n05-04.mp3",
+    "duration": 4.87,
+    "text": "“Don’t look at that,” Nib said. But he was already stepping away from it."
+   },
+   {
+    "passage": 4,
+    "file": "voice/n05-05.mp3",
+    "duration": 3.9,
+    "text": "In the glass, the Keeper moved whenever you did."
+   }
+  ],
+  "06": [
+   {
+    "passage": 0,
+    "file": "voice/n06-01.mp3",
+    "duration": 3.74,
+    "text": "At the back door, the whole house shook."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n06-02.mp3",
+    "duration": 5.68,
+    "text": "“One last fold,” Nib said. “Hold it open, and I can go home.”"
+   },
+   {
+    "passage": 2,
+    "file": "voice/n06-03.mp3",
+    "duration": 9.34,
+    "text": "You lifted the roof. The walls stood straight. The red stitches pulled tight around the doorway."
+   },
+   {
+    "passage": 3,
+    "file": "voice/n06-04.mp3",
+    "duration": 2.32,
+    "text": "Nib slipped through the light."
+   },
+   {
+    "passage": 4,
+    "file": "voice/n06-05.mp3",
+    "duration": 3.68,
+    "text": "For the first time, his shadow followed him."
+   }
+  ],
+  "07": [
+   {
+    "passage": 0,
+    "file": "voice/n07-01.mp3",
+    "duration": 1.82,
+    "text": "You tried to follow."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n07-02.mp3",
+    "duration": 5.28,
+    "text": "The doorway did not move nearer. It moved with you."
+   },
+   {
+    "passage": 2,
+    "file": "voice/n07-03.mp3",
+    "duration": 8.72,
+    "text": "Outside, Nib turned. His coat was cloth now. The notch in its sleeve had become a neat little tear."
+   },
+   {
+    "passage": 3,
+    "file": "voice/n07-04.mp3",
+    "duration": 5.98,
+    "text": "“I’m sorry,” he said. “The house always needs someone to hold it open.”"
+   },
+   {
+    "passage": 4,
+    "file": "voice/n07-05.mp3",
+    "duration": 3.6,
+    "text": "You had not been running from the Keeper."
+   },
+   {
+    "passage": 5,
+    "file": "voice/n07-06.mp3",
+    "duration": 3.16,
+    "text": "You had been making room for it to leave."
+   }
+  ],
+  "08": [
+   {
+    "passage": 0,
+    "file": "voice/n08-01.mp3",
+    "duration": 3.66,
+    "text": "By morning, the street was ordinary again."
+   },
+   {
+    "passage": 1,
+    "file": "voice/n08-02.mp3",
+    "duration": 7.65,
+    "text": "At its end stood one new house, with a red seam down the middle and a very warm window."
+   },
+   {
+    "passage": 2,
+    "file": "voice/n08-03.mp3",
+    "duration": 2.16,
+    "text": "A child stopped at the gate."
+   },
+   {
+    "passage": 3,
+    "file": "voice/n08-04.mp3",
+    "duration": 3.39,
+    "text": "You tried to shout, DON’T OPEN IT."
+   },
+   {
+    "passage": 4,
+    "file": "voice/n08-05.mp3",
+    "duration": 5.26,
+    "text": "From somewhere deep inside you came three small knocks."
+   },
+   {
+    "passage": 5,
+    "file": "voice/n08-06.mp3",
+    "duration": 2.94,
+    "text": "The child smiled. “Trick or treat?”"
+   }
+  ]
+ },
+ "lines": {
+  "i-begin": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Heh heh heh... let us begin.",
+   "takes": [
+    {
+     "file": "voice/i-begin_1.mp3",
+     "duration": 3.11
+    },
+    {
+     "file": "voice/i-begin_2.mp3",
+     "duration": 2.84
+    }
+   ]
+  },
+  "i-hear": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Shh. Do you hear it? Something inside is knocking.",
+   "takes": [
+    {
+     "file": "voice/i-hear_1.mp3",
+     "duration": 5.33
+    },
+    {
+     "file": "voice/i-hear_2.mp3",
+     "duration": 5.65
+    }
+   ]
+  },
+  "i-key": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Turn the key... if you dare.",
+   "takes": [
+    {
+     "file": "voice/i-key_1.mp3",
+     "duration": 3.44
+    },
+    {
+     "file": "voice/i-key_2.mp3",
+     "duration": 3.97
+    }
+   ]
+  },
+  "i-lock": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Mind the lock. It bites. Only a little.",
+   "takes": [
+    {
+     "file": "voice/i-lock_1.mp3",
+     "duration": 4.32
+    },
+    {
+     "file": "voice/i-lock_2.mp3",
+     "duration": 4.45
+    }
+   ]
+  },
+  "i-paper": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Don't be frightened. It's only paper. Mostly.",
+   "takes": [
+    {
+     "file": "voice/i-paper_1.mp3",
+     "duration": 5.06
+    },
+    {
+     "file": "voice/i-paper_2.mp3",
+     "duration": 4.64
+    }
+   ]
+  },
+  "i-storm": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Dreadful night for reading. Perfect night for it, too.",
+   "takes": [
+    {
+     "file": "voice/i-storm_1.mp3",
+     "duration": 5.1
+    },
+    {
+     "file": "voice/i-storm_2.mp3",
+     "duration": 5.42
+    }
+   ]
+  },
+  "i-visitor": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Ah... a visitor. Come closer, dearie. The book has been waiting for you.",
+   "takes": [
+    {
+     "file": "voice/i-visitor_1.mp3",
+     "duration": 6.55
+    },
+    {
+     "file": "voice/i-visitor_2.mp3",
+     "duration": 7.63
+    }
+   ]
+  },
+  "i-welcome": {
+   "kind": "intro",
+   "spread": "intro",
+   "text": "Welcome... to the Last House on the Page.",
+   "takes": [
+    {
+     "file": "voice/i-welcome_1.mp3",
+     "duration": 3.92
+    },
+    {
+     "file": "voice/i-welcome_2.mp3",
+     "duration": 4.16
+    }
+   ]
+  },
+  "m01": {
+   "kind": "margin",
+   "spread": "01",
+   "text": "Draw the paper upward.",
+   "takes": [
+    {
+     "file": "voice/m01_1.mp3",
+     "duration": 2.37
+    },
+    {
+     "file": "voice/m01_2.mp3",
+     "duration": 2.49
+    },
+    {
+     "file": "voice/m01_3.mp3",
+     "duration": 1.9
+    }
+   ]
+  },
+  "m08": {
+   "kind": "margin",
+   "spread": "08",
+   "text": "Turn back. The clues were there.",
+   "takes": [
+    {
+     "file": "voice/m08_1.mp3",
+     "duration": 3.28
+    },
+    {
+     "file": "voice/m08_2.mp3",
+     "duration": 3.2
+    },
+    {
+     "file": "voice/m08_3.mp3",
+     "duration": 3.35
+    }
+   ]
+  },
+  "w-back": {
+   "kind": "whisper",
+   "spread": null,
+   "text": "Turn back...",
+   "takes": [
+    {
+     "file": "voice/w-back_1.mp3",
+     "duration": 1.28
+    },
+    {
+     "file": "voice/w-back_2.mp3",
+     "duration": 1.4
+    },
+    {
+     "file": "voice/w-back_3.mp3",
+     "duration": 1.18
+    }
+   ]
+  },
+  "w-higher": {
+   "kind": "whisper",
+   "spread": null,
+   "text": "A little higher.",
+   "takes": [
+    {
+     "file": "voice/w-higher_1.mp3",
+     "duration": 1.56
+    },
+    {
+     "file": "voice/w-higher_2.mp3",
+     "duration": 1.57
+    },
+    {
+     "file": "voice/w-higher_3.mp3",
+     "duration": 1.41
+    }
+   ]
+  },
+  "w-keeper": {
+   "kind": "whisper",
+   "spread": null,
+   "text": "Before the Keeper comes.",
+   "takes": [
+    {
+     "file": "voice/w-keeper_1.mp3",
+     "duration": 2.22
+    },
+    {
+     "file": "voice/w-keeper_2.mp3",
+     "duration": 2.16
+    },
+    {
+     "file": "voice/w-keeper_3.mp3",
+     "duration": 2.08
+    }
+   ]
+  },
+  "w-knock": {
+   "kind": "whisper",
+   "spread": null,
+   "text": "Knock... knock... knock.",
+   "takes": [
+    {
+     "file": "voice/w-knock_1.mp3",
+     "duration": 3.28
+    },
+    {
+     "file": "voice/w-knock_2.mp3",
+     "duration": 3.28
+    },
+    {
+     "file": "voice/w-knock_3.mp3",
+     "duration": 3.25
+    }
+   ]
+  },
+  "w-trick": {
+   "kind": "whisper",
+   "spread": null,
+   "text": "Trick or treat?",
+   "takes": [
+    {
+     "file": "voice/w-trick_1.mp3",
+     "duration": 1.35
+    },
+    {
+     "file": "voice/w-trick_2.mp3",
+     "duration": 1.35
+    },
+    {
+     "file": "voice/w-trick_3.mp3",
+     "duration": 1.34
+    }
+   ]
+  },
+  "w-turn": {
+   "kind": "whisper",
+   "spread": null,
+   "text": "Turn the page...",
+   "takes": [
+    {
+     "file": "voice/w-turn_1.mp3",
+     "duration": 1.41
+    },
+    {
+     "file": "voice/w-turn_2.mp3",
+     "duration": 1.71
+    },
+    {
+     "file": "voice/w-turn_3.mp3",
+     "duration": 1.37
+    }
+   ]
+  }
+ },
+ "music": {
+  "bgm-choir": {
+   "file": "music/bgm-choir.ogg",
+   "fallback": "music/bgm-choir.mp3",
+   "loop": true,
+   "duration": 60.519,
+   "lufs": -24
+  },
+  "bgm-musicbox": {
+   "file": "music/bgm-musicbox.ogg",
+   "fallback": "music/bgm-musicbox.mp3",
+   "loop": true,
+   "duration": 60.519,
+   "lufs": -24
+  },
+  "bgm-storm": {
+   "file": "music/bgm-storm.ogg",
+   "fallback": "music/bgm-storm.mp3",
+   "loop": true,
+   "duration": 60.545,
+   "lufs": -24
+  },
+  "bgm-strings": {
+   "file": "music/bgm-strings.ogg",
+   "fallback": "music/bgm-strings.mp3",
+   "loop": true,
+   "duration": 60.545,
+   "lufs": -24
+  }
+ },
+ "sfx": {
+  "bats-flutter": {
+   "loop": false,
+   "lufs": -22,
+   "takes": [
+    {
+     "file": "sfx/bats-flutter_1.mp3",
+     "duration": 1.03
+    },
+    {
+     "file": "sfx/bats-flutter_2.mp3",
+     "duration": 1.68
+    }
+   ]
+  },
+  "candle-flicker": {
+   "loop": true,
+   "lufs": -30,
+   "takes": [
+    {
+     "file": "sfx/candle-flicker.mp3",
+     "duration": 11.0
+    }
+   ]
+  },
+  "cat-meow": {
+   "loop": false,
+   "lufs": -20,
+   "takes": [
+    {
+     "file": "sfx/cat-meow_1.mp3",
+     "duration": 3.63
+    },
+    {
+     "file": "sfx/cat-meow_2.mp3",
+     "duration": 1.87
+    }
+   ]
+  },
+  "cover-creak": {
+   "loop": false,
+   "lufs": -18,
+   "takes": [
+    {
+     "file": "sfx/cover-creak_1.mp3",
+     "duration": 5.84
+    },
+    {
+     "file": "sfx/cover-creak_2.mp3",
+     "duration": 6.56
+    }
+   ]
+  },
+  "crow-caw": {
+   "loop": false,
+   "lufs": -20,
+   "takes": [
+    {
+     "file": "sfx/crow-caw_1.mp3",
+     "duration": 3.56
+    },
+    {
+     "file": "sfx/crow-caw_2.mp3",
+     "duration": 3.26
+    },
+    {
+     "file": "sfx/crow-caw_3.mp3",
+     "duration": 3.4
+    }
+   ]
+  },
+  "crows-flock": {
+   "loop": false,
+   "lufs": -20,
+   "takes": [
+    {
+     "file": "sfx/crows-flock.mp3",
+     "duration": 4.95
+    }
+   ]
+  },
+  "door-creak": {
+   "loop": false,
+   "lufs": -18,
+   "takes": [
+    {
+     "file": "sfx/door-creak_1.mp3",
+     "duration": 4.35
+    },
+    {
+     "file": "sfx/door-creak_2.mp3",
+     "duration": 4.7
+    }
+   ]
+  },
+  "dust-puff": {
+   "loop": false,
+   "lufs": -24,
+   "takes": [
+    {
+     "file": "sfx/dust-puff.mp3",
+     "duration": 1.34
+    }
+   ]
+  },
+  "ghost-whoosh": {
+   "loop": false,
+   "lufs": -22,
+   "takes": [
+    {
+     "file": "sfx/ghost-whoosh_1.mp3",
+     "duration": 3.18
+    },
+    {
+     "file": "sfx/ghost-whoosh_2.mp3",
+     "duration": 3.54
+    }
+   ]
+  },
+  "heart-thump": {
+   "loop": false,
+   "lufs": -20,
+   "takes": [
+    {
+     "file": "sfx/heart-thump_1.mp3",
+     "duration": 1.14
+    },
+    {
+     "file": "sfx/heart-thump_2.mp3",
+     "duration": 0.9
+    }
+   ]
+  },
+  "key-insert": {
+   "loop": false,
+   "lufs": -20,
+   "takes": [
+    {
+     "file": "sfx/key-insert_1.mp3",
+     "duration": 1.93
+    },
+    {
+     "file": "sfx/key-insert_2.mp3",
+     "duration": 1.56
+    }
+   ]
+  },
+  "knock-three": {
+   "loop": false,
+   "lufs": -18,
+   "takes": [
+    {
+     "file": "sfx/knock-three_1.mp3",
+     "duration": 4.07
+    },
+    {
+     "file": "sfx/knock-three_2.mp3",
+     "duration": 3.75
+    }
+   ]
+  },
+  "lock-clunk": {
+   "loop": false,
+   "lufs": -18,
+   "takes": [
+    {
+     "file": "sfx/lock-clunk_1.mp3",
+     "duration": 4.38
+    },
+    {
+     "file": "sfx/lock-clunk_2.mp3",
+     "duration": 3.86
+    }
+   ]
+  },
+  "match-strike": {
+   "loop": false,
+   "lufs": -20,
+   "takes": [
+    {
+     "file": "sfx/match-strike.mp3",
+     "duration": 2.37
+    }
+   ]
+  },
+  "moth-flutter": {
+   "loop": false,
+   "lufs": -24,
+   "takes": [
+    {
+     "file": "sfx/moth-flutter.mp3",
+     "duration": 1.28
+    }
+   ]
+  },
+  "owl-hoot": {
+   "loop": false,
+   "lufs": -22,
+   "takes": [
+    {
+     "file": "sfx/owl-hoot.mp3",
+     "duration": 2.66
+    }
+   ]
+  },
+  "page-turn": {
+   "loop": false,
+   "lufs": -22,
+   "takes": [
+    {
+     "file": "sfx/page-turn_1.mp3",
+     "duration": 0.91
+    },
+    {
+     "file": "sfx/page-turn_2.mp3",
+     "duration": 1.39
+    },
+    {
+     "file": "sfx/page-turn_3.mp3",
+     "duration": 1.35
+    }
+   ]
+  },
+  "paper-fold": {
+   "loop": false,
+   "lufs": -22,
+   "takes": [
+    {
+     "file": "sfx/paper-fold_1.mp3",
+     "duration": 1.12
+    },
+    {
+     "file": "sfx/paper-fold_2.mp3",
+     "duration": 1.3
+    },
+    {
+     "file": "sfx/paper-fold_3.mp3",
+     "duration": 1.0
+    }
+   ]
+  },
+  "rain-window": {
+   "loop": true,
+   "lufs": -26,
+   "takes": [
+    {
+     "file": "sfx/rain-window.mp3",
+     "duration": 23.0
+    }
+   ]
+  },
+  "thread-pull": {
+   "loop": false,
+   "lufs": -22,
+   "takes": [
+    {
+     "file": "sfx/thread-pull_1.mp3",
+     "duration": 2.05
+    },
+    {
+     "file": "sfx/thread-pull_2.mp3",
+     "duration": 1.89
+    }
+   ]
+  },
+  "thunder-crack": {
+   "loop": false,
+   "lufs": -16,
+   "takes": [
+    {
+     "file": "sfx/thunder-crack_1.mp3",
+     "duration": 8.2
+    },
+    {
+     "file": "sfx/thunder-crack_2.mp3",
+     "duration": 10.0
+    }
+   ]
+  },
+  "thunder-roll": {
+   "loop": false,
+   "lufs": -20,
+   "takes": [
+    {
+     "file": "sfx/thunder-roll_1.mp3",
+     "duration": 11.25
+    },
+    {
+     "file": "sfx/thunder-roll_2.mp3",
+     "duration": 9.21
+    }
+   ]
+  },
+  "wind-howl": {
+   "loop": true,
+   "lufs": -26,
+   "takes": [
+    {
+     "file": "sfx/wind-howl.mp3",
+     "duration": 23.0
+    }
+   ]
+  }
+ },
+ "bytes": 6747373
+}
