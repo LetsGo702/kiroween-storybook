@@ -18,4 +18,6 @@ Status 2026-10-31:
   `tools/check_timeline.py` (the validate-timeline hook command) fail with non-finite `ry` samples; reverting passed.
 - `tools/perf.py` with 4x CPU throttling (headless Chrome, GPU not throttled): phone 390x844 @3x median 16.7 ms,
   p99 33.3 ms; desktop 1440x900 median 16.7 ms, p99 16.8 ms; no fall-back to the low tier.
+- Demo video `docs/demo/demo.mp4` (2:48, recorded frame-accurately from the real site by `tools/record_demo.py`;
+  sound rendered offline from the engine's own cue log; the hand segment uses Chrome's fake camera).
 - Not yet measured: a physical phone, Safari/iOS, real webcams, a screen-reader pass.
