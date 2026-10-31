@@ -24,12 +24,40 @@ const V = {
   musicKey: null, music: null, gen: 0,
 };
 
+// Decoded audio is big (48 kHz float: a minute of stereo music is 23 MB), so only a budget's worth is kept:
+// least recently used clips go first, never the one playing, queued or looping as music.
+const PHONE = Math.min(screen.width, screen.height) < 600 || matchMedia('(pointer: coarse)').matches;
+const BUDGET = (PHONE ? 30 : 120) * 1048576;
+const used = new Map();
+const bytesOf = (b) => b.length * b.numberOfChannels * 4;
+function trim() {
+  let total = 0; for (const b of buffers.values()) total += bytesOf(b);
+  if (total <= BUDGET) return;
+  const keep = new Set([V.cur && V.cur.file, V.musicFile, ...V.queue.map((q) => q.file)]);
+  for (const [f] of [...used.entries()].sort((a, b) => a[1] - b[1])) {
+    if (total <= BUDGET) break;
+    if (keep.has(f) || !buffers.has(f)) continue;
+    total -= bytesOf(buffers.get(f)); buffers.delete(f); used.delete(f);
+  }
+}
+// phones: music is folded to mono at 22 kHz (a quarter of the memory; phone speakers cannot tell)
+async function slim(b) {
+  if (!PHONE || b.duration < 20 || typeof OfflineAudioContext === 'undefined') return b;
+  try {
+    const rate = 22050, oc = new OfflineAudioContext(1, Math.ceil(b.duration * rate), rate);
+    const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start();
+    return await oc.startRendering();
+  } catch (e) { return b; }
+}
+
 async function load(file, dur) {
+  used.set(file, performance.now());
   if (buffers.has(file)) return buffers.get(file);
   if (loading.has(file)) return loading.get(file);
   const p = fetch(BASE + file + REV + (dur ? '-' + Math.round(dur * 1000) : '')).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + file); return r.arrayBuffer(); })
     .then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
-    .then((b) => { buffers.set(file, b); loading.delete(file); return b; })
+    .then(slim)
+    .then((b) => { buffers.set(file, b); loading.delete(file); used.set(file, performance.now()); trim(); return b; })
     .catch((e) => { loading.delete(file); throw e; });
   loading.set(file, p);
   return p;
@@ -155,6 +183,7 @@ export async function music(key, fade = 3) {
   if (!ready || !M.music[key] || V.musicKey === key) return;
   V.musicKey = key;
   const m = M.music[key];
+  V.musicFile = canOgg ? m.file : m.fallback;
   let buf;
   try { buf = await load(canOgg ? m.file : m.fallback); } catch (e) { try { buf = await load(m.fallback); } catch (e2) { return; } }
   if (V.musicKey !== key) return;
@@ -189,4 +218,6 @@ export function setVoiceVolume(v) { voiceVol = v; if (voiceBus) voiceBus.gain.se
 export function preload(spreadId) { if (ready && M.narration[spreadId]) for (const n of M.narration[spreadId]) load(n.file, n.duration).catch(() => {}); }
 export const state = () => ({ speaking: !!V.cur, key: V.cur && V.cur.key, start: V.cur ? V.cur.entry.start : 0, dur: V.cur ? V.cur.entry.end - V.cur.entry.start : 0, queued: V.queue.length, log: V.log, music: V.musicKey, t: ctx ? ctx.currentTime : 0 });
 export const isReady = () => ready;
+// bytes of decoded audio held right now
+export function memory() { let b = 0; for (const x of buffers.values()) b += x.length * x.numberOfChannels * 4; return b; }
 export { stopVoice };

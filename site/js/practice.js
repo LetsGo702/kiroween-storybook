@@ -24,7 +24,7 @@ const WORDS = {
   pinch: () => 'Now pinch your fingers together… and let go.',
   raise: (m) => ({ hands: 'Pinch the paper and pull your hand back toward you.', touch: 'Touch the page and drag it upward.', mouse: 'Scroll down to raise the house.' }[m]),
   grab: (m) => ({ hands: 'Pinch the little ghost, carry it to the candle, and let go.', touch: 'Drag the little ghost to the candle.', mouse: 'Drag the little ghost to the candle.' }[m]),
-  turn: (m) => ({ hands: 'Pinch the page and sweep it to the left.', touch: 'Swipe the page to the left, or tap its edge.', mouse: 'Click the edge of the page.' }[m]),
+  turn: (m) => ({ hands: 'Sweep your hand across, right to left (open, or pinching the page).', touch: 'Swipe the page to the left, or tap its edge.', mouse: 'Click the edge of the page.' }[m]),
 };
 const LINES = {
   hand: () => (phone() ? 't-hand-up' : 't-hand-up-pc'), pinch: () => 't-pinch-try', touch: () => null,

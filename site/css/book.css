@@ -43,9 +43,9 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 #leafL { left: 0; border-radius: 10px 0 0 10px; box-shadow: inset -60px 0 70px -40px rgba(60,40,30,.55), inset 0 0 40px rgba(120,80,40,.25); }
 #leafR { left: 1024px; border-radius: 0 10px 10px 0; transform: translateZ(-1px); box-shadow: inset 60px 0 70px -40px rgba(60,40,30,.55), inset 0 0 40px rgba(120,80,40,.25); }
 .groundL { position: absolute; inset: 0; mix-blend-mode: multiply; background-size: 2048px 1024px; background-position: 0 0; background-repeat: no-repeat; border-radius: inherit; }
-.probe { position: absolute; left: 130px; top: 170px; width: 720px; height: 690px; }
-.probe-title { position: absolute; left: 130px; top: 40px; width: 720px; height: 300px; }
-.probe-tl { position: absolute; left: 130px; top: 170px; width: 2px; height: 2px; }
+.probe { position: absolute; left: 172px; top: 170px; width: 680px; height: 670px; }
+.probe-title { position: absolute; left: 172px; top: 52px; width: 680px; height: 300px; }
+.probe-tl { position: absolute; left: 172px; top: 170px; width: 2px; height: 2px; }
 .probe-tr { position: absolute; left: 850px; top: 170px; width: 2px; height: 2px; }
 .probe-back { position: absolute; left: 0; bottom: 0; width: 160px; height: 160px; }
 .probe-gutter { position: absolute; left: 0; bottom: 30px; width: 2px; height: 2px; }
@@ -112,7 +112,7 @@ html.hands #stage { cursor: none; }
 #copy .margin { font: italic .78em/1.2 'Fell', var(--body); color: #5a3a32; opacity: .85; margin-top: .8em; }
 #copy p.ink { transition: opacity .35s linear, filter .35s linear; }
 html.wide #copy { font-size: var(--fs, 20px); line-height: 1.5; }
-html.wide #copy .page { mix-blend-mode: multiply; }
+html.wide #copy .page { }
 /* a pasted-down cream slip keeps prose readable over any painted ground */
 html.wide #copy:not(.card)::before { content: ''; position: absolute; left: -4%; right: -6%; top: -3%; bottom: -2%; background: var(--leafL, #e9d9b5); background-size: cover; opacity: var(--slip, 0); border-radius: 4px; mix-blend-mode: normal;
   clip-path: polygon(1% 3%, 14% 0, 35% 2%, 60% 0, 86% 2%, 100% 0, 98% 40%, 100% 100%, 70% 98%, 40% 100%, 12% 97%, 0 100%, 2% 50%); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
@@ -161,8 +161,9 @@ html.tall #copy .title { font-size: 1.9em; }
   clip-path: polygon(3% 0, 100% 0, 100% 100%, 2% 100%, 0 92%, 2.5% 80%, 1% 66%, 3% 50%, 0.5% 34%, 2.5% 20%, 0 8%); }
 
 /* ------------------------------------------------------------------ light, dust, vignette */
-#light { position: absolute; left: 0; top: 0; width: 300vmax; height: 300vmax; margin: -150vmax 0 0 -150vmax; pointer-events: none; will-change: transform;
-  background: radial-gradient(circle closest-side, rgba(255,214,150,.22) 0%, rgba(255,190,120,.10) 8%, rgba(24,12,6,0) 18%, rgba(24,12,6,.30) 36%, rgba(10,5,6,.58) 62%); }
+/* the reader's light: a screen-sized layer whose gradient moves (a 300vmax layer cost ~280 MB at 3x on iPhone) */
+#light { position: absolute; inset: 0; pointer-events: none; --lx: 50%; --ly: 40%; --lr: 150vmax;
+  background: radial-gradient(circle var(--lr) at var(--lx) var(--ly), rgba(255,214,150,.22) 0%, rgba(255,190,120,.10) 8%, rgba(24,12,6,0) 18%, rgba(24,12,6,.30) 36%, rgba(10,5,6,.58) 62%); }
 #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 55%, transparent 55%, rgba(0,0,0,.6) 100%); }
 #dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -432,7 +433,7 @@ html.starting #stage, html.starting #copy, html.starting #margin, html.starting 
 html.wide #copy:not(.card)::before { display: none !important; }
 html.wide #copy:not(.card) { position: fixed; left: 0; top: 0; line-height: 1.42; color: #1a1416; }
 html.wide #copy:not(.card) .page.a { position: absolute !important; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; pointer-events: auto;
-  touch-action: pan-y; overscroll-behavior: auto; mix-blend-mode: multiply; padding-right: 4px; }
+  touch-action: pan-y; overscroll-behavior: auto; padding-right: 4px; }
 html.wide #copy:not(.card) .page.a::-webkit-scrollbar { display: none; }
 #copy p.ink { text-shadow: 0 0 .6px rgba(40,20,20,.55), .3px .4px .5px rgba(60,30,20,.25); }
 #copy p.ink .w { transition: opacity .25s linear; }
@@ -456,7 +457,7 @@ html.rotate body { overflow: hidden; }
 #rotate .rt-small { margin: 10px 0 0; font: italic clamp(20px, 5.4vw, 26px)/1.2 'Fell', Georgia, serif; color: #5a3a32; }
 @media (prefers-reduced-motion: reduce) { #rotate .rt-phone { animation: none; transform: rotate(45deg); } #rotate .rt-arrow { animation: none; } }
 html.wide #copy:not(.card) .page.a { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.1em, #000 calc(100% - 1.4em), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 .8em, #000 calc(100% - .9em), transparent 100%); padding-top: .7em; padding-bottom: .9em; box-sizing: border-box; }
+  mask-image: linear-gradient(to bottom, transparent 0, #000 .8em, #000 calc(100% - .9em), transparent 100%); padding-top: .7em; padding-bottom: 2.2em; box-sizing: border-box; }
 
 /* ------------------------------------------------------------------ polish: wax-seal badge, paper caption */
 #start .st-rec { top: -26px; padding: 9px 16px 8px; font: 400 22px/1 'Fell SC', 'Fell English', Georgia, serif; letter-spacing: .08em; text-transform: uppercase; color: #fff4dc;
@@ -475,3 +476,11 @@ html.wide #copy:not(.card) .page.a { -webkit-mask-image: linear-gradient(to bott
 html.wide #copy:not(.card) .page.a .title { padding-top: .14em; }
 html.wide #copy.titlepage:not(.card) .page.a { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - .9em), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - .9em), transparent 100%); padding-top: 0; }
 html.wide #copy.titlepage .title img { width: 66%; }
+
+/* ------------------------------------------------------------------ captions: one at a time, each in its own place */
+/* the ribbon notes sit in a reserved spot at the very top, just left of the ribbons (clear of the tabs) */
+html.wide .ribbon-note, html.wide .ribbon.voice .ribbon-note { top: 10px; right: 100%; margin-right: 10px; width: max-content; max-width: 34vw; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+.cap-wait { opacity: 0 !important; transition: opacity .4s !important; }
+/* phones: no full-screen blend layers (each one is another screen-sized offscreen surface at 3x) */
+html.phone #lamp { mix-blend-mode: normal; opacity: .7; }
+#copy.cap-wait { transition: none !important; }

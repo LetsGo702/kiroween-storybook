@@ -35,6 +35,19 @@ if os.environ.get('CLIP') == 'practice':
     frames += seg(12, pinch, .7, .55, .7, .55, .9)          # pinch the page side ...
     frames += seg(18, pinch, .7, .55, .98, .55, .9)         # ... and sweep (screen-left)
     frames += seg(30, openh, .6, .55, .6, .55, .9)
+elif os.environ.get('CLIP') == 'swipe':
+    # open-hand swipes (no pinch). camera-right == screen-left. Expected: exactly one forward, one back.
+    blank = Image.new('RGB', (W, H), bg_of(openh))
+    frames += [blank] * 30                                   # nobody there
+    frames += seg(8, openh, 1.15, .55, .5, .55)              # a hand comes in fast from the side: must NOT turn
+    frames += seg(30, openh, .5, .55, .5, .55)
+    frames += seg(60, openh, .5, .55, .2, .55)               # slow drift: must NOT turn
+    frames += seg(20, openh, .2, .55, .2, .55)
+    frames += seg(9, openh, .2, .55, .8, .55)                # fast sweep, screen right-to-left: NEXT page
+    frames += seg(50, openh, .8, .55, .8, .55)
+    frames += seg(9, openh, .8, .55, .2, .55)                # fast sweep, screen left-to-right: PREVIOUS page
+    frames += seg(50, openh, .2, .55, .2, .55)
+    frames += [blank] * 30
 elif os.environ.get('CLIP') == 'depth':
     # camera x 0.3 == screen right (mirrored) == the pop-up side; the hand shrinks = pulled back
     frames += seg(40, openh, .3, .55, .3, .55, .9)

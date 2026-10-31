@@ -89,7 +89,9 @@ function inverse(x, y) {
   return [u, v];
 }
 let U_MIN = -0.6, U_MAX = 1.6, V_MIN = -0.6, V_MAX = 1.6;
-let VIEW = { vw: 1, vh: 1 }, PROSE_RECT = null;
+let VIEW = { vw: 1, vh: 1 }, PROSE_RECT = null, TABS = [];
+// the page-turn tabs: nobody lands, rests or walks over them
+function inTabs(x, y) { return TABS.some((r) => x > r.left - 46 && x < r.right + 46 && y > r.top - 60 && y < r.bottom + 46); }
 
 // the prose box being read, in screen px (walkers route around it; flyers fade while crossing it)
 function inProseXY(x, y) { const r = PROSE_RECT; return !!r && x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10; }
@@ -100,6 +102,7 @@ function pickTarget(c) {
   for (let k = 0; k < 16; k++) {
     const x = 40 + Math.random() * (vw - 80), y = (fly ? 70 : vh * 0.3) + Math.random() * (vh - (fly ? 110 : vh * 0.3 + 30));
     if (!fly && inProseXY(x, y)) continue;
+    if (inTabs(x, y)) continue;
     // stay close-ish to where it is, so walks look purposeful
     const here = C.quad ? P(c.u, c.v) : [x, y];
     if (Math.hypot(x - here[0], y - here[1]) > Math.max(vw, vh) * 0.45 && k < 10) continue;
@@ -109,20 +112,43 @@ function pickTarget(c) {
 }
 
 // ------------------------------------------------------------------ life cycle
+// where a character bursting out of the pop-up lands: each one in its own direction, well out across the
+// page and the desk (never on the prose or the tabs)
+const BURST_DIRS = [-2.6, -0.5, 2.4, -1.4, 0.6, 3.0];
+function burstTarget(c, idx) {
+  const { vw, vh } = VIEW, here = C.quad ? P(c.u, c.v) : [vw / 2, vh / 2];
+  const base = BURST_DIRS[idx % BURST_DIRS.length];
+  for (let k = 0; k < 14; k++) {
+    const a = base + (Math.random() - 0.5) * (0.5 + k * 0.12);
+    const ux = Math.cos(a) * 1.4, uy = Math.sin(a) * 0.8, y0 = specOf(c.kind).fly ? 70 : vh * 0.3;
+    // as far as it can go in that direction without leaving the screen (never piled up against an edge)
+    const room = Math.min(ux > 0 ? (vw - 70 - here[0]) / ux : ux < 0 ? (70 - here[0]) / ux : 1e9, uy > 0 ? (vh - 40 - here[1]) / uy : uy < 0 ? (y0 - here[1]) / uy : 1e9);
+    const r = Math.min(Math.min(vw, vh) * (0.42 + Math.random() * 0.3), room * (0.75 + Math.random() * 0.2));
+    if (r < Math.min(vw, vh) * 0.18) continue;
+    const x = here[0] + ux * r, y = here[1] + uy * r;
+    if (inProseXY(x, y)) continue;   // nobody lands on the words, flyers included
+    if (inTabs(x, y)) continue;
+    return inverse(x, y);
+  }
+  return pickTarget(c);
+}
 function spawn(kind, u0, v0, now) {
-  const s = specOf(kind);
-  const c = { id: ++C.seq, kind, u: u0, v: v0, z: 0, vz: 0, state: 'emerge', t0: now, phase: Math.random() * TAU, dir: 1, target: null,
-    react: 0, landT: 0, held: false, fly: s.fly, lastU: u0, lastV: v0, moved: 0 };
-  c.target = pickTarget(c);
+  const s = specOf(kind), idx = C.list.length;
+  const c = { id: ++C.seq, kind, u: u0, v: v0, z: 0, vz: 0, state: 'burst', t0: now, phase: Math.random() * TAU, dir: 1, target: null,
+    react: 0, landT: 0, held: false, fly: s.fly, lastU: u0, lastV: v0, moved: 0, su: u0, sv: v0 };
+  c.burst = burstTarget(c, idx + C.seq);
+  c.dur = 900 + Math.random() * 450; c.arc = 110 + Math.random() * 120;
+  c.dir = c.burst[0] >= u0 ? 1 : -1;
+  c.target = c.burst;
   C.list.push(c);
   ev('spawn ' + kind);
   return c;
 }
 
 // called each frame by the book: spread index, whether it is "alive" (fully pulled / settled open)
-export function update(now, dt, { spread, alive, open, play, mothAt, candle, vw, vh, prose }) {
+export function update(now, dt, { spread, alive, open, play, mothAt, candle, vw, vh, prose, tabs }) {
   if (!C.cv) return;
-  VIEW = { vw: vw || VIEW.vw, vh: vh || VIEW.vh }; PROSE_RECT = prose || null;
+  VIEW = { vw: vw || VIEW.vw, vh: vh || VIEW.vh }; PROSE_RECT = prose || null; TABS = tabs || [];
   if (spread !== C.spread || !open) {
     if (C.list.length) ev('fold away ' + C.list.length);
     C.list = []; C.held = null; C.spread = spread; C.aliveSince = 0;
@@ -130,7 +156,7 @@ export function update(now, dt, { spread, alive, open, play, mothAt, candle, vw,
   if (alive && open) {
     C.aliveSince = C.aliveSince || now;
     // emerge one by one from the pop-up's foot
-    const due = Math.min(C.max, 1 + Math.floor((now - C.aliveSince) / 900));
+    const due = Math.min(C.max, 1 + Math.floor((now - C.aliveSince) / 420));
     while (C.list.length < due) {
       // the title and the last page belong to the Kiro ghosts first
       let kind;
@@ -145,7 +171,8 @@ export function update(now, dt, { spread, alive, open, play, mothAt, candle, vw,
         const lead = spread === 0 || spread === 7 ? ['kiro', 'kiro', 'ghost', 'pumpkin', 'kiro'] : null;
         kind = lead ? lead[C.list.length % lead.length] : KINDS[(spread * 3 + C.list.length * 7 + (C.seq % 3)) % KINDS.length];
       }
-      spawn(kind, 0.74 + (Math.random() - 0.5) * 0.12, 0.62 + Math.random() * 0.1, now);
+      // out of the pop-up's foot, from different points along it
+      spawn(kind, 0.62 + Math.random() * 0.24, 0.55 + Math.random() * 0.18, now);
     }
   }
   for (const c of C.list) step(c, now, dt, play, mothAt, candle);
@@ -158,6 +185,14 @@ function step(c, now, dt, play, mothAt) {
   if (c.held) { c.react = Math.min(1, c.react + dt * 4); return; }
   c.react = Math.max(0, c.react - dt * 2);
   const ground = 0, hover = s.fly ? s.fly + Math.sin(now / 600 + c.id) * 8 : 0;
+  if (c.state === 'burst') {
+    // a launch arc out across the page and the desk, then a landing
+    const k = Math.min(1, (now - c.t0) / c.dur), e = 1 - (1 - k) * (1 - k);
+    c.u = c.su + (c.burst[0] - c.su) * e; c.v = c.sv + (c.burst[1] - c.sv) * e;
+    c.z = Math.sin(k * Math.PI) * c.arc + hover * k;
+    if (k >= 1) { c.state = 'land'; c.landT = now; c.z = hover; ev('arrive ' + c.kind); play(s.land); }
+    return;
+  }
   if (c.state === 'emerge') {
     const k = (now - c.t0) / 700;
     c.z = Math.sin(Math.min(1, k) * Math.PI) * 40 + hover * Math.min(1, k);
@@ -193,6 +228,7 @@ function step(c, now, dt, play, mothAt) {
   if (!sp) { c.target = [c.u, c.v]; return; }
   let nu = c.u + (du / d) * sp * dt, nv = c.v + (dv / d) * sp * dt;
   if (!c.fly && inProse(nu, nv) && !inProse(c.u, c.v)) { c.target = pickTarget(c); return; }
+  if (C.quad) { const q = P(nu, nv), q0 = P(c.u, c.v); if (inTabs(q[0], q[1]) && !inTabs(q0[0], q0[1])) { c.target = pickTarget(c); return; } }
   c.dir = du >= 0 ? 1 : -1;
   c.moved += Math.hypot(nu - c.u, nv - c.v);
   c.u = clamp(nu, U_MIN, U_MAX); c.v = clamp(nv, V_MIN, V_MAX);
@@ -392,6 +428,7 @@ function drawKind(g, c, h, now) {
 
 export const list = () => C.list.map((c) => ({ id: c.id, kind: c.kind, state: c.state, held: c.held, u: c.u, v: c.v, z: c.z, moved: c.moved, ...(C.quad ? (({ x, y, h }) => ({ x, y, h }))(screenOf(c)) : {}) }));
 export const events = () => C.events.slice();
+export const images = () => [...imgs.values()];
 export const toScreen = (u, v) => (C.quad ? P(u, v) : null);
 export function setHover(pt) {
   const c = pt ? hit(pt[0], pt[1]) : null;
@@ -401,4 +438,4 @@ export function setHover(pt) {
 // a hand only picks up the character it has been resting over (it glows) for a moment: deliberate, never by accident
 export function hoveredFor(ms) { return C.hover != null && performance.now() - (C.hoverSince || 0) >= ms ? C.list.find((c) => c.id === C.hover) || null : null; }
 export const heldOne = () => C.held;
-export function place(id, x, y) { const c = C.list.find((q) => q.id === id); if (c && C.quad) { const [u, v] = inverse(x, y); c.u = u; c.v = v; } }
+export function place(id, x, y) { const c = C.list.find((q) => q.id === id); if (c && C.quad) { const [u, v] = inverse(x, y); c.u = u; c.v = v; if (c.state === 'burst' || c.state === 'emerge') { c.state = 'walk'; c.z = 0; c.target = [u, v]; } } }

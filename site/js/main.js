@@ -2,6 +2,7 @@
 // Native scroll is the single source of story position. Everything else
 // (light, drag, tilt, time) is decoration layered on a pure timeline.
 
+import * as Mem from './memory.js';
 import { STORY, TITLE } from './story.js';
 import { SPREADS, SECRETS } from './scenes.js';
 import { SceneView, setStand } from './sceneview.js';
@@ -355,7 +356,8 @@ function placeCopy(i, card) {
   if (i === 0) copyEl.querySelectorAll('.title').forEach((t) => (t.style.fontSize = Math.min(tb.height * z * 0.31, fs * 2.6).toFixed(0) + 'px'));
   // a passage that nearly fits is set a touch smaller instead of scrolling (once per spread; never below 88%,
   // and the title page always fits whole so its title is never scrolled away)
-  const sc = pages[0], over = () => sc.scrollHeight > sc.clientHeight + 1;
+  // (the 1.3em end-gap only matters when the text scrolls: it lets the last line clear the torn border)
+  const sc = pages[0], over = () => sc.scrollHeight - 1.3 * parseFloat(getComputedStyle(copyEl).fontSize) > sc.clientHeight + 1;
   const ti = i === 0 && sc.querySelector('.title img');
   for (let wq = 66; ti && over() && wq > 54; wq -= 3) ti.style.width = wq - 3 + '%';
   for (let f2 = fs, n = 0; over() && n < 12; n++) {
@@ -363,6 +365,7 @@ function placeCopy(i, card) {
     if (next < fs * (i === 0 ? 0.9 : 0.94)) break;
     f2 = next; copyEl.style.fontSize = f2.toFixed(1) + 'px';
   }
+  st.copyFs = parseFloat(copyEl.style.fontSize) || fs;
   positionCopy();
 }
 // follow the book (camera moves translate the text area; they never re-lay it out)
@@ -441,7 +444,7 @@ function setCopy(i, card, alpha, p) {
   }
   // keep the passage being read in view (unless the reader is scrolling the text themselves)
   const focus = speakJ >= 0 ? speakJ : st.inkRead.reduce((a, v, j) => (v > 0.05 ? j : a), 0);
-  if (sc.scrollHeight > sc.clientHeight + 2 && !(st.textUserT && now - st.textUserT < 2500)) {
+  if (sc.scrollHeight - 1.3 * (st.copyFs || 16) > sc.clientHeight + 2 && !(st.textUserT && now - st.textUserT < 2500)) {
     const e = st.inkEls[focus];
     if (e) {
       // the least scrolling that keeps it in view: its end near the bottom, never its start above the top
@@ -484,6 +487,14 @@ function initInput() {
   addEventListener('pointercancel', end);
   addEventListener('touchstart', () => { st.touching = true; cancelTween(); }, { passive: true });
   addEventListener('touchend', () => { st.touching = false; st.lastScrollT = performance.now(); }, { passive: true });
+  // a sideways finger swipe turns the page, in every reading mode (hands included): right-to-left = next
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; st.swipe0 = e.touches.length === 1 && !(e.target.closest && e.target.closest('#start, #practice .pr-skip, .ribbon, #curl, #curlBack, #rotate, a, button')) ? { x: t.clientX, y: t.clientY, t: performance.now() } : null; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    const s0 = st.swipe0; st.swipe0 = null;
+    if (!s0 || Crowd.heldOne() || st.charDrag != null || Start.state().active) return;
+    const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if (performance.now() - s0.t < 800 && Math.abs(dx) > Math.max(50, st.vw * 0.08) && Math.abs(dx) > Math.abs(dy) * 1.6) turnBy(dx < 0 ? 1 : -1);
+  }, { passive: true });
   addEventListener('wheel', cancelTween, { passive: true });
   addEventListener('keydown', (e) => {
     cancelTween(); st.lastInput = performance.now();
@@ -654,6 +665,35 @@ function updateKnocks(now, dt) {
 const PALETTE = [[231, 161, 63], [84, 113, 108], [81, 68, 95], [231, 161, 63], [84, 113, 108], [182, 64, 55], [182, 64, 55], [231, 161, 63]];
 function bloomAt(x, y, size = 1) { const { i } = locate(scrollY); Fx.bloom(x, y, PALETTE[i], size); }
 
+// ------------------------------------------------------------------ captions
+// Only one corner or overlay caption at a time: practice caption > idle hint > ribbon note > margin whisper.
+// The lower ones wait (fade out) while a higher one is showing.
+const capEls = { idle: $('#idlehint'), notes: [...document.querySelectorAll('.ribbon-note')] };
+function captions() {
+  const pr = document.getElementById('practice');
+  const on = {
+    practice: !!pr && !pr.classList.contains('out'),
+    idle: !!st.idleOn,
+    ribbon: !html.classList.contains('starting') && capEls.notes.some((n) => { const r = n.parentElement; return !r.classList.contains('heard') && !(r.classList.contains('voice') && !html.classList.contains('sound-on')); }),
+    margin: !!marginEl.textContent.trim() && +(marginEl.style.opacity || 1) > 0.05,
+  };
+  // the practice caption also outranks the page's own text where they meet (small phones)
+  if (pr) {
+    const a = pr.querySelector('.pr-cap').getBoundingClientRect(), b = copyEl.getBoundingClientRect();
+    const hit = a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right;
+    copyEl.classList.toggle('cap-wait', hit);
+  } else if (!pr && copyEl.classList.contains('cap-wait')) copyEl.classList.remove('cap-wait');
+  const order = ['practice', 'idle', 'ribbon', 'margin'], top = order.find((k) => on[k]);
+  const key = (top || '') + capEls.notes.map((n) => +n.parentElement.classList.contains('heard')).join('') + html.classList.contains('sound-on');
+  if (key === st.capTop) return;
+  st.capTop = key;
+  capEls.idle.classList.toggle('cap-wait', !!top && top !== 'idle');
+  // one ribbon note at a time: the sound ribbon's first, the storyteller's ribbon's after it
+  const firstNote = capEls.notes.find((n) => { const r = n.parentElement; return !r.classList.contains('heard') && !(r.classList.contains('voice') && !html.classList.contains('sound-on')); });
+  for (const n of capEls.notes) n.classList.toggle('cap-wait', (!!top && top !== 'ribbon') || n !== firstNote);
+  marginEl.classList.toggle('cap-wait', !!top && top !== 'margin');
+}
+
 // ------------------------------------------------------------------ frame
 let last = performance.now();
 const shown = new Set();
@@ -705,7 +745,14 @@ function frame(now) {
   st.lx = clamp((st.lpx / st.vw) * 2 - 1, -1, 1);
   st.ly = clamp((st.lpy / st.vh) * 2 - 1, -1, 1);
   st.dx = smooth(st.dx, reduced ? 0 : st.tdx, dt, st.drag ? 14 : 4);
-  lightEl.style.transform = `translate3d(${st.lpx.toFixed(1)}px, ${st.lpy.toFixed(1)}px, 0) scale(${(1 - 0.3 * (st.capture || 0)).toFixed(3)})`;
+  {
+    const lk = Math.round(st.lpx) + ',' + Math.round(st.lpy) + ',' + Math.round((st.capture || 0) * 100);
+    if (lk !== st.lightKey) {
+      st.lightKey = lk;
+      lightEl.style.setProperty('--lx', st.lpx.toFixed(0) + 'px'); lightEl.style.setProperty('--ly', st.lpy.toFixed(0) + 'px');
+      lightEl.style.setProperty('--lr', (150 * (1 - 0.3 * (st.capture || 0))).toFixed(1) + 'vmax');
+    }
+  }
 
   // story position
   const y = scrollY;
@@ -714,6 +761,7 @@ function frame(now) {
   Audio.rustle(speed * 0.5);
   const { i, p } = locate(y);
   const turning = i < 7 && p > TURN;
+  if (st.tween && !Hands.pinch) HandsMod.busy(300);  // an animating turn: the tracker slows down meanwhile
   const t = turning ? (p - TURN) / (1 - TURN) : 0;
   const rot = reduced ? (t > 0.5 ? 1 : 0) : (i === 5 && Tear.isReady()) ? 0 : ease(seg(t, 0.2, 1));
   const collapse = seg(t, 0, 0.2);
@@ -772,6 +820,7 @@ function frame(now) {
   st.encIntro = i === 6 ? 1 : zin;
   // the torn page: spread 06's doorway rips open down its red seam and you fall through
   if (!reduced && (i === 5 || i === 4)) Tear.prepare(new URL('assets/flat/F06.webp', location.href).href);
+  else if (i < 3 || i > 6) Tear.release();
   if (Tear.isReady()) {
     const ta = i === 5 && turning ? seg(t, 0.445, 0.49) : 0;
     const tp = i === 5 && turning ? seg(t, 0.5, 1) : 1;
@@ -785,6 +834,8 @@ function frame(now) {
   views.forEach((v, j) => showScene(v, bookOn && (j === cur || j === turnIdx)));
   const pre = views[nextBook(cur)];
   if (pre && !pre.hydrated) pre.hydrate();
+  // spreads more than one away give their decoded art back (phones run out of memory otherwise)
+  if (st.frame % 30 === 0) views.forEach((v, j) => { if (v && v.hydrated && v.root.hidden && Math.abs(j - cur) > 1 && v !== pre) v.dehydrate(); });
 
   st.pop = smooth(st.pop || 0, Hands.present ? Hands.pop : 0, dt, Hands.pop > st.pop ? 10 : 3.5);
   let popP = st.pop > 0.01 && !reduced ? Math.max(curP, Math.min(0.62, st.pop * 0.62)) : curP;
@@ -855,14 +906,16 @@ function frame(now) {
     if (!Intro.state().active && !Start.state().active && !Practice.state().active && !turning && i !== 6 && quiet > 8000) {
       const open = curP > 0.55 || (st.inkMax && st.inkMax[cur] > 0.55);
       msg = open
-        ? { hands: 'Pinch the page and sweep left to turn it.', touch: 'Tap the edge of the page to turn it.', mouse: 'Click the edge of the page to turn it.' }[mode]
+        ? { hands: 'Sweep your hand to the left to turn the page.', touch: 'Swipe left, or tap the edge of the page, to turn it.', mouse: 'Click the edge of the page to turn it.' }[mode]
         : { hands: 'Pinch the pop-up and pull your hand back.', touch: 'Swipe up to open the page.', mouse: 'Scroll down to open the page.' }[mode];
       if (i === 7 && open) msg = '';
     }
     const ih = $('#idlehint');
     if (ih.textContent !== msg && msg) ih.textContent = msg;
     ih.style.opacity = msg ? 0.85 : 0;
+    st.idleOn = !!msg;
   }
+  captions();
 
   // stitch marks along the book's foot: how far the house has been sewn
   updateStitches(i, p);
@@ -929,7 +982,10 @@ function frame(now) {
     if (Hands.mode === 'carry') Crowd.move(Hands.x * st.vw, Hands.y * st.vh);
     const pr = pages[0].getBoundingClientRect();
     const prose = st.mode === 'wide' && pr.height > 4 ? { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom } : (st.mode === 'tall' ? { left: 0, top: st.vh - (st.panel || 0), right: st.vw, bottom: st.vh } : null);
-    Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos(), vw: st.vw, vh: st.vh, prose });
+    Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos(), vw: st.vw, vh: st.vh, prose,
+      // no landing or resting on the page-turn tabs or under the ribbons
+      tabs: [...(st.curlBox && st.tabSize ? [st.curlBox, st.backBox].filter(Boolean).map((b) => ({ left: b.x, top: b.y, right: b.x + st.tabSize, bottom: b.y + st.tabSize })) : []),
+        { left: st.vw - 150, top: 0, right: st.vw, bottom: 170 }] });
     // the character under the hand or pointer glows and wobbles: it can be picked up
     Crowd.setHover(Hands.present ? [Hands.x * st.vw, Hands.y * st.vh] : (now - st.lastPointer < 3000 && st.tlx != null ? [st.tlx, st.tly] : null));
     Practice.update(now, { i, p, pop: st.pop || 0, vw: st.vw, vh: st.vh, crowdEvents: Crowd.events() });
@@ -1057,9 +1113,11 @@ async function boot() {
   const coarse = matchMedia('(pointer: coarse)').matches;
   st.tier = Math.min(innerWidth, innerHeight) < 600 || coarse ? 'phone' : 'desktop';
   if (params.get('tier')) st.tier = params.get('tier');
+  html.classList.toggle('phone', st.tier === 'phone');
   document.documentElement.style.setProperty('--paper', paperTexture());
   buildStory();
   await loadManifest();
+  try { Mem.setManifest(manifest); } catch (e) { /* diagnostics only */ }
   const desk = resolve('G01');
   if (desk) { $('#desk').style.backgroundImage = `url("${url(desk, st.tier)}")`; $('#desk').classList.add('art'); }
   const leafLA = resolve('G03'), leafRA = resolve('G04');
@@ -1096,6 +1154,9 @@ async function boot() {
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice, Rotate };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice, Rotate, Mem };
+  window.__mem = () => Mem.estimate({ audio: Audio.Voice.memory(), images: Crowd.images(), glTextures: Tear.texBytes() });
+  // where the reader is, every 2 s (a visit that never closes cleanly was most likely killed for memory)
+  setInterval(() => { try { const e = window.__mem(); Mem.heartbeat({ spread: STORY[locate(scrollY).i] ? STORY[locate(scrollY).i].id : '?', mb: e.total, hands: Hands.status === 'on' }); } catch (e) { /* */ } }, 2000);
 }
 boot();

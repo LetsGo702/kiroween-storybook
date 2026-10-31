@@ -32,6 +32,7 @@ function artImg(parent, L, ph, w, h, tier, cls = '', full = false) {
     img.style.left = (-cx / cw * 100) + '%';
     img.style.top = (-cy / ch * 100) + '%';
     img.dataset.src = url(L, tier);
+    img.dataset.ph = ph;
     img.src = ph;
   } else {
     img.src = ph;
@@ -138,8 +139,8 @@ export class SceneView {
           const [cx, cy, cw, ch] = contentBox(L);
           const src = url(L, this.tier);
           bk.classList.add('cardback');
-          bk.style.backgroundImage = `url("${url(CB, this.tier)}")`;
-          for (const k of ['maskImage', 'webkitMaskImage']) bk.style[k] = `url("${src}")`;
+          // applied in hydrate(), released in dehydrate()
+          bk.dataset.cb = url(CB, this.tier); bk.dataset.mask = src;
           const ms = `${(w / cw).toFixed(1)}px ${(h / ch).toFixed(1)}px`, mp = `${(-cx / cw * w).toFixed(1)}px ${(-cy / ch * h).toFixed(1)}px`;
           bk.style.maskSize = bk.style.webkitMaskSize = ms;
           bk.style.maskPosition = bk.style.webkitMaskPosition = mp;
@@ -235,15 +236,32 @@ export class SceneView {
     this.hydrated = true;
     if (this.groundEl.dataset.bg) this.groundEl.style.backgroundImage = `url("${this.groundEl.dataset.bg}"), var(--leafR, var(--paper))`;
     for (const sh of this.root.querySelectorAll('.sheet[data-bg]')) sh.style.backgroundImage = `url("${sh.dataset.bg}")`;
+    for (const bk of this.root.querySelectorAll('.cardback[data-cb]')) {
+      bk.style.backgroundImage = `url("${bk.dataset.cb}")`;
+      for (const k of ['maskImage', 'webkitMaskImage']) bk.style[k] = `url("${bk.dataset.mask}")`;
+    }
     for (const img of this.root.querySelectorAll('img[data-src]')) {
       const src = img.dataset.src;
       const pre = new Image();
       pre.decoding = 'async';
       pre.src = src;
-      const swap = () => { img.src = src; img.classList.add('real'); };
+      const swap = () => { if (this.hydrated) { img.src = src; img.classList.add('real'); } };
       (pre.decode ? pre.decode().then(swap, () => {}) : (pre.onload = swap));
     }
     requestAnimationFrame(() => this.measureThreads());
+  }
+
+  // Give the decoded art back (spreads more than one away from the reader): placeholders until needed again.
+  dehydrate() {
+    if (!this.hydrated) return;
+    this.hydrated = false;
+    if (this.groundEl.dataset.bg) this.groundEl.style.backgroundImage = '';
+    for (const sh of this.root.querySelectorAll('.sheet[data-bg]')) sh.style.backgroundImage = '';
+    for (const bk of this.root.querySelectorAll('.cardback[data-cb]')) {
+      bk.style.backgroundImage = '';
+      for (const k of ['maskImage', 'webkitMaskImage']) bk.style[k] = '';
+    }
+    for (const img of this.root.querySelectorAll('img[data-src]')) if (img.dataset.ph) { img.src = img.dataset.ph; img.classList.remove('real'); }
   }
 
   // Apply state. s = {p, lx, ly, t, k, dx, knock, light}

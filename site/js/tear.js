@@ -3,7 +3,7 @@
 // and you are inside the house. three.js (r128) on a transparent WebGL canvas over the stage.
 // Driven purely by a progress value 0..1 (scroll), so it reverses like everything else.
 
-let THREE = null, renderer, scene, camera, halves = [], loading = null, ready = false, canvas, W = 0, H = 0;
+let THREE = null, renderer, scene, camera, halves = [], loading = null, ready = false, canvas, W = 0, H = 0, texImg = null;
 const SRC = 'vendor/three.min.js';
 
 function loadThree() {
@@ -76,31 +76,48 @@ void main() {
   gl_FragColor = vec4(col, uAlpha);
 }`;
 
+// One WebGL context for the life of the page; the page texture is loaded near spread 06 and released
+// (with the drawing buffer) when the reader is elsewhere.
+const PHONE = Math.min(screen.width, screen.height) < 600 || matchMedia('(pointer: coarse)').matches;
+let tex = null;
 export function prepare(texUrl) {
-  if (loading) return loading;
-  loading = loadThree().then((T) => {
-    THREE = T;
-    canvas = document.getElementById('tear');
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: false });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
-    scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50);
-    const tex = new THREE.TextureLoader().load(texUrl);
-    tex.minFilter = THREE.LinearFilter;
-    for (const side of [-1, 1]) {
-      const mat = new THREE.ShaderMaterial({
-        vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide,
-        uniforms: { uProg: { value: 0 }, uSide: { value: side }, uAspect: { value: 1 }, uFly: { value: 0 },
-          uTex: { value: tex }, uCrop: { value: new THREE.Vector4(0, 0, 1, 1) }, uAlpha: { value: 1 } },
-      });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 90, 90), mat);
-      m.renderOrder = side;
-      scene.add(m);
-      halves.push(m);
-    }
-    ready = true;
-  }).catch(() => { ready = false; });
+  if (!loading) {
+    loading = loadThree().then((T) => {
+      THREE = T;
+      canvas = document.getElementById('tear');
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !PHONE, premultipliedAlpha: false, powerPreference: 'low-power' });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.25 : 1.75));
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50);
+      for (const side of [-1, 1]) {
+        const mat = new THREE.ShaderMaterial({
+          vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide,
+          uniforms: { uProg: { value: 0 }, uSide: { value: side }, uAspect: { value: 1 }, uFly: { value: 0 },
+            uTex: { value: null }, uCrop: { value: new THREE.Vector4(0, 0, 1, 1) }, uAlpha: { value: 1 } },
+        });
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 90, 90), mat);
+        m.renderOrder = side;
+        scene.add(m);
+        halves.push(m);
+      }
+    }).catch(() => { loading = null; });
+  }
+  loading.then(() => {
+    if (tex || !renderer) return;
+    tex = new THREE.TextureLoader().load(texUrl, (t) => { texImg = t.image; ready = true; });
+    tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+    for (const m of halves) m.material.uniforms.uTex.value = tex;
+  });
   return loading;
+}
+export function release() {
+  if (!tex) return;
+  ready = false;
+  tex.dispose(); tex = null; texImg = null;
+  for (const m of halves) m.material.uniforms.uTex.value = null;
+  if (renderer) { renderer.setSize(1, 1, false); renderer.renderLists.dispose(); }
+  W = H = 0;
+  if (canvas) canvas.style.visibility = 'hidden';
 }
 
 function resize(vw, vh) {
@@ -140,3 +157,4 @@ export function render(prog, alpha, vw, vh) {
 }
 
 export const isReady = () => ready;
+export const texBytes = () => (ready && texImg ? texImg.width * texImg.height * 4 : 0);

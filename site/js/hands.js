@@ -22,6 +22,7 @@ export const TUNE = {
   pinchOn: 0.42, pinchOff: 0.62,       // world thumb-index / palm length
   decide: 0.35,                         // palm lengths of travel before swipe vs pull is decided
   swipe: 0.8,                           // palm lengths sideways to turn a page
+  openSwipe: 1.5, openWindow: 320,      // open-hand swipe: palm lengths within this many ms
   swipeWindow: 2500,                    // ms after the pinch starts
   pullFull: 1.8,                        // palm lengths upward for full pop (secondary cue)
   backFull: 0.32,                       // palm shrink ratio (1 - now/start) for full pop when pulling the hand back
@@ -35,7 +36,8 @@ const H = {
   dbg: { stage: 'idle', delegate: '', times: {}, videoW: 0, videoH: 0, detFps: 0, latency: 0, handedness: '',
     score: 0, grabbed: '', back: 0, palmRatio: 1, pinchRaw: 0, pinchSmooth: 0, dx: 0, dy: 0, vx: 0, gesture: 'idle', events: [], errors: [], ios: false, simd: null },
 };
-let video, landmarker, raf = 0, lastDetect = 0, smoothLm = null, pinchStart = null, interval = 1000 / 24, minInterval = 1000 / 24;
+const palmHist = []; let lastOpenSwipe = 0, lastSwipe = { t: -1e9, dir: 0 }, lastRelease = -1e9;
+let video, landmarker, camStream = null, raf = 0, busyUntil = 0, lastDetect = 0, smoothLm = null, pinchStart = null, interval = 1000 / 24, minInterval = 1000 / 24;
 let pinchS = 1, detCount = 0, detWindow = 0, lastPx = null;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 H.dbg.ios = isIOS;
@@ -49,6 +51,7 @@ function logError(msg) { H.dbg.errors.push(msg); logEvent('ERROR ' + msg); }
 export function on(name, f) { (H.listeners[name] ||= []).push(f); }
 
 export const available = () => {
+  if (window.__lhotpFakeCam) return true; // QA stand-in camera
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || window.isSecureContext === false) return false;
   // inside a frame that may not use the camera (e.g. a sandboxed preview), don't invite the reader at all
   const pol = document.permissionsPolicy || document.featurePolicy;
@@ -56,6 +59,7 @@ export const available = () => {
   return true;
 };
 export function whyUnavailable() {
+  if (window.__lhotpFakeCam) return ''; // QA stand-in camera
   if (window.isSecureContext === false) return 'page is not HTTPS (camera needs a secure context)';
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'this browser has no getUserMedia';
   const pol = document.permissionsPolicy || document.featurePolicy;
@@ -66,6 +70,10 @@ export function whyUnavailable() {
 // Call from a user gesture (tap/click): getUserMedia is requested synchronously inside it (iOS needs that).
 export async function start({ phone = false } = {}) {
   if (H.status === 'loading' || H.status === 'on') return;
+  // exactly one camera stream and one landmarker for the life of the page: a second start reuses them
+  if (landmarker && camStream && camStream.getVideoTracks().some((t) => t.readyState === 'live')) {
+    H.status = 'on'; emit('status', H.status); cancelAnimationFrame(raf); loop(); return;
+  }
   if (!available()) { H.status = 'unavailable'; logError(whyUnavailable()); emit('status', H.status); return; }
   H.status = 'loading'; emit('status', H.status);
   minInterval = interval = 1000 / (phone ? 20 : 30);
@@ -73,7 +81,9 @@ export async function start({ phone = false } = {}) {
   try {
     H.dbg.stage = 'camera';
     let stream;
-    const ask = (v) => navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+    // QA only (tools/memory_qa.py in WebKit, which has no fake camera): a canvas stands in for the video
+    if (window.__lhotpFakeCam && !landmarker) { video = window.__lhotpFakeCam; H.video = video; H.dbg.videoW = video.videoWidth; H.dbg.videoH = video.videoHeight; }
+    const ask = (v) => (window.__lhotpFakeCam ? Promise.resolve(null) : navigator.mediaDevices.getUserMedia({ video: v, audio: false }));
     try {
       stream = await ask({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: 'user' });
     } catch (e) {
@@ -81,6 +91,10 @@ export async function start({ phone = false } = {}) {
       else throw e;
     }
     T.camera = Math.round(performance.now() - t0);
+    if (camStream && camStream !== stream) camStream.getTracks().forEach((t) => t.stop());
+    camStream = stream;
+    if (!window.__lhotpFakeCam) {
+    if (video) { video.srcObject = null; video.remove(); }
     video = document.createElement('video');
     // iOS Safari: muted + playsinline, attached and (barely) on screen, or it can stall
     video.muted = true; video.playsInline = true; video.autoplay = true;
@@ -93,6 +107,7 @@ export async function start({ phone = false } = {}) {
     if (!video.videoWidth) await new Promise((r) => video.addEventListener('loadedmetadata', r, { once: true }));
     H.video = video;
     H.dbg.videoW = video.videoWidth; H.dbg.videoH = video.videoHeight;
+    }
     H.dbg.stage = 'wasm';
     const t1 = performance.now();
     const vision = await import(VENDOR + 'vision_bundle.mjs');
@@ -101,6 +116,7 @@ export async function start({ phone = false } = {}) {
     T.wasm = Math.round(performance.now() - t1);
     H.dbg.stage = 'model';
     const t2 = performance.now();
+    if (landmarker) { /* already built on an earlier start */ } else {
     const mk = (delegate) => vision.HandLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: VENDOR + 'hand_landmarker.task', delegate },
       runningMode: 'VIDEO', numHands: 1,
@@ -111,6 +127,7 @@ export async function start({ phone = false } = {}) {
     else {
       try { landmarker = await mk('GPU'); H.dbg.delegate = 'GPU'; }
       catch (e) { logError('GPU delegate failed, using CPU: ' + (e && e.message || e)); landmarker = await mk('CPU'); H.dbg.delegate = 'CPU'; }
+    }
     }
     T.model = Math.round(performance.now() - t2);
     H.dbg.stage = 'running';
@@ -123,9 +140,13 @@ export async function start({ phone = false } = {}) {
     H.error = String(e && e.message || e);
     logError(H.dbg.stage + ': ' + (name || '') + ' ' + H.error + (name === 'NotAllowedError' && isIOS ? ' (iOS: Settings > Safari > Camera)' : ''));
     H.dbg.stage = 'failed';
+    if (camStream && !landmarker) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
     emit('status', H.status);
   }
 }
+
+// the book is busy (a page turn): slow the tracker for a moment
+export function busy(ms = 300) { busyUntil = performance.now() + ms; }
 
 export function stop() {
   cancelAnimationFrame(raf);
@@ -136,7 +157,9 @@ export function stop() {
 function loop() {
   raf = requestAnimationFrame(loop);
   const now = performance.now();
-  if (document.hidden || now - lastDetect < interval || video.readyState < 2) return;
+  // while a page turns, track at a third of the rate (the turn needs the frame time, and the memory)
+  const iv = now < busyUntil ? Math.max(interval, 1000 / 8) : interval;
+  if (document.hidden || now - lastDetect < iv || video.readyState < 2) return;
   lastDetect = now;
   let res;
   const t0 = performance.now();
@@ -168,6 +191,7 @@ function loop() {
     s.x += (tx - s.x) * a; s.y += (ty - s.y) * a;
   }
   H.lm = smoothLm;
+  if (!H.present) { H.since = now; palmHist.length = 0; }
   H.present = true;
   const L = smoothLm;
   const ar = (H.dbg.videoW || 4) / (H.dbg.videoH || 3);
@@ -216,6 +240,7 @@ function loop() {
     if (H.mode === 'swipe' && !pinchStart.fired && Math.abs(dx) > TUNE.swipe && now - pinchStart.t < TUNE.swipeWindow) {
       pinchStart.fired = true;
       // sweeping toward the left (like turning a page right-to-left) goes forward
+      lastSwipe = { t: now, dir: dx < 0 ? 1 : -1 };
       emit('swipe', dx < 0 ? 1 : -1);
     }
     if (H.mode === 'pull') H.pop = clamp01(-dy / TUNE.pullFull);
@@ -223,10 +248,41 @@ function loop() {
     if (H.mode === 'grab') H.pop = clamp01(back + Math.max(0, -dy / TUNE.pullFull) * 0.6);
     H.dbg.gesture = H.mode === 'carry' ? 'carrying a character' : H.mode === 'grab' ? 'grab pop-up ' + H.pop.toFixed(2) : H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
   } else { H.dbg.gesture = 'open hand'; H.dbg.dx = 0; H.dbg.dy = 0; H.dbg.back = 0; H.dbg.grabbed = ''; }
+  openSwipe(now, L, ar, palm);
+}
+
+// An open-hand swipe (no pinch): a quick, mostly horizontal sweep of the palm turns the page. Moving
+// right-to-left on the (mirrored) screen goes forward. Not while pinching or carrying, not in the first
+// 0.4 s of a hand coming into view, and at most once per 1.2 s.
+function openSwipe(now, L, ar, palm) {
+  const cx = (L[0].x + L[5].x + L[9].x + L[17].x) / 4, cy = (L[0].y + L[5].y + L[9].y + L[17].y) / 4;
+  // a jump faster than any hand (over 4 frame-widths a second: re-detection, a clip looping) starts afresh
+  const prev = palmHist[palmHist.length - 1];
+  if (prev && Math.abs(cx - prev.x) / Math.max(0.016, (now - prev.t) / 1000) > 4) palmHist.length = 0;
+  palmHist.push({ x: cx, y: cy, t: now, palm });
+  while (palmHist.length && now - palmHist[0].t > 450) palmHist.shift();
+  if (H.pinch || H.mode === 'carry' || pinchS < TUNE.pinchOff + 0.1) return;
+  // not on arrival, not within 1.2 s of any turn, not as the hand comes back after a pinch
+  if (now - (H.since || now) < 400 || now - lastOpenSwipe < 1200 || now - lastSwipe.t < 1200 || now - lastRelease < 900) return;
+  // the sample about 300 ms ago (the window the sweep must happen in)
+  let ref = null;
+  for (const q of palmHist) if (now - q.t <= TUNE.openWindow) { ref = q; break; }
+  if (!ref || now - ref.t < 120) return;
+  const pl = (palm + ref.palm) / 2, dx = (cx - ref.x) * ar / pl, dy = (cy - ref.y) / pl;
+  if (Math.abs(dx) > TUNE.openSwipe && Math.abs(dx) > Math.abs(dy) * 2) {
+    lastOpenSwipe = now; palmHist.length = 0;
+    const dir = dx < 0 ? 1 : -1;
+    // the return stroke after a sweep (the hand coming back the other way) is not a turn
+    if (dir === -lastSwipe.dir && now - lastSwipe.t < 1800) { palmHist.length = 0; return; }
+    lastSwipe = { t: now, dir };
+    H.whoosh = { t: now, dir, x: cx, y: cy };
+    logEvent('open-hand swipe ' + (dir > 0 ? 'forward' : 'back') + ' (' + Math.abs(dx).toFixed(2) + ' palm in ' + Math.round(now - ref.t) + ' ms)');
+    emit('swipe', dir);
+  }
 }
 
 function release(why) {
-  if (H.pinch) emit('release', why);
+  if (H.pinch) { emit('release', why); lastRelease = performance.now(); }
   H.pinch = false; pinchStart = null; H.mode = null; H.pop = 0;
 }
 
@@ -294,7 +350,18 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
   }
   g.restore();
   g.globalAlpha = 0.5 * alpha;
-  // pinch acquisition: an ink ring closes as thumb and finger meet
+  // an open-hand swipe registered: ink whoosh strokes streaming out behind the hand
+  if (H.whoosh && performance.now() - H.whoosh.t < 700) {
+    const k = (performance.now() - H.whoosh.t) / 700, c = P(9), d = H.whoosh.dir; // dir 1: moving left, so the trail is to the right
+    g.save(); g.globalAlpha = (1 - k) * 0.9 * alpha; g.strokeStyle = '#2a1a26'; g.lineCap = 'round';
+    for (let j = 0; j < 4; j++) {
+      const oy = (j - 1.5) * 16 * scale, len = (90 + j * 25) * scale * (0.6 + k), x0 = c[0] + d * 30 * scale;
+      g.lineWidth = (6 - j) * scale * (1 - k * 0.6);
+      g.beginPath(); g.moveTo(x0, c[1] + oy); g.quadraticCurveTo(x0 + d * len * 0.5, c[1] + oy - 10 * scale, x0 + d * len, c[1] + oy + 4 * scale); g.stroke();
+    }
+    g.restore();
+  }
+    // pinch acquisition: an ink ring closes as thumb and finger meet
   {
     const A = P(4), B = P(8), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
     g.globalAlpha = 0.9 * alpha;

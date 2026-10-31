@@ -30,6 +30,27 @@ if '--sizes' in sys.argv:
     want = sys.argv[sys.argv.index('--sizes') + 1].split(',')
     SIZES = [s for s in SIZES if f'{s[0]}x{s[1]}' in want]
 
+# every pair of visible captions / hints / notes / page text that overlap (only one caption may show at a time)
+TEXT_OVERLAP = '''() => {
+  const vis = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (cs.visibility === 'hidden' || +cs.opacity < 0.1 || cs.display === 'none') return null; } const q = el.getBoundingClientRect(); return q.width > 1 && q.height > 1 && q.right > 0 && q.bottom > 0 && q.left < innerWidth && q.top < innerHeight ? q : null; };
+  const sc = document.querySelector('#copy .page.a'), sr = sc && sc.getBoundingClientRect();
+  const names = { idlehint: '#idlehint', margin: '#margin p', note: '.ribbon-note', practice: '#practice .pr-cap', warning: '#warning', ending: '#kiroEnd p, #kiroEnd h2', prose: '#copy .page.a p.ink, #copy .page.a .title' };
+  const items = [];
+  for (const [n, sel] of Object.entries(names)) for (const el of document.querySelectorAll(sel)) {
+    const q = vis(el); if (!q) continue;
+    if (n === 'prose' && sr && (q.bottom < sr.top + 8 || q.top > sr.bottom - 8)) continue;  // scrolled out of its page
+    items.push([n, q]);
+  }
+  const out = [];
+  for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
+    const [na, A] = items[a], [nb, B] = items[b];
+    if (na === nb && na === 'prose') continue;
+    const ov = Math.max(0, Math.min(A.right, B.right) - Math.max(A.left, B.left)) * Math.max(0, Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top));
+    if (ov > 4) out.push(na + ' x ' + nb);
+  }
+  return out;
+}'''
+
 PROBE = '''() => {
   const B = window.__book, H = B.Hands, D = H.dbg, r = B.locate(scrollY), st = B.st;
   const vw = innerWidth, vh = innerHeight;
@@ -77,6 +98,7 @@ def hands_run(pw, w, h, label):
         pass
     t_on = time.time()
     grabs, cur_grab, first_ok, spreads_seen = [], None, None, set()
+    text_ov, last_ov = set(), 0
     end = t_on + 95
     while time.time() < end:
         s = pg.evaluate(PROBE)
@@ -98,6 +120,7 @@ def hands_run(pw, w, h, label):
         if s['i'] >= 1 and first_ok is None: first_ok = time.time() - t_on
         if s['i'] == 7 and s['p'] < 0.5 and len([g for g in grabs if g['spread'] == 7]) >= 1:
             break
+        if time.time() - last_ov >= 0.5: last_ov = time.time(); text_ov.update(pg.evaluate(TEXT_OVERLAP))
         pg.wait_for_timeout(120)
     s = pg.evaluate(PROBE)
     ev = s['events']
@@ -109,7 +132,7 @@ def hands_run(pw, w, h, label):
     ok_grabs = [g for g in book_grabs if g['peak'] >= 0.5]
     on_screen = [g for g in book_grabs if g['inside'] is not None]
     res = {
-        'run': 'hands', 'viewport': f'{w}x{h}', 'label': label, 'layout': s['mode2'],
+        'run': 'hands', 'viewport': f'{w}x{h}', 'label': label, 'layout': s['mode2'], 'text_overlaps': sorted(text_ov),
         'completed': s['i'] == 7, 'last_spread': s['i'] + 1, 'seconds': round(time.time() - t_on, 1),
         'camera_start_s': round(t_on - t0, 1),
         'time_to_first_success_s': round(first_ok, 1) if first_ok is not None else None,
@@ -148,7 +171,7 @@ def scroll_run(pw, w, h, label, kind):
     pg.goto(BASE + '?nostart&nocam=1'); pg.wait_for_function('window.__book')
     pg.wait_for_function('!window.__book.Intro.state().active', timeout=30000); pg.wait_for_timeout(500)  # a first-timer watches the intro
     cdp = c.new_cdp_session(pg)
-    t0 = time.time(); n = 0; first = None; corner_ok = None; back_ok = None
+    t0 = time.time(); n = 0; first = None; corner_ok = None; back_ok = None; text_ov = set()
     # 1. the page corner: a tap (touch) or a drag (mouse) must turn to spread 2
     box = pg.evaluate("(() => { const r = document.querySelector('#curl').getBoundingClientRect(); return [r.left + r.width * .6, r.top + r.height * .6]; })()")
     if touch:
@@ -167,6 +190,7 @@ def scroll_run(pw, w, h, label, kind):
             pg.mouse.move(w * 0.6, h * 0.5); pg.mouse.wheel(0, h * 0.5)
         n += 1
         if first is None and r[0] >= 1: first = time.time() - t0
+        if n % 2 == 0: text_ov.update(pg.evaluate(TEXT_OVERLAP))
         pg.wait_for_timeout(250)
     done = pg.evaluate('(() => { const r = window.__book.locate(scrollY); return r.i === 7 && r.p > 0.85; })()')
     # 3. the back corner turns back one spread
@@ -179,7 +203,7 @@ def scroll_run(pw, w, h, label, kind):
     pg.wait_for_timeout(2200)
     back_ok = pg.evaluate('window.__book.locate(scrollY).i') == 4
     res = {'run': kind, 'viewport': f'{w}x{h}', 'label': label, 'completed': bool(done), 'inputs': n,
-           'seconds': round(time.time() - t0, 1), 'corner_turn_ok': corner_ok, 'back_corner_ok': back_ok, 'errors': errs[:5]}
+           'seconds': round(time.time() - t0, 1), 'corner_turn_ok': corner_ok, 'back_corner_ok': back_ok, 'text_overlaps': sorted(text_ov), 'errors': errs[:5]}
     c.close(); b.close()
     return res
 
@@ -238,6 +262,8 @@ def layout_run(pw, w, h, label):
             if r['clipped']: fails.append(f'spread {k + 1} p{p}: {r["clipped"]} paragraph(s) outside the page text area')
             if not r['hintOk']: fails.append(f'spread {k + 1} p{p}: margin hint off screen')
             if r['overlaps']: fails.append(f'spread {k + 1} p{p}: overlap ' + '; '.join(sorted(set(r['overlaps']))))
+            to = pg.evaluate(TEXT_OVERLAP)
+            if to: fails.append(f'spread {k + 1} p{p}: text overlap ' + '; '.join(sorted(set(to))))
             if not r['popOk'] and p == 0.7: fails.append(f'spread {k + 1}: pop-up off screen {r["box"]}')
         pg.screenshot(path=str(shots / f'{w}x{h}_s{k + 1}.png'))
     c0 = pg.evaluate(LAYOUT_PROBE)
@@ -269,7 +295,9 @@ def crowd_run(pw, w, h, label, kind):
         L = pg.evaluate('window.__book.Crowd.list()')
         r = {'spread': k + 1, 'characters': len(L), 'picked': False, 'held_reaction': False, 'landed': False, 'animating_after': False, 'on_screen': False}
         if L:
-            ch = L[0]; x0, y0 = ch['x'], ch['y'] - ch['h'] * 0.5
+            # one that is fully on screen (the zombie hand is a deliberately slow crawler: picked last)
+            vis = [q for q in L if 30 < q['x'] < w - 30 and q['h'] < q['y'] < h - 10]
+            ch = sorted(vis or L, key=lambda q: q['kind'] == 'zombie-hand')[0]; x0, y0 = ch['x'], ch['y'] - ch['h'] * 0.5
             tx, ty = w * 0.62, h * 0.5   # somewhere else on the book
             if touch:
                 cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
@@ -358,9 +386,11 @@ def start_run(pw, w, h, label, mode):
             cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         else:
             pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(x1, y1, steps=12); pg.mouse.up()
+    text_ov, last_ov = set(), 0
     while time.time() - t0 < 180:
         s = st()
         if not s['active']: break
+        if time.time() - last_ov >= 0.5: last_ov = time.time(); text_ov.update(pg.evaluate(TEXT_OVERLAP))
         step = s['step']
         if mode != 'hands':
             if step == 'touch': tapf(w * 0.7, h * 0.55); pg.wait_for_timeout(2500)
@@ -386,8 +416,42 @@ def start_run(pw, w, h, label, mode):
     pg.wait_for_timeout(1500)
     res = {'run': 'start-' + mode, 'viewport': f'{w}x{h}', 'label': label, 'finished': not s['active'],
            'steps_done': sum(1 for e in s['events'] if e.startswith('done ')), 'steps_auto_skipped': [e for e in s['events'] if e.startswith('auto')],
-           'asked_on_first_tap': asked, 'story_lines_before_book_opened': early,
+           'asked_on_first_tap': asked, 'story_lines_before_book_opened': early, 'text_overlaps': sorted(text_ov),
            'seconds': round(time.time() - t0, 1), 'errors': errs[:4]}
+    c.close(); b.close()
+    return res
+
+
+SWIPE_CLIP = sys.argv[sys.argv.index('--swipe-clip') + 1] if '--swipe-clip' in sys.argv else str(Path(CLIP).with_name('swipe.y4m'))
+
+
+def swipe_run(pw, w, h):
+    # open-hand swipes (tools/fakecam/make_y4m.py, CLIP=swipe): a hand coming in fast and a slow drift do
+    # NOT turn; a fast right-to-left sweep turns forward, left-to-right turns back, every loop of the clip;
+    # and a finger swipe still turns the page while the camera is on
+    b = pw.chromium.launch(channel='chrome', headless=True, args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={SWIPE_CLIP}'])
+    c = b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=min(w, h) < 600)
+    c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
+    pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + '?nostart&nointro&cam=1&at=2.5'); pg.wait_for_function('window.__book'); pg.wait_for_timeout(600)
+    pg.touchscreen.tap(w * 0.7, h * 0.35)
+    pg.wait_for_function('window.__book.Hands.status === "on"', timeout=60000)
+    t0 = pg.evaluate('performance.now()')
+    pg.wait_for_timeout(30000)   # three loops of the 10 s clip
+    ev = pg.evaluate(f'window.__book.Hands.dbg.events.filter(e => e.t > {t0} && /open-hand swipe/.test(e.msg)).map(e => [Math.round((e.t - {t0}) / 100) / 10, e.msg.split(" (")[0].replace("open-hand swipe ", "")])')
+    # pairs: each forward is followed ~2 s later by a back, nothing else in between
+    seq = [d for _, d in ev]
+    pairs_ok = len(seq) >= 4 and all(seq[k] == ('forward' if k % 2 == 0 else 'back') for k in range(len(seq))) if seq and seq[0] == 'forward' else         len(seq) >= 4 and all(seq[k] == ('back' if k % 2 == 0 else 'forward') for k in range(len(seq)))
+    gaps = [round(ev[k + 1][0] - ev[k][0], 1) for k in range(len(ev) - 1)]
+    before = pg.evaluate('window.__book.locate(scrollY).i')
+    cdp = c.new_cdp_session(pg)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': w * 0.7, 'y': h * 0.64}]})
+    for j in range(1, 8): cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': w * 0.7 - j * w * 0.045, 'y': h * 0.64}]})
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    pg.wait_for_timeout(2500)
+    after = pg.evaluate('window.__book.locate(scrollY).i')
+    res = {'run': 'swipe-open-hand', 'viewport': f'{w}x{h}', 'swipes': ev, 'alternating_pairs_ok': pairs_ok,
+           'no_false_turns': all(g > 1.5 for g in gaps) and len(seq) <= 6, 'touch_swipe_turned_in_hands_mode': after == before + 1, 'errors': errs[:4]}
     c.close(); b.close()
     return res
 
@@ -502,6 +566,9 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         if ONLY in (None, 'audio'):
             r = audio_run(pw); results.append(r); print(json.dumps(r), flush=True)
+        if ONLY in (None, 'swipe'):
+            for (w, h) in ((844, 390), (1440, 900)):
+                r = swipe_run(pw, w, h); results.append(r); print(json.dumps(r), flush=True)
         if ONLY in (None, 'rotate'):
             for (w, h) in ((390, 844), (820, 1180)):
                 r = rotate_run(pw, w, h); results.append(r); print(json.dumps(r), flush=True)
@@ -514,7 +581,7 @@ if __name__ == '__main__':
         if ONLY in (None, 'crowd'):
             r = crowd_hands_run(pw); results.append(r); print(json.dumps(r), flush=True)
         for w, h, label in SIZES:
-            if ONLY in ('audio', 'start', 'rotate', 'prose'): break
+            if ONLY in ('audio', 'start', 'rotate', 'prose', 'swipe'): break
             if ONLY in (None, 'crowd'):
                 r = crowd_run(pw, w, h, label, 'touch' if min(w, h) < 1100 else 'mouse'); results.append(r); print(json.dumps(r), flush=True)
                 if ONLY == 'crowd': continue
