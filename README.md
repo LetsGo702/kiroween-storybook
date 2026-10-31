@@ -4,29 +4,60 @@ A hand-drawn Halloween pop-up book on the web. A paper boy asks you to rebuild h
 comes; every page you unfold helps, and on the last page you find out who the Keeper is. Kiroween 2026,
 Costume Contest track.
 
-There are no buttons. Scroll to unfold, stop mid-turn and the book finishes the page, drag or tap the page
-corners, move the candle-light with your cursor, finger or by tilting your phone, hold the light over the
-margins to read what is written in the dark, and (optionally) hold your hand up to the webcam: pinch and
-pull up to raise the paper, pinch and sweep to turn.
+There are no buttons. You pick how you want to read (your hands in front of the camera, recommended; a
+finger; or a mouse), a ghost haunts the closed book and unlocks it, the storyteller walks you through four
+short practice steps on the real book, and then the story begins. Swipe or drag to turn the page, pull the
+paper up to raise the pop-ups, pick up the characters and carry them around, and listen: every page is read
+aloud and the words ink themselves onto the left page as they are spoken.
+
+Phones play in landscape (an upright phone shows a hand-drawn "turn me sideways" card).
 
 ## Run it
 
-It is a static site with no build step:
+It is a static site with no build step and no backend. You need Python 3 (any static file server works):
 
 ```
 python -m http.server 8917 --bind 127.0.0.1 -d site
 ```
 
-then open http://127.0.0.1:8917/. `site/read.html` is the plain reading edition.
+then open http://127.0.0.1:8917/ in Chrome, Edge, Firefox or Safari.
+
+- The webcam only works on `localhost`/`127.0.0.1` or over HTTPS (browsers block cameras elsewhere). The
+  video never leaves the device: hand tracking runs in the page (MediaPipe, self-hosted in `site/vendor`).
+- To try it on a phone, serve `site/` over HTTPS (any static host, e.g. Cloudflare Pages) and open it in
+  landscape.
+- `site/read.html` is the plain reading edition (the whole story as text).
+- Handy URL flags for testing: `?nostart` (skip the start screen), `?nointro` (skip the ghost intro),
+  `?at=4.5` (open at spread 05, half-way), `?debug=1` (memory, errors and hand-tracking overlay),
+  `?low` (low-power quality tier).
 
 ## How it is made
 
-- `site/js/` vanilla ES modules: CSS 3D paper engine (`sceneview.js`, `scenes.js`, `timeline.js`), scroll
-  mapping, page turns and the spread-07 room (`main.js`), the three.js page tear (`tear.js`), canvas
-  effects (`fx.js`), procedural Web Audio (`audio.js`), MediaPipe hand tracking (`hands.js`).
-- `site/assets/` layered art described by `manifest.json` (produced by the pipeline in `art/`).
+- `site/js/` vanilla ES modules: CSS 3D paper engine (`sceneview.js`, `scenes.js`, `timeline.js`), page
+  turns, prose and the spread-07 room (`main.js`), start screen (`start.js`), the haunted intro
+  (`intro.js`, `kiro.js`), the narrated practice (`practice.js`), the three.js page tear (`tear.js`),
+  canvas effects (`fx.js`), the characters you can pick up (`crowd.js`, `sprites.js`), sound and the
+  pre-recorded narration (`audio.js`, `voice.js`), MediaPipe hand tracking (`hands.js`), memory
+  diagnostics (`memory.js`).
+- `site/assets/` layered art described by `manifest.json` (produced by the pipeline in `art/`);
+  `site/assets/audio/` the narration (ElevenLabs, voice "Sam - Dark and Scary"), music and effects.
 - `.kiro/` steering, specs (requirements, design, tasks) and hooks; `tools/` the checkers the hooks run,
-  headless QA, the fake-camera gesture test, the judge capture and the demo recorder.
-- `.github/workflows/pages.yml` deploys `site/` to GitHub Pages once Pages is enabled.
+  the functional and memory test suites (Playwright, fake camera), the judge capture and the demo recorder.
+  See `docs/SUBMISSION.md` for how Kiro was used.
+
+## Tests
+
+With the site served as above and Playwright installed (`pip install playwright`, Chrome installed,
+`python -m playwright install webkit`):
+
+```
+CLIP=depth python tools/fakecam/make_y4m.py work/depth.y4m        # fake-camera hand clips; also make
+CLIP=practice python tools/fakecam/make_y4m.py work/practice.y4m  # practice.y4m and swipe.y4m next to it
+CLIP=swipe python tools/fakecam/make_y4m.py work/swipe.y4m
+python tools/functional.py work/func work/depth.y4m --sizes 844x390,932x380,932x430,1000x460,1440x900
+ffmpeg -i work/depth.y4m -vf fps=15,scale=320:240 work/frames/f%04d.jpg
+python tools/memory_qa.py work/mem work/depth.y4m work/frames      # WebKit + Chromium memory soak
+python tools/check_timeline.py && python tools/check_assets.py
+```
 
 MIT licensed (see `LICENSE`); fonts are SIL OFL, MediaPipe is Apache 2.0, three.js is MIT.
