@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hand tracking test</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #120f14; color: #e9d9b5; font: 15px/1.45 system-ui, sans-serif; padding: 16px max(16px, env(safe-area-inset-left)) 40px; }
+  h1 { font: 600 20px/1.2 Georgia, serif; margin: 0 0 4px; }
+  p { margin: 4px 0 10px; color: #cdbb95; max-width: 46rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 980px; }
+  @media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
+  button { font: 600 16px system-ui; padding: 12px 18px; border-radius: 8px; border: 1px solid #E7A13F; background: #2a1f14; color: #ffd9a0; cursor: pointer; }
+  button:focus-visible { outline: 2px dashed #E7A13F; outline-offset: 3px; }
+  .checks { font: 12.5px/1.5 ui-monospace, Consolas, monospace; background: #0b090c; border-radius: 8px; padding: 10px; white-space: pre-wrap; min-width: 0; overflow-x: auto; }
+  .ok { color: #9fd49a; } .bad { color: #ff8b7a; } .warn { color: #E7A13F; }
+  .counts { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0; font: 600 14px ui-monospace, monospace; }
+  .counts span { background: #241c28; padding: 6px 10px; border-radius: 6px; }
+  a { color: #E7A13F; }
+</style>
+</head>
+<body>
+<h1>Hand tracking test</h1>
+<p>Uses the same module as the book (<code>js/hands.js</code>). Press start, allow the camera, and hold one hand up about an arm's length away.
+Pinch thumb and index, then sweep sideways (page turn) or pull up (pop). Swipe left = next page, right = previous (as seen in the mirrored preview).</p>
+<p><button id="go">Start camera</button> &nbsp; <a href="index.html?debug=1">Open the book with the debug overlay</a></p>
+<div class="counts"><span id="c-pinch">pinch 0</span><span id="c-next">swipe next 0</span><span id="c-prev">swipe back 0</span><span id="c-pop">max pull 0.00</span><span id="c-lost">lost 0</span></div>
+<div class="grid">
+  <div id="panel"></div>
+  <div class="checks" id="checks">Environment checks running…</div>
+</div>
+<script type="module">
+  import Hands, * as HM from './js/hands.js';
+  import { mount } from './js/handdebug.js';
+  mount(document.getElementById('panel'));
+  const n = { pinch: 0, next: 0, prev: 0, pop: 0, lost: 0 };
+  const set = (id, t) => (document.getElementById(id).textContent = t);
+  HM.on('pinch', () => set('c-pinch', 'pinch ' + ++n.pinch));
+  HM.on('swipe', (d) => (d > 0 ? set('c-next', 'swipe next ' + ++n.next) : set('c-prev', 'swipe back ' + ++n.prev)));
+  HM.on('lost', () => set('c-lost', 'lost ' + ++n.lost));
+  setInterval(() => { if (Hands.pop > n.pop) { n.pop = Hands.pop; set('c-pop', 'max pull ' + n.pop.toFixed(2)); } }, 100);
+  const phone = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer: coarse)').matches;
+  document.getElementById('go').addEventListener('click', (e) => { e.target.textContent = 'Starting…'; HM.start({ phone }).then(() => { e.target.textContent = Hands.status === 'on' ? 'Running' : 'Failed: ' + Hands.status; }); });
+
+  // environment checks: HTTPS, APIs, permission state, and the asset URLs + MIME types the model needs
+  (async () => {
+    const out = [];
+    const line = (ok, k, v) => out.push(`<span class="${ok === true ? 'ok' : ok === false ? 'bad' : 'warn'}">${ok === true ? 'OK  ' : ok === false ? 'FAIL' : 'NOTE'}</span> ${k}: ${v}`);
+    line(window.isSecureContext, 'secure context (HTTPS)', String(window.isSecureContext));
+    line(!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), 'getUserMedia', navigator.mediaDevices ? 'present' : 'missing');
+    const why = HM.whyUnavailable(); if (why) line(false, 'camera availability', why);
+    try { const p = await navigator.permissions.query({ name: 'camera' }); line(p.state !== 'denied', 'camera permission', p.state); } catch (e) { line(null, 'camera permission', 'not queryable here (normal on Safari)'); }
+    line(null, 'user agent', navigator.userAgent);
+    line(null, 'iOS', String(Hands.dbg.ios) + (Hands.dbg.ios ? ' (CPU delegate will be used)' : ''));
+    line(typeof WebAssembly === 'object', 'WebAssembly', typeof WebAssembly);
+    try { line(WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])), 'WASM SIMD', 'checked'); } catch (e) { line(false, 'WASM SIMD', String(e)); }
+    const base = new URL('./vendor/mediapipe/', location.href).href;
+    const files = [['vision_bundle.mjs', /javascript/], ['wasm/vision_wasm_internal.js', /javascript/], ['wasm/vision_wasm_internal.wasm', /application\/wasm/],
+      ['wasm/vision_wasm_nosimd_internal.wasm', /application\/wasm/], ['hand_landmarker.task', /./]];
+    for (const [f, re] of files) {
+      try {
+        const r = await fetch(base + f, { method: 'HEAD', cache: 'no-store' });
+        const ct = r.headers.get('content-type') || '?', len = r.headers.get('content-length');
+        line(r.ok && re.test(ct), f, `${r.status} ${ct}${len ? ', ' + (len / 1e6).toFixed(2) + ' MB' : ''}`);
+      } catch (e) { line(false, f, String(e)); }
+    }
+    document.getElementById('checks').innerHTML = out.join('\n');
+  })();
+</script>
+</body>
+</html>

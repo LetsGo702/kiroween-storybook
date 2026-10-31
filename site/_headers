@@ -1,0 +1,12 @@
+/vendor/mediapipe/*.wasm
+  Content-Type: application/wasm
+  Cache-Control: public, max-age=604800
+/vendor/mediapipe/*.mjs
+  Content-Type: text/javascript; charset=utf-8
+/vendor/mediapipe/wasm/*.js
+  Content-Type: text/javascript; charset=utf-8
+/vendor/mediapipe/*.task
+  Content-Type: application/octet-stream
+  Cache-Control: public, max-age=604800
+/*
+  Permissions-Policy: camera=(self)

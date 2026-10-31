@@ -212,7 +212,7 @@ html.tall #enclosure .box { top: 29%; }
 html.tall #enclosure .world { inset: -6% -30% 36% -30%; }
 html.tall #enclosure .w-nib { width: 22%; left: 52%; bottom: 14%; }
 html.tall #copy .title { font-size: 1.25em; }
-html.tall #margin .cam { display: none; }
+html.tall #margin .cam { font-size: 13px; }
 
 /* progress: eight stitches along the foot of the book, sewn as you read */
 #stitches { position: fixed; z-index: 5; width: 180px; height: 14px; display: flex; gap: 6px; align-items: center; pointer-events: none; }

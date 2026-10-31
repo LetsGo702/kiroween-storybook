@@ -25,11 +25,12 @@ with sync_playwright() as pw:
     while time.time() - t0 < 26:
         st = pg.evaluate('''() => { const H = window.__book.Hands, B = window.__book;
             const r = B.locate(scrollY); return {s: H.status, pr: H.present, pa: +H.pinchAmt.toFixed(2), pinch: H.pinch, mode: H.mode,
-            pop: +H.pop.toFixed(2), x: +H.x.toFixed(2), y: +H.y.toFixed(2), i: r.i, p: +r.p.toFixed(2), err: H.error || '', ms: +H.detectMs.toFixed(1)}; }''')
+            pop: +H.pop.toFixed(2), pr: +H.dbg.pinchRaw.toFixed(2), g: H.dbg.gesture, hz: +H.dbg.detFps.toFixed(0), x: +H.x.toFixed(2), y: +H.y.toFixed(2), i: r.i, p: +r.p.toFixed(2), err: H.error || '', ms: +H.detectMs.toFixed(1)}; }''')
         log.append(st)
         if shots and st['pr'] and k < 12 and len(log) % 4 == 0:
             pg.screenshot(path=f'{shots}/hand_{k:02d}.png'); k += 1
         pg.wait_for_timeout(250)
-    print(json.dumps(log[::2]))
+    for x in log[::3]: print(json.dumps(x))
+    print(pg.evaluate('window.__book.Hands.dbg.events.map(e=>e.msg).join(" | ")'))
     print('errors', errs[:5])
     b.close()

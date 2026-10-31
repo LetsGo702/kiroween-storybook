@@ -361,7 +361,8 @@ function initInput() {
   // hand tracking: invited by the title page, started by a tap on it
   stage.addEventListener('pointerup', () => {
     const { i, p } = locate(scrollY);
-    if (i === 0 && p < TURN && Hands.status === 'off' && !st.camAsked && !params.has('nocam')) {
+    const anywhere = params.has('debug') || params.has('cam');
+    if ((anywhere || (i === 0 && p < TURN)) && Hands.status === 'off' && !st.camAsked && !params.has('nocam')) {
       st.camAsked = true;
       HandsMod.start({ phone: st.tier === 'phone' });
     }
@@ -755,6 +756,7 @@ async function boot() {
     if (S) scrollTo(0, S.top + (a - ii) * S.h);
   }
   html.classList.add('ready');
+  if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
   window.__book = { st, views, locate, Hands, Audio, turnBy };

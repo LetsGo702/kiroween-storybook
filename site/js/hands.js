@@ -11,17 +11,40 @@
 //   open hand               -> your hand is the reader-light
 
 const VENDOR = new URL('../vendor/mediapipe/', import.meta.url).href;
-const CONNECT = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12],
+export const CONNECT = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12],
   [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+
+// Tuning, in hand-relative units so it works at arm's length and up close:
+//   pinch: thumb-tip to index-tip distance / palm length, measured on MediaPipe's metric world
+//          landmarks (immune to camera aspect and to the hand being angled), with hysteresis.
+//   swipe / pull: pinch-point travel measured in palm lengths in the mirrored image.
+export const TUNE = {
+  pinchOn: 0.42, pinchOff: 0.62,       // world thumb-index / palm length
+  decide: 0.35,                         // palm lengths of travel before swipe vs pull is decided
+  swipe: 1.1,                           // palm lengths sideways to turn a page
+  swipeWindow: 2500,                    // ms after the pinch starts
+  pullFull: 1.8,                        // palm lengths upward for full pop
+  lostMs: 450,
+};
 
 const H = {
   status: 'off', // off | loading | on | denied | unavailable
   present: false, x: 0.5, y: 0.5, pinch: false, pinchAmt: 0, pop: 0, mode: null,
-  lm: null, lastSeen: 0, listeners: {}, fps: 0, detectMs: 0,
+  lm: null, rawLm: null, lastSeen: 0, listeners: {}, fps: 0, detectMs: 0, video: null,
+  dbg: { stage: 'idle', delegate: '', times: {}, videoW: 0, videoH: 0, detFps: 0, latency: 0, handedness: '',
+    score: 0, pinchRaw: 0, pinchSmooth: 0, dx: 0, dy: 0, vx: 0, gesture: 'idle', events: [], errors: [], ios: false, simd: null },
 };
-let video, landmarker, raf = 0, lastDetect = 0, smoothLm = null, pinchStart = null, interval = 1000 / 24;
+let video, landmarker, raf = 0, lastDetect = 0, smoothLm = null, pinchStart = null, interval = 1000 / 24, minInterval = 1000 / 24;
+let pinchS = 1, detCount = 0, detWindow = 0, lastPx = null;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+H.dbg.ios = isIOS;
 
-function emit(name, arg) { (H.listeners[name] || []).forEach((f) => f(arg)); }
+function emit(name, arg) {
+  if (name !== 'status') logEvent(name + (arg !== undefined ? ' ' + arg : ''));
+  (H.listeners[name] || []).forEach((f) => f(arg));
+}
+function logEvent(msg) { const e = H.dbg.events; e.push({ t: performance.now(), msg }); if (e.length > 60) e.shift(); }
+function logError(msg) { H.dbg.errors.push(msg); logEvent('ERROR ' + msg); }
 export function on(name, f) { (H.listeners[name] ||= []).push(f); }
 
 export const available = () => {
@@ -31,37 +54,74 @@ export const available = () => {
   try { if (pol && pol.allowsFeature && !pol.allowsFeature('camera')) return false; } catch (e) { /* unknown policy: try */ }
   return true;
 };
+export function whyUnavailable() {
+  if (window.isSecureContext === false) return 'page is not HTTPS (camera needs a secure context)';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'this browser has no getUserMedia';
+  const pol = document.permissionsPolicy || document.featurePolicy;
+  try { if (pol && pol.allowsFeature && !pol.allowsFeature('camera')) return 'camera blocked by the frame permissions policy'; } catch (e) { /* */ }
+  return '';
+}
 
+// Call from a user gesture (tap/click): getUserMedia is requested synchronously inside it (iOS needs that).
 export async function start({ phone = false } = {}) {
   if (H.status === 'loading' || H.status === 'on') return;
-  if (!available()) { H.status = 'unavailable'; emit('status', H.status); return; }
+  if (!available()) { H.status = 'unavailable'; logError(whyUnavailable()); emit('status', H.status); return; }
   H.status = 'loading'; emit('status', H.status);
-  interval = 1000 / (phone ? 14 : 24);
+  minInterval = interval = 1000 / (phone ? 20 : 30);
+  const T = H.dbg.times, t0 = performance.now();
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: phone ? 256 : 320 }, height: { ideal: phone ? 192 : 240 }, frameRate: { ideal: 30, max: 30 }, facingMode: 'user' },
-      audio: false,
-    });
+    H.dbg.stage = 'camera';
+    let stream;
+    const ask = (v) => navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+    try {
+      stream = await ask({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: 'user' });
+    } catch (e) {
+      if (e && (e.name === 'OverconstrainedError' || e.name === 'NotReadableError')) { logError('constraints ' + e.name + ', retrying with defaults'); stream = await ask(true); }
+      else throw e;
+    }
+    T.camera = Math.round(performance.now() - t0);
     video = document.createElement('video');
+    // iOS Safari: muted + playsinline, attached and (barely) on screen, or it can stall
     video.muted = true; video.playsInline = true; video.autoplay = true;
+    video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
     video.setAttribute('aria-hidden', 'true');
-    video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+    video.style.cssText = 'position:fixed;left:0;bottom:0;width:48px;height:36px;opacity:0.01;pointer-events:none;z-index:-1;';
     document.body.appendChild(video);
     video.srcObject = stream;
     await video.play();
+    if (!video.videoWidth) await new Promise((r) => video.addEventListener('loadedmetadata', r, { once: true }));
+    H.video = video;
+    H.dbg.videoW = video.videoWidth; H.dbg.videoH = video.videoHeight;
+    H.dbg.stage = 'wasm';
+    const t1 = performance.now();
     const vision = await import(VENDOR + 'vision_bundle.mjs');
+    try { H.dbg.simd = await vision.FilesetResolver.isSimdSupported(); } catch (e) { /* older bundle */ }
     const fileset = await vision.FilesetResolver.forVisionTasks(VENDOR + 'wasm');
+    T.wasm = Math.round(performance.now() - t1);
+    H.dbg.stage = 'model';
+    const t2 = performance.now();
     const mk = (delegate) => vision.HandLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: VENDOR + 'hand_landmarker.task', delegate },
       runningMode: 'VIDEO', numHands: 1,
-      minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+      minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4,
     });
-    try { landmarker = await mk('GPU'); } catch (e) { landmarker = await mk('CPU'); }
+    // iOS Safari's WebGL path for this model is unreliable: use the CPU (WASM SIMD) there
+    if (isIOS) { landmarker = await mk('CPU'); H.dbg.delegate = 'CPU (iOS)'; }
+    else {
+      try { landmarker = await mk('GPU'); H.dbg.delegate = 'GPU'; }
+      catch (e) { logError('GPU delegate failed, using CPU: ' + (e && e.message || e)); landmarker = await mk('CPU'); H.dbg.delegate = 'CPU'; }
+    }
+    T.model = Math.round(performance.now() - t2);
+    H.dbg.stage = 'running';
     H.status = 'on'; emit('status', H.status);
+    logEvent('started: camera ' + T.camera + ' ms, wasm ' + T.wasm + ' ms, model ' + T.model + ' ms, ' + H.dbg.delegate + ', video ' + H.dbg.videoW + 'x' + H.dbg.videoH);
     loop();
   } catch (e) {
-    H.status = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'denied' : 'unavailable';
+    const name = e && e.name;
+    H.status = name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable';
     H.error = String(e && e.message || e);
+    logError(H.dbg.stage + ': ' + (name || '') + ' ' + H.error + (name === 'NotAllowedError' && isIOS ? ' (iOS: Settings > Safari > Camera)' : ''));
+    H.dbg.stage = 'failed';
     emit('status', H.status);
   }
 }
@@ -79,53 +139,78 @@ function loop() {
   lastDetect = now;
   let res;
   const t0 = performance.now();
-  try { res = landmarker.detectForVideo(video, now); } catch (e) { return; }
-  H.detectMs = H.detectMs * 0.9 + (performance.now() - t0) * 0.1;
-  // adaptive: if detection is expensive, detect less often (keeps rendering smooth)
-  if (H.detectMs > 30) interval = Math.min(1000 / 8, interval * 1.1);
+  try { res = landmarker.detectForVideo(video, now); } catch (e) { if (H.dbg.errors.length < 20) logError('detect: ' + (e && e.message || e)); return; }
+  const ms = performance.now() - t0;
+  H.detectMs = H.detectMs * 0.85 + ms * 0.15;
+  H.dbg.latency = H.detectMs;
+  detCount++;
+  if (now - detWindow > 1000) { H.dbg.detFps = detCount * 1000 / (now - detWindow || 1000); detCount = 0; detWindow = now; }
+  // adaptive: back off only when detection is really expensive, never below about 12 Hz
+  interval = H.detectMs > 40 ? Math.min(1000 / 12, interval * 1.05) : Math.max(minInterval, interval * 0.98);
   const lm = res && res.landmarks && res.landmarks[0];
+  const wl = res && res.worldLandmarks && res.worldLandmarks[0];
   if (!lm) {
-    if (H.present && now - H.lastSeen > 350) { H.present = false; release(); emit('lost'); }
+    if (H.present && now - H.lastSeen > TUNE.lostMs) { H.present = false; release('hand lost'); emit('lost'); }
+    if (!H.present) H.dbg.gesture = 'no hand';
     return;
   }
   H.lastSeen = now;
-  // smooth landmarks (mirrored x); faster follow when moving a lot
-  if (!smoothLm) smoothLm = lm.map((p) => ({ x: 1 - p.x, y: p.y }));
+  const hd = res.handedness && res.handedness[0] && res.handedness[0][0];
+  if (hd) { H.dbg.handedness = hd.categoryName; H.dbg.score = hd.score; }
+  H.rawLm = lm.map((p) => ({ x: 1 - p.x, y: p.y }));
+  // smooth (mirrored x): follow quickly when moving, hold steady when still
+  if (!smoothLm || !H.present) smoothLm = lm.map((p) => ({ x: 1 - p.x, y: p.y }));
   for (let i = 0; i < 21; i++) {
     const tx = 1 - lm[i].x, ty = lm[i].y, s = smoothLm[i];
     const d = Math.hypot(tx - s.x, ty - s.y);
-    const a = Math.min(1, 0.35 + d * 6);
+    const a = Math.min(1, 0.5 + d * 10);
     s.x += (tx - s.x) * a; s.y += (ty - s.y) * a;
   }
   H.lm = smoothLm;
   H.present = true;
   const L = smoothLm;
-  const size = Math.hypot(L[0].x - L[9].x, L[0].y - L[9].y) || 0.1;
-  const pd = Math.hypot(L[4].x - L[8].x, L[4].y - L[8].y) / size;
-  H.pinchAmt = Math.max(0, Math.min(1, (0.75 - pd) / 0.45));
+  const ar = (H.dbg.videoW || 4) / (H.dbg.videoH || 3);
+  // palm length in aspect-corrected image units (for gesture travel)
+  const palm = Math.hypot((L[0].x - L[9].x) * ar, L[0].y - L[9].y) || 0.1;
+  // pinch from metric world landmarks when available
+  let raw;
+  if (wl) {
+    const wp = Math.hypot(wl[0].x - wl[9].x, wl[0].y - wl[9].y, wl[0].z - wl[9].z) || 0.08;
+    raw = Math.hypot(wl[4].x - wl[8].x, wl[4].y - wl[8].y, wl[4].z - wl[8].z) / wp;
+  } else raw = Math.hypot((lm[4].x - lm[8].x) * ar, lm[4].y - lm[8].y) / palm;
+  pinchS = pinchS * 0.5 + raw * 0.5;
+  H.dbg.pinchRaw = raw; H.dbg.pinchSmooth = pinchS;
+  H.pinchAmt = Math.max(0, Math.min(1, (TUNE.pinchOff + 0.2 - pinchS) / (TUNE.pinchOff + 0.2 - TUNE.pinchOn)));
   const px = (L[4].x + L[8].x) / 2, py = (L[4].y + L[8].y) / 2;
   // the light follows the index fingertip, mapped from the camera's comfortable middle
   H.x = clamp01((L[8].x - 0.15) / 0.7);
   H.y = clamp01((L[8].y - 0.12) / 0.66);
-  const pinched = H.pinch ? pd < 0.55 : pd < 0.38;
+  if (lastPx) H.dbg.vx = H.dbg.vx * 0.6 + (((px - lastPx.x) * ar / palm) / Math.max(0.001, (now - lastPx.t) / 1000)) * 0.4;
+  lastPx = { x: px, t: now };
+  const pinched = H.pinch ? pinchS < TUNE.pinchOff : pinchS < TUNE.pinchOn;
   if (pinched && !H.pinch) { H.pinch = true; pinchStart = { x: px, y: py, t: now }; H.mode = null; emit('pinch'); }
-  else if (!pinched && H.pinch) { release(); }
+  else if (!pinched && H.pinch) { release('open'); }
   if (H.pinch && pinchStart) {
-    const dx = px - pinchStart.x, dy = py - pinchStart.y;
+    // travel in palm lengths; +dx = toward the reader's right on the mirrored screen
+    const dx = (px - pinchStart.x) * ar / palm, dy = (py - pinchStart.y) / palm;
+    H.dbg.dx = dx; H.dbg.dy = dy;
     if (!H.mode) {
-      if (Math.abs(dx) > 0.07 && Math.abs(dx) > Math.abs(dy) * 1.3) H.mode = 'swipe';
-      else if (dy < -0.05 && Math.abs(dy) > Math.abs(dx)) H.mode = 'pull';
+      if (Math.abs(dx) > TUNE.decide && Math.abs(dx) > Math.abs(dy) * 1.2) H.mode = 'swipe';
+      else if (dy < -TUNE.decide && Math.abs(dy) > Math.abs(dx)) H.mode = 'pull';
+      if (H.mode) logEvent('mode ' + H.mode);
     }
-    if (H.mode === 'swipe' && !pinchStart.fired && Math.abs(dx) > 0.15 && now - pinchStart.t < 1400) {
+    if (H.mode === 'swipe' && !pinchStart.fired && Math.abs(dx) > TUNE.swipe && now - pinchStart.t < TUNE.swipeWindow) {
       pinchStart.fired = true;
+      // sweeping toward the left (like turning a page right-to-left) goes forward
       emit('swipe', dx < 0 ? 1 : -1);
     }
-    if (H.mode === 'pull') H.pop = clamp01(-dy / 0.3);
-  }
+    if (H.mode === 'pull') H.pop = clamp01(-dy / TUNE.pullFull);
+    H.dbg.gesture = H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
+  } else { H.dbg.gesture = 'open hand'; H.dbg.dx = 0; H.dbg.dy = 0; }
 }
 
-function release() {
-  if (H.pinch) emit('release');
+function release(why) {
+  if (H.pinch) emit('release', why);
   H.pinch = false; pinchStart = null; H.mode = null; H.pop = 0;
 }
 
@@ -200,3 +285,4 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
 }
 
 export default H;
+
