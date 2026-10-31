@@ -17,6 +17,7 @@ import { spritePieces } from './sprites.js';
 import * as Crowd from './crowd.js';
 import { ghostSVG, kiroweenSVG } from './kiro.js';
 import * as Start from './start.js';
+import * as Practice from './practice.js';
 import { manifest } from './assets.js';
 
 const $ = (q) => document.querySelector(q);
@@ -487,6 +488,8 @@ function initInput() {
 
   // pick up a character with a finger or the mouse
   addEventListener('pointerdown', (e) => {
+    // the page-turn tabs, the ribbons and links always win over a character standing near them
+    if (e.target.closest && e.target.closest('#curl, #curlBack, .ribbon, a, button, #practice')) return;
     const c = Crowd.hit(e.clientX, e.clientY);
     if (!c) return;
     e.stopPropagation(); e.preventDefault();
@@ -518,7 +521,8 @@ function initInput() {
   // which part of the book a pinch lands on: the pop-up leaf (right page / phone theatre) or the rest
   Hands.grabTest = (sx, sy) => {
     const x = sx * st.vw, y = sy * st.vh;
-    const ch = Crowd.hit(x, y);
+    // the character glowing under the hand (index fingertip) for a moment is the one the pinch takes
+    const ch = Crowd.hoveredFor(200) || Crowd.hit(x, y, 1.3);
     if (ch) { Crowd.pick(ch, x, y, playCue, 'hand'); return 'char'; }
     // generous: anywhere over the pop-up half of the book, including the air above it
     if (st.mode === 'tall') return y < st.vh * 0.7 ? 'popup' : 'page';
@@ -563,6 +567,7 @@ function initInput() {
 
 // ------------------------------------------------------------------ the book turns its own pages
 function turnBy(dir) {
+  if (Practice.blocksTurn()) return;
   const { i } = locate(scrollY);
   const S = st.sections;
   let to;
@@ -572,7 +577,7 @@ function turnBy(dir) {
 }
 function cancelTween() { st.tween = null; }
 function maybeSelfTurn(now) {
-  if (reduced || st.tween || st.touching || st.curlDrag || now - st.lastScrollT < 320) return;
+  if (reduced || st.tween || st.touching || st.curlDrag || now - st.lastScrollT < 320 || Practice.blocksTurn()) return;
   const { i, p } = locate(scrollY);
   if (i >= 7 || p <= TURN) return;
   const t = (p - TURN) / (1 - TURN);
@@ -622,7 +627,19 @@ function frame(now) {
   st.t += dt;
   st.frame++;
   runTween(now);
+  if (Practice.blocksTurn()) {
+    // keep the reader on the practice page until it is time to turn
+    const S0 = st.sections[Math.max(0, Practice.page())];
+    if (scrollY > S0.top + S0.h * 0.8) scrollTo(0, S0.top + S0.h * 0.78);
+    if (Practice.page() === 1 && scrollY < S0.top) scrollTo(0, S0.top + 2);
+  }
   const ir = Intro.update(now, Audio);
+  // the practice starts on the real title spread as soon as the intro has finished
+  if (st.pendingPractice && !Intro.state().active && !Start.state().active) {
+    st.pendingPractice = false;
+    st.practice = Practice;
+    Practice.begin({ mode: st.inputMode || 'touch', audio: Audio, tier: st.tier, onDone: () => { st.lastInput = performance.now(); } });
+  }
   st.introCam = ir;
   if (ir) html.style.setProperty('--introCopy', ir.copy.toFixed(3));
   maybeSelfTurn(now);
@@ -793,7 +810,7 @@ function frame(now) {
     const quiet = now - Math.max(st.lastScrollT || 0, st.lastPointer || 0, st.lastInput || 0, Hands.present && Hands.pinch ? now : 0);
     const mode = st.inputMode || (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse');
     let msg = '';
-    if (!Intro.state().active && !Start.state().active && !turning && i !== 6 && quiet > 8000) {
+    if (!Intro.state().active && !Start.state().active && !Practice.state().active && !turning && i !== 6 && quiet > 8000) {
       const open = curP > 0.55 || (st.inkMax && st.inkMax[cur] > 0.55);
       msg = open
         ? { hands: 'Pinch the page and sweep left to turn it.', touch: 'Tap the edge of the page to turn it.', mouse: 'Click the edge of the page to turn it.' }[mode]
@@ -850,7 +867,9 @@ function frame(now) {
     const intro = html.classList.contains('intro-on');
     const settled = !turning && !st.tween && !st.curlDrag && !st.backDrag && now - st.lastScrollT > 600;
     const nid = intro ? null : (i === 6 ? (inHouse ? '07' : null) : (turning ? null : STORY[i].id));
-    Audio.Voice.narrate(nid, settled && !reduced, now);
+    // story narration only once the book is really open: never on the start screen, the intro or the practice
+    const storyOpen = !Start.state().active && !Intro.state().active && !Practice.state().active && !st.pendingPractice;
+    Audio.Voice.narrate(storyOpen ? nid : null, settled && !reduced, now);
     Audio.Voice.music(intro ? 'bgm-storm' : i <= 1 ? 'bgm-musicbox' : i <= 4 ? 'bgm-strings' : 'bgm-choir');
     if (nid && i < 7) Audio.Voice.preload(STORY[i + 1].id);
     if (i === 7 && p > 0.96 && !st.saidEnd) { st.saidEnd = Audio.Voice.line('m08'); }
@@ -859,7 +878,7 @@ function frame(now) {
   {
     const open = bookOn && !turning && i !== 6 && !Intro.state().active && !reduced;
     const settledOpen = open && curP > 0.5 && curP < 0.84 && now - st.lastScrollT > 1200;
-    const alive = (Hands.mode === 'grab' && st.pop > 0.85) || settledOpen || (st.crowdAlive === cur && open);
+    const alive = (Hands.mode === 'grab' && st.pop > 0.85) || settledOpen || (st.crowdAlive === cur && open) || (Practice.wantsCrowd() && open);
     if (alive) st.crowdAlive = cur; else if (!open) st.crowdAlive = -1;
     if (open) {
       const q = (c) => { const r = $('.leaf .q.' + c).getBoundingClientRect(); return [r.left, r.top]; };
@@ -869,6 +888,9 @@ function frame(now) {
     const pr = pages[0].getBoundingClientRect();
     const prose = st.mode === 'wide' && pr.height > 4 ? { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom } : (st.mode === 'tall' ? { left: 0, top: st.vh - (st.panel || 0), right: st.vw, bottom: st.vh } : null);
     Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos(), vw: st.vw, vh: st.vh, prose });
+    // the character under the hand or pointer glows and wobbles: it can be picked up
+    Crowd.setHover(Hands.present ? [Hands.x * st.vw, Hands.y * st.vh] : (now - st.lastPointer < 3000 && st.tlx != null ? [st.tlx, st.tly] : null));
+    Practice.update(now, { i, p, pop: st.pop || 0, vw: st.vw, vh: st.vh, crowdEvents: Crowd.events() });
   }
   Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), mothAt: mothLure(now, cur, curP), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
   Crowd.draw(now, st.vw, st.vh);
@@ -1021,11 +1043,14 @@ async function boot() {
   const runIntro = () => { if (!reduced && !params.has('nointro') && !params.has('at') && !params.has('y') && scrollY < 5) Intro.start({ tier: st.tier, book, html }); };
   if (!params.has('nostart') && !params.has('at') && !params.has('y')) {
     html.classList.add('starting');
-    Start.show({ tier: st.tier, coarse: matchMedia('(pointer: coarse)').matches, Audio, onDone: (mode) => { st.inputMode = mode; html.classList.remove('starting'); st.lastScrollT = performance.now(); st.lastInput = performance.now(); runIntro(); } });
+    Start.show({ tier: st.tier, Audio, onDone: (mode, practice) => {
+      st.inputMode = mode; html.classList.remove('starting'); st.lastScrollT = performance.now(); st.lastInput = performance.now();
+      st.pendingPractice = practice; runIntro();
+    } });
   } else runIntro();
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice };
 }
 boot();

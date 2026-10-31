@@ -213,15 +213,17 @@ function interact(now, play) {
 
 // ------------------------------------------------------------------ picking up and dropping
 function screenOf(c) {
-  const g = P(c.u, c.v), sc = scaleAt(c.u, c.v), h = specOf(c.kind).h * sc;
+  // never smaller on screen than a comfortable finger / pinch target
+  const g = P(c.u, c.v), sc = scaleAt(c.u, c.v), h = Math.max(specOf(c.kind).h * sc, Math.min(84, VIEW.vh * 0.17));
   return { x: g[0], y: g[1] - c.z * sc, h, w: h * 0.8, sc, gx: g[0], gy: g[1] };
 }
-export function hit(x, y) {
+// generous: about 1.5x the drawn figure, plus a fixed allowance so small ones are easy too
+export function hit(x, y, slack = 1) {
   if (!C.quad) return null;
   let best = null, bd = 1e9;
   for (const c of C.list) {
     const s = screenOf(c), cx = s.x, cy = s.y - s.h * 0.5;
-    const d = Math.hypot((x - cx) / Math.max(s.w * 0.75, 26), (y - cy) / Math.max(s.h * 0.65, 30));
+    const d = Math.hypot((x - cx) / (Math.max(s.w * 0.75, 26) * 1.5 * slack + 18), (y - cy) / (Math.max(s.h * 0.65, 30) * 1.5 * slack + 18));
     if (d < 1 && d < bd) { bd = d; best = c; }
   }
   return best;
@@ -288,6 +290,14 @@ export function draw(now, vw, vh) {
     } else if (c.state === 'land' || c.state === 'hiss') {
       const k = Math.min(1, (now - c.landT) / 600);
       sx = 1 + 0.25 * (1 - k) * Math.cos(k * 9); sy = 2 - sx;
+    }
+    if (C.hover === c.id) {
+      // can be picked up: a warm glow and a little wobble
+      g.save(); g.globalAlpha = 0.5 + 0.2 * Math.sin(now / 150);
+      const gr = g.createRadialGradient(0, -s.h * 0.45, 2, 0, -s.h * 0.45, s.h * 0.8);
+      gr.addColorStop(0, 'rgba(255,214,140,.85)'); gr.addColorStop(1, 'rgba(255,190,110,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, -s.h * 0.45, s.h * 0.8, 0, TAU); g.fill(); g.restore();
+      rot += Math.sin(now / 90) * 0.08;
     }
     g.rotate(rot); g.scale(sx * c.dir, sy);
     if (c.state === 'emerge') { const k = Math.min(1, (now - c.t0) / 700); g.scale(k, k); }
@@ -382,5 +392,13 @@ function drawKind(g, c, h, now) {
 
 export const list = () => C.list.map((c) => ({ id: c.id, kind: c.kind, state: c.state, held: c.held, u: c.u, v: c.v, z: c.z, moved: c.moved, ...(C.quad ? (({ x, y, h }) => ({ x, y, h }))(screenOf(c)) : {}) }));
 export const events = () => C.events.slice();
+export const toScreen = (u, v) => (C.quad ? P(u, v) : null);
+export function setHover(pt) {
+  const c = pt ? hit(pt[0], pt[1]) : null;
+  const id = c && !C.held ? c.id : null;
+  if (id !== C.hover) { C.hover = id; C.hoverSince = performance.now(); }
+}
+// a hand only picks up the character it has been resting over (it glows) for a moment: deliberate, never by accident
+export function hoveredFor(ms) { return C.hover != null && performance.now() - (C.hoverSince || 0) >= ms ? C.list.find((c) => c.id === C.hover) || null : null; }
 export const heldOne = () => C.held;
 export function place(id, x, y) { const c = C.list.find((q) => q.id === id); if (c && C.quad) { const [u, v] = inverse(x, y); c.u = u; c.v = v; } }

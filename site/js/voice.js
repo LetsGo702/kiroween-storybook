@@ -24,10 +24,10 @@ const V = {
   musicKey: null, music: null, gen: 0,
 };
 
-async function load(file) {
+async function load(file, dur) {
   if (buffers.has(file)) return buffers.get(file);
   if (loading.has(file)) return loading.get(file);
-  const p = fetch(BASE + file + REV).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + file); return r.arrayBuffer(); })
+  const p = fetch(BASE + file + REV + (dur ? '-' + Math.round(dur * 1000) : '')).then((r) => { if (!r.ok) throw new Error(r.status + ' ' + file); return r.arrayBuffer(); })
     .then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
     .then((b) => { buffers.set(file, b); loading.delete(file); return b; })
     .catch((e) => { loading.delete(file); throw e; });
@@ -66,12 +66,14 @@ function pickTake(key, takes) {
 
 // ------------------------------------------------------------------ voice
 async function playNext() {
-  if (!ready || V.cur || !V.queue.length) return;
+  if (!ready || V.cur || V.loading || !V.queue.length) return;
   const now = ctx.currentTime;
   if (now - V.lastStop < 0.35) { setTimeout(playNext, (0.36 - (now - V.lastStop)) * 1000); return; }
   const item = V.queue.shift();
   let buf;
-  try { buf = await load(item.file); } catch (e) { setTimeout(playNext, 0); return; }
+  V.loading = true;  // one clip decodes at a time, so lines always play in the order they were queued
+  try { buf = await load(item.file, item.dur); } catch (e) { V.loading = false; setTimeout(playNext, 0); return; }
+  V.loading = false;
   // the queue may have been cleared (page turned) or something else started while decoding
   if (V.cur || item.gen !== V.gen) { if (item.gen === V.gen) V.queue.unshift(item); return; }
   const src = ctx.createBufferSource(); src.buffer = buf;
@@ -167,7 +169,7 @@ export async function sfx(key, { gain = 1, minGap = 0.25 } = {}) {
   lastSfx[key] = now;
   const tk = pickTake(key, M.sfx[key].takes);
   try {
-    const buf = await load(tk.file);
+    const buf = await load(tk.file, tk.duration);
     const src = ctx.createBufferSource(); src.buffer = buf;
     const g = ctx.createGain(); g.gain.value = gain;
     src.connect(g).connect(sfxBus); src.start();
@@ -176,7 +178,7 @@ export async function sfx(key, { gain = 1, minGap = 0.25 } = {}) {
 }
 
 export function setVoiceVolume(v) { voiceVol = v; if (voiceBus) voiceBus.gain.setTargetAtTime(v, ctx.currentTime, 0.08); if (v < 0.01) stopVoice(0.1); }
-export function preload(spreadId) { if (ready && M.narration[spreadId]) for (const n of M.narration[spreadId]) load(n.file).catch(() => {}); }
+export function preload(spreadId) { if (ready && M.narration[spreadId]) for (const n of M.narration[spreadId]) load(n.file, n.duration).catch(() => {}); }
 export const state = () => ({ speaking: !!V.cur, key: V.cur && V.cur.key, queued: V.queue.length, log: V.log, music: V.musicKey, t: ctx ? ctx.currentTime : 0 });
 export const isReady = () => ready;
 export { stopVoice };

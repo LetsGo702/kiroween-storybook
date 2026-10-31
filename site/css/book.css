@@ -399,3 +399,29 @@ html.starting #stage, html.starting #copy, html.starting #margin, html.starting 
 #intro .idrip { position: absolute; left: 50%; top: 3vh; opacity: 0; transform-origin: 50% 50%; filter: drop-shadow(0 12px 14px rgba(0,0,0,.6)); }
 #intro .smoke, #intro .idust { position: absolute; left: 0; top: 0; width: 200px; height: 200px; background-repeat: no-repeat; opacity: 0; pointer-events: none; }
 #intro .idust { width: 320px; height: 320px; }
+
+/* ------------------------------------------------------------------ start screen v2 + practice */
+#start .st-obj { position: relative; }
+#start .st-obj.rec { background: radial-gradient(closest-side, rgba(255,200,110,.35), transparent); }
+#start .st-rec { position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-6deg); font: italic 700 17px/1 'Fell', Georgia, serif;
+  color: #ff9a2e; text-shadow: 0 0 8px rgba(255,170,60,.9), 0 0 2px #3a1606; white-space: nowrap; animation: recglow 2.4s ease-in-out infinite; letter-spacing: .04em; }
+@keyframes recglow { 50% { text-shadow: 0 0 16px rgba(255,190,80,1), 0 0 2px #3a1606; } }
+#start .st-obj span { font: 18px/1.2 Literata, Georgia, serif; }
+#start .st-obj i { font: italic 14px/1.2 'Fell', Georgia, serif; }
+#start .st-lead { font: italic 22px/1.3 'Fell', Georgia, serif; }
+#start .st-msg { font: 17px/1.35 Literata, Georgia, serif; margin: 10px 0 0; color: #5a3a32; }
+#practice { position: fixed; z-index: 70; left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(720px, 92vw); text-align: center; pointer-events: none; transition: opacity .8s; }
+#practice.out { opacity: 0; }
+#practice .pr-cap { margin: 0; padding: 10px 18px 12px; font: 22px/1.3 Literata, Georgia, serif; color: #fbeed2; background: rgba(20,14,20,.82);
+  clip-path: polygon(0 6%, 12% 0, 40% 4%, 70% 0, 100% 5%, 99% 60%, 100% 96%, 70% 100%, 35% 96%, 8% 100%, 0 94%); text-shadow: 0 1px 2px #000; }
+#practice .pr-cap.good { color: #ffd38a; }
+#practice .pr-dots { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+#practice .pr-dots i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #e9d9b5; opacity: .6; }
+#practice .pr-dots i.now { background: #E7A13F; opacity: 1; } #practice .pr-dots i.done { background: #e9d9b5; opacity: .9; }
+#practice .pr-skip { pointer-events: auto; position: absolute; right: -6px; bottom: -4px; background: none; border: 0; font: italic 16px 'Fell', Georgia, serif; color: #e9d9b5; text-decoration: underline; cursor: pointer; padding: 8px; }
+@media (max-height: 520px) { #practice .pr-cap { font-size: 17px; padding: 6px 14px 8px; } #practice { width: min(620px, 80vw); } }
+#pcandle { position: fixed; left: 0; top: 0; z-index: 3; background-size: contain; background-repeat: no-repeat; background-position: 50% 100%; pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(255,190,90,.9)) drop-shadow(0 6px 6px rgba(0,0,0,.5)); animation: candlepulse 1.6s ease-in-out infinite; }
+@keyframes candlepulse { 50% { filter: drop-shadow(0 0 30px rgba(255,200,100,1)) drop-shadow(0 6px 6px rgba(0,0,0,.5)); } }
+#start .st-rec { font-size: 19px !important; top: -14px; z-index: 2; }
+@media (max-height: 520px) { #start .st-rec { font-size: 16px !important; top: -8px; } #start .st-obj { padding-top: 14px; } }

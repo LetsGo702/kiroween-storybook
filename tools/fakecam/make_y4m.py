@@ -22,7 +22,20 @@ def seg(n, im, x0, y0, x1, y1, s0=0.9, s1=None):
     return [frame(im, x0 + (x1 - x0) * f(k), y0 + (y1 - y0) * f(k), s0 + (s1 - s0) * f(k)) for k in range(n)]
 import os
 frames = []
-if os.environ.get('CLIP') == 'depth':
+if os.environ.get('CLIP') == 'practice':
+    # everything the hands practice asks for, in order, looping
+    frames += seg(45, openh, .3, .55, .3, .55, .9)          # an open hand appears
+    frames += seg(12, pinch, .3, .55, .3, .55, .9)          # pinch (popup side) ...
+    frames += seg(36, pinch, .3, .55, .3, .55, .9, .6)      # ... and pull back
+    frames += seg(14, pinch, .3, .55, .3, .55, .6)
+    frames += seg(25, openh, .3, .55, .3, .55, .9)
+    frames += seg(14, pinch, .35, .5, .35, .5, .9)          # pinch a character ...
+    frames += seg(40, pinch, .35, .5, .14, .74, .9)         # ... carry it down to the right (mirrored) ...
+    frames += seg(25, openh, .14, .74, .14, .74, .9)        # ... and let go
+    frames += seg(12, pinch, .7, .55, .7, .55, .9)          # pinch the page side ...
+    frames += seg(18, pinch, .7, .55, .98, .55, .9)         # ... and sweep (screen-left)
+    frames += seg(30, openh, .6, .55, .6, .55, .9)
+elif os.environ.get('CLIP') == 'depth':
     # camera x 0.3 == screen right (mirrored) == the pop-up side; the hand shrinks = pulled back
     frames += seg(40, openh, .3, .55, .3, .55, .9)
     frames += seg(12, pinch, .3, .55, .3, .55, .9)
