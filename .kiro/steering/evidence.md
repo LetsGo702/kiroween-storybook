@@ -14,4 +14,8 @@ Status 2026-10-31:
   `tools/check_assets.py`, `tools/qa.py` (1440x900 and 390x844: no console errors, every spread reachable,
   median 16.7 ms frames during a scripted full-book scroll), `tools/fakecam/test_hands.py` with Chrome's
   fake camera fed a Y4M hand clip (pinch-swipe turned pages 0 -> 3; pinch-pull pop reached 0.99).
+- Hook regression demo (reports/hook-regression-demo.md): an injected divide-by-zero in the 02 door swing made
+  `tools/check_timeline.py` (the validate-timeline hook command) fail with non-finite `ry` samples; reverting passed.
+- `tools/perf.py` with 4x CPU throttling (headless Chrome, GPU not throttled): phone 390x844 @3x median 16.7 ms,
+  p99 33.3 ms; desktop 1440x900 median 16.7 ms, p99 16.8 ms; no fall-back to the low tier.
 - Not yet measured: a physical phone, Safari/iOS, real webcams, a screen-reader pass.
