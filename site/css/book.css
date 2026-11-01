@@ -16,13 +16,19 @@ body { margin: 0; color: var(--soot); font-family: var(--body); background: var(
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: 12px; top: 10px; z-index: 50; font: italic 15px/1.2 'Fell', var(--body); color: #cdbb95; opacity: .55; text-decoration: underline; text-underline-offset: 3px; }
 .skip:hover, .skip:focus { opacity: 1; }
+/* phones on their side: clear of the rounded screen corner (viewport-fit=cover reaches into it) */
+html.short .skip { left: max(12px, calc(env(safe-area-inset-left) - 6px)); top: 7px; font-size: 13.5px; }
+/* a held finger is a reading gesture here (carry a character, hold the page, drag the paper): no text
+   selection, magnifier, image "save" callout or drag ghost from Safari or Android */
+html.js body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+html.js img { -webkit-user-drag: none; user-drag: none; }
 
 /* ------------------------------------------------------------------ no-JS / reading fallback */
 html.no-js #stage, html.no-js #copy, html.no-js #curl, html.no-js #ribbon { display: none; }
 html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; color: var(--cream); font-size: 1.15rem; line-height: 1.6; }
 
 /* ------------------------------------------------------------------ stage */
-#stage { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+#stage { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 #desk { position: absolute; inset: -4%; background: radial-gradient(120% 90% at 30% 10%, #3a2a22 0%, #1b1418 45%, #0b090c 100%); }
 #desk.art { background-size: cover; background-position: center; }
 #desk::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 60% at 22% 8%, rgba(255,190,110,.20), transparent 60%); }

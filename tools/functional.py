@@ -23,7 +23,7 @@ ONLY = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
 OUT.mkdir(parents=True, exist_ok=True)
 
 # landscape only (portrait phones and tablets get the turn-sideways card, tested by rotate_run)
-SIZES = [(844, 390, 'phone landscape'), (932, 430, 'phone landscape L'), (932, 380, 'phone landscape, Safari toolbars'),
+SIZES = [(667, 375, 'small phone landscape (SE, 8)'), (844, 390, 'phone landscape'), (932, 430, 'phone landscape L'), (932, 380, 'phone landscape, Safari toolbars'),
          (1000, 460, 'large phone landscape'), (1180, 820, 'iPad landscape'), (1366, 1024, 'iPad Pro landscape'),
          (1440, 900, 'desktop'), (1920, 1080, 'desktop HD')]
 if '--sizes' in sys.argv:

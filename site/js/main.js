@@ -165,7 +165,8 @@ function setupEnclosure() {
 // ------------------------------------------------------------------ layout
 function layout() {
   const vw = (st.vw = innerWidth), vh = (st.vh = innerHeight);
-  const tall = vw / vh < 1.05 || vw < 700;
+  // (a phone on its side is always the wide book, even the 667x375 / 640x360 ones)
+  const tall = vw / vh < 1.05 || (vw < 700 && !(vw / vh > 1.3 && vh < 500));
   // short landscape (phones on their side): reading leaf at the left, the pop-up page framed on the right
   const short = !tall && (vh < 600 || vw / vh > 1.85);
   const side = false; // superseded: short landscape tilts the book up toward the reader instead
@@ -270,14 +271,25 @@ function computeFrames() {
   else if (st.mode === 'side') safe = { l: st.panelW + 14, r: vw - 64, t: 10, b: vh - 34 };
   else safe = { l: 10, r: vw - 10, t: 12, b: vh - st.panel - 30 };
   const zmax = st.mode === 'wide' ? (st.short ? 2.2 : 1.3) : st.mode === 'side' ? 1.9 : 1.4;
+  const lb = st.mode === 'wide' ? { l: Math.min(leafR.left, leafL.left), t: Math.min(leafR.top, leafL.top), r: leafR.right, b: Math.max(leafR.bottom, leafL.bottom) }
+    : { l: leafR.left, t: leafR.top, r: leafR.right, b: leafR.bottom };
+  // landscape phones: every spread rests at the same zoom, the open book filling the screen, so the page
+  // never shrinks from one spread to the next; only pulling a tall pop-up up zooms out to fit it (pz/pox/poy)
+  const lock = st.tier === 'phone' && st.mode === 'wide' && st.short && !params.has('nolock');
+  const zLock = Math.min((safe.r - safe.l) / (lb.r - lb.l), (safe.b - safe.t) / (lb.b - lb.t)) * 0.94;
+  const fit = (b) => {
+    const z = clamp(Math.min((safe.r - safe.l) / (b.r - b.l), (safe.b - safe.t) / (b.b - b.t)), 0.45, zmax);
+    return { z, ox: (safe.l + safe.r) / 2 - z * (b.l + b.r) / 2, oy: (safe.t + safe.b) / 2 - z * (b.t + b.b) / 2 };
+  };
   st.frames = views.map((v) => {
     if (!v) return null;
     const wasHidden = v.root.hidden;
     v.root.hidden = false; v.root.style.transform = 'translateZ(0px)';
-    let b = { l: leafR.left, t: leafR.top, r: leafR.right, b: leafR.bottom };
-    if (st.mode === 'wide') b = { l: Math.min(b.l, leafL.left), t: Math.min(b.t, leafL.top), r: b.r, b: Math.max(b.b, leafL.bottom) };
-    // the widest the construction ever gets: mid-unfold, the clue beat, fully open, fully pulled
-    for (const [pp, pop] of [[0.45, 0], [0.55, 0], [0.66, 1]]) {
+    const b = { ...lb };
+    let rest = null;
+    // the widest the construction ever gets: mid-unfold, the clue beat, open at rest, fully pulled
+    for (const [pp, pop] of [[0.45, 0], [0.55, 0], [0.7, 0], [0.66, 1]]) {
+      if (pop) rest = { ...b };
       v.update({ p: pp, pop, lx: 0, ly: 0, t: 0, k: 1, dx: 0, knocks: [0, 0, 0], knock: 0, dt: 0 });
       for (const el of v.root.querySelectorAll('.piece > .face.front > img.art:not(.shade), .piece > .face.front > .sheet')) {
         const q = el.getBoundingClientRect();
@@ -286,9 +298,16 @@ function computeFrames() {
       }
     }
     v.root.hidden = wasHidden;
-    const z = clamp(Math.min((safe.r - safe.l) / (b.r - b.l), (safe.b - safe.t) / (b.b - b.t)), 0.45, zmax);
-    const ox = (safe.l + safe.r) / 2 - z * (b.l + b.r) / 2, oy = (safe.t + safe.b) / 2 - z * (b.t + b.b) / 2;
-    return { z, ox, oy, box: b, safe };
+    const full = fit(b);
+    if (!lock) return { ...full, pz: full.z, pox: full.ox, poy: full.oy, box: b, safe };
+    // locked: the book centred across (only a spread whose resting pop-up stands far above the book, the
+    // staircase house on 04, steps back far enough to show all of it); vertically the resting pop-ups
+    // centred, kept below the top edge where there is room, the book's bottom edge at most 4% below the screen
+    const z = Math.max(0.45, Math.min(zLock, (safe.b - safe.t - 6) / (rest.b - rest.t)));
+    const ox = (safe.l + safe.r) / 2 - z * (lb.l + lb.r) / 2;
+    const oy = Math.min(Math.max((safe.t + safe.b) / 2 - z * (rest.t + rest.b) / 2, safe.t + 6 - z * rest.t), safe.b + st.vh * 0.04 - z * lb.b);
+    const pulled = full.z < z ? full : { z, ox, oy };
+    return { z, ox, oy, pz: pulled.z, pox: pulled.ox, poy: pulled.oy, box: b, rest, safe };
   });
   rig.style.transform = saveRig; book.style.transform = saveBook;
   rigZoom();
@@ -506,6 +525,12 @@ function initInput() {
   const end = (e) => { if (st.drag && e.pointerId === st.drag.id) st.drag = null; st.touching = false; st.tdx = 0; };
   addEventListener('pointerup', end);
   addEventListener('pointercancel', end);
+  // a held finger belongs to the book: no long-press menu (Android, and right-click on touch screens),
+  // no text selection, and no Safari pinch-zoom that would knock the framing off the page
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  addEventListener('contextmenu', (e) => { if (coarse || e.pointerType === 'touch' || st.touching) e.preventDefault(); });
+  addEventListener('selectstart', (e) => e.preventDefault());
+  addEventListener('gesturestart', (e) => e.preventDefault());
   addEventListener('touchstart', () => { st.touching = true; cancelTween(); }, { passive: true });
   addEventListener('touchend', () => { st.touching = false; st.lastScrollT = performance.now(); }, { passive: true });
   // a sideways finger swipe turns the page, in every reading mode (hands included): right-to-left = next
@@ -818,7 +843,10 @@ function frame(now) {
   // auto-framing camera: each spread is framed so its fully raised pop-up (and the room a pulled
   // pop-up rises into) fits the safe area of this layout; turns blend between the two framings
   const fA = st.frames && st.frames[turnIdx >= 0 ? turnIdx : cur], fB = st.frames && st.frames[cur];
-  const fz = fA && fB ? lerp(fA.z, fB.z, turnIdx >= 0 ? rot : 0) : 1, fox = fA && fB ? lerp(fA.ox, fB.ox, turnIdx >= 0 ? rot : 0) : 0, foy = fA && fB ? lerp(fA.oy, fB.oy, turnIdx >= 0 ? rot : 0) : 0;
+  // (pulling the paper up eases toward the framing that fits the fully raised pop-up)
+  const pw = turnIdx >= 0 ? 0 : ease(clamp(st.pop || 0, 0, 1));
+  const fr = (f, k) => lerp(f[k], f['p' + k], pw);
+  const fz = fA && fB ? lerp(fr(fA, 'z'), fr(fB, 'z'), turnIdx >= 0 ? rot : 0) : 1, fox = fA && fB ? lerp(fr(fA, 'ox'), fr(fB, 'ox'), turnIdx >= 0 ? rot : 0) : 0, foy = fA && fB ? lerp(fr(fA, 'oy'), fr(fB, 'oy'), turnIdx >= 0 ? rot : 0) : 0;
   const ck = st.cam ? 2.6 : 1e9;
   st.cam = st.cam || { z: fz, ox: fox, oy: foy };
   st.cam.z = smooth(st.cam.z, fz, dt, ck); st.cam.ox = smooth(st.cam.ox, fox, dt, ck); st.cam.oy = smooth(st.cam.oy, foy, dt, ck);
