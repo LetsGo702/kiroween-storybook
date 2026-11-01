@@ -240,7 +240,8 @@ export function update(now, Audio) {
   els.moon.style.opacity = (out * (1 - seg(T, 12.0, 14.0)) * 0.55).toFixed(3);
   // ectoplasm handwriting on the glass, revealed behind the ghost's path
   const wr = seg(T, 6.8, 8.6);
-  els.ecto.style.clipPath = `inset(0 ${((1 - wr) * 100).toFixed(1)}% 0 0)`;
+  // negative insets keep the glow (drop-shadows up to ~64 px) from being clipped to the image's rectangle
+  els.ecto.style.clipPath = `inset(-80px calc(${((1 - wr) * 100).toFixed(1)}% - ${(80 * wr).toFixed(0)}px) -80px -80px)`;
   els.ecto.style.opacity = (seg(T, 6.75, 6.9) * (1 - seg(T, 9.6, 10.6))).toFixed(3);
   // the lock: rattled, then turned from inside (unlock frames 3-4 are the turn: the clunk lands there)
   const un = els.unlock;
