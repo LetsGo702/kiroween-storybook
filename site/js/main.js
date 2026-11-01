@@ -25,6 +25,8 @@ import { manifest } from './assets.js';
 const $ = (q) => document.querySelector(q);
 const html = document.documentElement;
 const stage = $('#stage'), rig = $('#rig'), book = $('#book'), scenesEl = $('#scenes');
+// phones: the rig is wrapped in #rigw, which carries the CSS zoom that keeps iOS layer memory down (rigZoom)
+const rigw = document.createElement('div'); rigw.id = 'rigw'; rig.parentNode.insertBefore(rigw, rig); rigw.appendChild(rig);
 const copyEl = $('#copy'), pages = [...copyEl.querySelectorAll('.page')];
 const marginEl = $('#margin');
 const curlBack = $('#curlBack');
@@ -289,6 +291,25 @@ function computeFrames() {
     return { z, ox, oy, box: b, safe };
   });
   rig.style.transform = saveRig; book.style.transform = saveBook;
+  rigZoom();
+}
+
+// Phones: the book is laid out 2048x1024 and scaled down to ~0.3, and iOS rasterises 3D layers at their
+// layout size x devicePixelRatio, so a page turn could ask for close to a gigabyte of layer memory and the
+// tab was killed. #rigw zooms the whole rig (every length in it, its transform and perspective included,
+// as descendants of the zoom) so the layers are laid out at about the size they are shown (sharp at 2x at
+// the closest camera framing), and scale(1/zoom) on #rigw gives back exactly the same picture.
+function rigZoom() {
+  let Z = 1;
+  if (st.tier === 'phone' && st.frames && !params.has('nozoom')) {
+    const dpr = devicePixelRatio || 1, camMax = Math.max(1, ...st.frames.filter(Boolean).map((f) => f.z));
+    Z = clamp(st.k * camMax * Math.min(dpr, 2) / dpr, 0.25, 1);
+    if (Z > 0.92) Z = 1;
+  }
+  if (Z === (st.rz || 1)) return;
+  st.rz = Z;
+  rigw.style.zoom = Z < 1 ? Z.toFixed(5) : '';
+  rigw.style.transform = Z < 1 ? `scale(${(1 / Z).toFixed(5)})` : '';
 }
 
 function measure() {

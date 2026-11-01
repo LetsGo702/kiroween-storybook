@@ -85,7 +85,8 @@ const s02 = {
       id: 'nib', a: '02f', ph: ['nib', { noArm: true }], x: 620, y: 480, w: 230, h: 330, band: 4, contact: true, cast: true,
       anim: (s) => ({ rx: fold(s.p, 0.24, 0.46, -80), ry: 90 * (1 - ease(seg(s.p, 0.3, 0.5))) }),
       children: [
-        { id: 'arm', a: '02g', ph: ['arm'], x: 150, y: 190, w: 150, h: 68, origin: '4% 50%', z: 1, fitArt: false,
+        // the elbow sits in the torn sleeve of 02f (art 352,378 -> piece 185,263; the forearm's pivot is 4% / 50%)
+        { id: 'arm', a: '02g', ph: ['arm'], x: 177, y: 229, w: 150, h: 68, origin: '4% 50%', z: 1, fitArt: false,
           anim: (s) => ({ rz: 30 - 62 * ease(seg(s.p, 0.42, 0.56)) + 4 * S(s.t * 2.1) * seg(s.p, 0.5, 0.56) }) },
       ],
     },
@@ -126,7 +127,9 @@ const s03 = {
     terrace('hB', '03d', '03g', 420, 260, 270, 400, 'R', 0.2, '#54716C'),
     terrace('hC', '03e', '03h', 700, 420, 230, 350, 'L', 0.28, '#51445F', true),
     { id: 'nib', a: '03i', ph: ['nib'], x: 30, y: 560, w: 180, h: 300, band: 4, contact: true, cast: true,
-      anim: (s) => ({ rx: fold(s.p, 0.32, 0.48, -80), ry: -20 + 35 * seg(s.p, 0.5, 0.7) }) },
+      // the turn only while he stands: a twist while he still lies flat lifts his edge out of the page, and he
+      // poked up through spread 02 as that page was turned
+      anim: (s) => ({ rx: fold(s.p, 0.32, 0.48, -80), ry: (-20 + 35 * seg(s.p, 0.5, 0.7)) * ease(seg(s.p, 0.32, 0.48)) }) },
     { id: 'seam', thread: true, path: 'M 40 960 C 260 930, 420 975, 620 940 S 900 960, 1010 930', from: 0.74, to: 0.84, band: 1 },
   ],
   cues: [{ at: 0.13, snd: 'fold' }, { at: 0.21, snd: 'fold2' }, { at: 0.29, snd: 'fold' }, { at: 0.47, snd: 'rattle' }, { at: 0.71, snd: 'whisper' }, { at: 0.75, snd: 'thread' }],

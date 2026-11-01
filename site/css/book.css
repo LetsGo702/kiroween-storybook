@@ -29,6 +29,7 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 #lamp { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(55% 45% at 18% 4%, rgba(255,196,120,.16), transparent 70%); animation: flicker 4.3s infinite steps(1, end); mix-blend-mode: screen; }
 @keyframes flicker { 0%{opacity:.9} 13%{opacity:.78} 21%{opacity:1} 37%{opacity:.85} 52%{opacity:.95} 64%{opacity:.8} 80%{opacity:1} 91%{opacity:.88} }
 
+#rigw { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 #rig { position: absolute; left: 0; top: 0; width: 2048px; height: 1024px; transform-origin: 0 0; perspective: 2600px; perspective-origin: 50% 0%; }
 #book { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; }
 #book > * { position: absolute; transform-style: preserve-3d; }

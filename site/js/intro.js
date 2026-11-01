@@ -59,7 +59,7 @@ export function start({ tier, book, html }) {
   // a layer under the book (the ghost slips behind it there) and one above it
   const back = document.createElement('div'); back.id = 'introBack';
   back.innerHTML = '<div class="kshadow"></div>';
-  stage.insertBefore(back, document.getElementById('rig'));
+  stage.insertBefore(back, document.getElementById('rigw') || document.getElementById('rig'));  // #rigw: the phone zoom wrapper around the rig
   const fx = document.createElement('div');
   fx.id = 'intro'; fx.setAttribute('aria-hidden', 'true');
   fx.innerHTML = `<div class="idim"></div><div class="imoon"></div><div class="iwarm"></div><div class="irain"></div><img class="iflash" alt="" src="${img('I13', tier)}">
