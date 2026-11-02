@@ -40,11 +40,15 @@ function artImg(parent, L, ph, w, h, tier, cls = '', full = false) {
   return img;
 }
 
+// write a style property only when its value changed (cached on the node under key k)
+function setS(n, k, el, prop, v) { if (n[k] !== v) { n[k] = v; el.style[prop] = v; } }
+
 export class SceneView {
   constructor(def, index, opts) {
     this.def = def;
     this.index = index;
     this.tier = opts.tier;
+    this.art = opts.art || opts.tier;  // which art files to load ('phone' = the half-size set); can differ from the tier
     this.nodes = [];
     this.threads = [];
     this.glows = [];
@@ -66,7 +70,7 @@ export class SceneView {
     const L = resolve(g.a);
     const d = el('div', 'ground face', this.root);
     d.style.setProperty('--tint', g.tint || '#51445F');
-    if (L) d.dataset.bg = url(L, this.tier);
+    if (L) d.dataset.bg = url(L, this.art);
     else d.classList.add('ph');
     this.groundEl = d;
     this.groundL = L;
@@ -75,7 +79,7 @@ export class SceneView {
   // the left half of this spread's printed ground (for the left leaf / verso)
   groundLeftStyle() {
     const L = this.groundL;
-    return L ? `url("${url(L, this.tier)}")` : null;
+    return L ? `url("${url(L, this.art)}")` : null;
   }
 
   buildPiece(def, parent, top) {
@@ -119,15 +123,15 @@ export class SceneView {
       if (def.sheet) {
         // sprite: a frame strip shown through a window, frame chosen by anim().frame
         const sh = el('div', 'sheet', front);
-        sh.dataset.bg = url(L, this.tier);
+        sh.dataset.bg = url(L, this.art);
         sh.style.backgroundSize = `${def.sheet * 100}% 100%`;
         if (def.flipX) sh.style.transform = 'scaleX(-1)';
         node.sheetEl = sh; node.sheetN = def.sheet;
       } else {
         const ph = placeholder((def.ph || ['card'])[0], Math.round(w), Math.round(h), (def.ph || [])[1] || {});
-        node.img = artImg(front, L, ph, w, h, this.tier, '', def.full);
+        node.img = artImg(front, L, ph, w, h, this.art, '', def.full);
         if (!def.flat && !def.noShade && this.tier !== 'phone') {
-          node.shade = artImg(front, L, ph, w, h, this.tier, 'shade', def.full);
+          node.shade = artImg(front, L, ph, w, h, this.art, 'shade', def.full);
         }
       }
       if (def.back) {
@@ -137,17 +141,17 @@ export class SceneView {
         if (!BL && L && CB && !def.full) {
           // blank reverse stock, cut to the front's own silhouette
           const [cx, cy, cw, ch] = contentBox(L);
-          const src = url(L, this.tier);
+          const src = url(L, this.art);
           bk.classList.add('cardback');
           // applied in hydrate(), released in dehydrate()
-          bk.dataset.cb = url(CB, this.tier); bk.dataset.mask = src;
+          bk.dataset.cb = url(CB, this.art); bk.dataset.mask = src;
           const ms = `${(w / cw).toFixed(1)}px ${(h / ch).toFixed(1)}px`, mp = `${(-cx / cw * w).toFixed(1)}px ${(-cy / ch * h).toFixed(1)}px`;
           bk.style.maskSize = bk.style.webkitMaskSize = ms;
           bk.style.maskPosition = bk.style.webkitMaskPosition = mp;
           bk.style.maskRepeat = bk.style.webkitMaskRepeat = 'no-repeat';
         } else {
           const bph = placeholder(def.back[0], Math.round(w), Math.round(h), def.back[1] || {});
-          artImg(bk, BL, bph, w, h, this.tier);
+          artImg(bk, BL, bph, w, h, this.art);
         }
         node.back = bk;
       }
@@ -166,7 +170,7 @@ export class SceneView {
       if (def.cast === 'house' || def.group) c.classList.add('box');
       else {
         const ph = placeholder((def.ph || ['card'])[0], Math.round(w), Math.round(h), (def.ph || [])[1] || {});
-        artImg(c, L, ph, w, h, this.tier);
+        artImg(c, L, ph, w, h, this.art);
       }
       parent.insertBefore(c, e);
       node.cast = c;
@@ -305,8 +309,11 @@ export class SceneView {
       if (s.pop) tz += s.pop * (16 + (n.band || 0) * 12) * k;
     }
     const sx = 1 + ((a.sx ?? 1) - 1) * k, sy = 1 + ((a.sy ?? 1) - 1) * k;
-    n.el.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,${((top ? n.z : n.z * k) + tz).toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)` + (sx !== 1 || sy !== 1 ? ` scale(${sx.toFixed(3)},${sy.toFixed(3)})` : '');
-    if (a.o !== undefined || n.def.left) n.el.style.opacity = (clamp(a.o ?? 1) * (n.def.left ? k ** 4 : 1)).toFixed(3);
+    const tf = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,${((top ? n.z : n.z * k) + tz).toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)` + (sx !== 1 || sy !== 1 ? ` scale(${sx.toFixed(3)},${sy.toFixed(3)})` : '');
+    // only touch the style when a value really changed: an unchanged write still invalidates style
+    // for the piece, and a still spread should cost nothing per frame
+    if (tf !== n._tf) { n._tf = tf; n.el.style.transform = tf; }
+    if (a.o !== undefined || n.def.left) setS(n, '_o', n.el, 'opacity', (clamp(a.o ?? 1) * (n.def.left ? k ** 4 : 1)).toFixed(3));
     if (n.sheetEl && a.frame !== undefined && a.frame !== n.lastFrame) {
       n.lastFrame = a.frame;
       n.sheetEl.style.backgroundPosition = `${n.sheetN > 1 ? (a.frame / (n.sheetN - 1)) * 100 : 0}% 0`;
@@ -315,22 +322,23 @@ export class SceneView {
     if (n.shade) {
       const side = Math.abs(Math.sin(ry * Math.PI / 180));
       const sh = a.sh ?? (0.06 + 0.16 * (1 - stand) * (stand > 0.05 ? 1 : 0) + 0.3 * side);
-      n.shade.style.opacity = clamp(sh, 0, 0.7).toFixed(3);
+      // stepped: each change repaints the face it lies on (the shade is a filtered copy of the art)
+      setS(n, '_sh', n.shade, 'opacity', (Math.round(clamp(sh, 0, 0.7) * 40) / 40).toFixed(3));
     }
     if (n.cast) {
       const f = n.def.flat ? 0 : stand;
       const len = 0.25 + 0.4 * f;
-      n.cast.style.opacity = (f * 0.42).toFixed(3);
-      n.cast.style.transform = `translate3d(${(tx).toFixed(1)}px,${(ty).toFixed(1)}px,0.4px) skewX(${(-28 * f + s.lx * 10).toFixed(1)}deg) scaleY(${len.toFixed(3)})`;
+      setS(n, '_co', n.cast, 'opacity', (f * 0.42).toFixed(3));
+      setS(n, '_ct', n.cast, 'transform', `translate3d(${(tx).toFixed(1)}px,${(ty).toFixed(1)}px,0.4px) skewX(${(-28 * f + s.lx * 10).toFixed(1)}deg) scaleY(${len.toFixed(3)})`);
     }
-    if (n.contact) n.contact.style.opacity = (stand * 0.75).toFixed(3);
+    if (n.contact) setS(n, '_cn', n.contact, 'opacity', (stand * 0.75).toFixed(3));
     if (n.armL) {
       const l = a.lift || 0;
       n.armL.setAttribute('transform', `rotate(${(l * 120).toFixed(1)} 42 60)`);
       n.armR.setAttribute('transform', `rotate(${(-l * 120).toFixed(1)} 58 60)`);
-      n.el.style.opacity = (0.15 + 0.85 * Math.max(l, s.p > 0.66 ? 0.6 : 0.25)).toFixed(2);
+      setS(n, '_o', n.el, 'opacity', (0.15 + 0.85 * Math.max(l, s.p > 0.66 ? 0.6 : 0.25)).toFixed(2));
     }
-    if (n.halo && a.glow !== undefined) n.halo.style.opacity = a.glow.toFixed(3);
+    if (n.halo && a.glow !== undefined) setS(n, '_ha', n.halo, 'opacity', a.glow.toFixed(3));
     for (const c of n.kids) this.apply(c, s, k, false);
   }
 
@@ -347,8 +355,8 @@ export class SceneView {
         if (g.dwell > 0.55) { g.found = true; g.el.classList.add('found'); this.onFound && this.onFound(g, r); }
       }
       if (g.found) v = Math.max(v, 0.82 * (s.k > 0.5 ? 1 : 0));
-      g.el.style.opacity = Math.max(v * 0.92, s.k > 0.5 && s.p > 0.1 ? 0.1 : 0).toFixed(3);
-      g.el.style.filter = v > 0.02 ? `blur(${((1 - v) * 2.4).toFixed(2)}px)` : 'none';
+      setS(g, '_o', g.el, 'opacity', Math.max(v * 0.92, s.k > 0.5 && s.p > 0.1 ? 0.1 : 0).toFixed(2));
+      setS(g, '_f', g.el, 'filter', v > 0.02 ? `blur(${((1 - v) * 2.4).toFixed(1)}px)` : 'none');
     }
     for (const g of this.glows) {
       const r = rects && rects.get(g);
@@ -361,8 +369,9 @@ export class SceneView {
         gy = 50 + clamp(dy / (s.vh * 0.3), -1, 1) * 28;
       }
       const flick = 0.92 + 0.08 * Math.sin(s.t * 7.3) * Math.sin(s.t * 3.1);
-      g.el.style.opacity = ((0.55 + 0.45 * near) * flick * (s.k > 0.2 ? 1 : 0.5)).toFixed(3);
-      g.el.style.backgroundPosition = `${gx.toFixed(1)}% ${gy.toFixed(1)}%`;
+      setS(g, '_o', g.el, 'opacity', ((0.55 + 0.45 * near) * flick * (s.k > 0.2 ? 1 : 0.5)).toFixed(3));
+      // whole percents: each change repaints the glow (a gradient with a wide shadow)
+      setS(g, '_bp', g.el, 'backgroundPosition', `${gx.toFixed(0)}% ${gy.toFixed(0)}%`);
     }
   }
 

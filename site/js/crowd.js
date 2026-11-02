@@ -295,10 +295,15 @@ export function drop(play) {
 // ------------------------------------------------------------------ drawing (paper cut-outs)
 export function draw(now, vw, vh) {
   const { cv, g } = C; if (!cv) return;
-  if (cv.width !== Math.round(vw * C.dpr) || cv.height !== Math.round(vh * C.dpr)) { cv.width = Math.round(vw * C.dpr); cv.height = Math.round(vh * C.dpr); }
+  if (cv.width !== Math.round(vw * C.dpr) || cv.height !== Math.round(vh * C.dpr)) { C.blank = false; cv.width = Math.round(vw * C.dpr); cv.height = Math.round(vh * C.dpr); }
   g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0);
+  // nobody on the page: clear once, then leave the canvas alone (an untouched canvas is not re-uploaded)
+  const empty = !C.quad || !C.list.length;
+  if (empty && C.blank) return;
   g.clearRect(0, 0, vw, vh);
-  if (!C.quad || !C.list.length) return;
+  C.blank = empty;
+  cv.style.visibility = empty ? 'hidden' : '';  // an empty full-screen canvas still costs a blend pass
+  if (empty) return;
   const sorted = C.list.slice().sort((a, b) => a.v - b.v);
   for (const c of sorted) {
     const s = screenOf(c);

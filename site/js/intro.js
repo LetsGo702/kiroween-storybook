@@ -285,7 +285,9 @@ export function update(now, Audio) {
   if (flash) frameAt(els.cat, 2); else frameAt(els.cat, [0, 0, 0, 1, 1, 0][Math.floor(T * 1.5) % 6]);
   const stormA = 1 - seg(T, 14.5, 17.0);
   els.rain.style.opacity = (0.22 * stormA).toFixed(3);
-  els.rain.style.backgroundPosition = `${(-T * 110).toFixed(0)}px ${(T * 220).toFixed(0)}px`;
+  // rain steps at 15 Hz: each step repaints a screen-sized blended layer, and streaks read as rain at that rate
+  const Tr = Math.floor(T * 15) / 15;
+  if (Tr !== I.rainT) { I.rainT = Tr; els.rain.style.backgroundPosition = `${(-Tr * 110).toFixed(0)}px ${(Tr * 220).toFixed(0)}px`; }
   els.dim.style.opacity = ((0.3 + 0.25 * out * (1 - seg(T, 11.8, 13.0))) * (1 - seg(T, 13.0, 15.5))).toFixed(3);
   for (const el of [els.rain, els.cat, els.candles, els.spider, els.moon]) el.style.visibility = stormA > 0.01 ? 'visible' : 'hidden';
   els.spider.style.transform = `translateY(${(Math.sin(T * 1.4) * 14).toFixed(1)}px)`;

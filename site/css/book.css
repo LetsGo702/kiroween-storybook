@@ -32,7 +32,7 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 #desk { position: absolute; inset: -4%; background: radial-gradient(120% 90% at 30% 10%, #3a2a22 0%, #1b1418 45%, #0b090c 100%); }
 #desk.art { background-size: cover; background-position: center; }
 #desk::after { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 60% at 22% 8%, rgba(255,190,110,.20), transparent 60%); }
-#lamp { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(55% 45% at 18% 4%, rgba(255,196,120,.16), transparent 70%); animation: flicker 4.3s infinite steps(1, end); mix-blend-mode: screen; }
+#lamp { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(55% 45% at 18% 4%, rgba(255,196,120,.16), transparent 70%); animation: flicker 4.3s infinite steps(1, end); }  /* no screen blend: over the dark desk it looks the same, without an offscreen pass */
 @keyframes flicker { 0%{opacity:.9} 13%{opacity:.78} 21%{opacity:1} 37%{opacity:.85} 52%{opacity:.95} 64%{opacity:.8} 80%{opacity:1} 91%{opacity:.88} }
 
 #rigw { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
@@ -49,7 +49,8 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 #leafR { background-image: var(--leafR, var(--paper)); }
 #leafL { left: 0; border-radius: 10px 0 0 10px; box-shadow: inset -60px 0 70px -40px rgba(60,40,30,.55), inset 0 0 40px rgba(120,80,40,.25); }
 #leafR { left: 1024px; border-radius: 0 10px 10px 0; transform: translateZ(-1px); box-shadow: inset 60px 0 70px -40px rgba(60,40,30,.55), inset 0 0 40px rgba(120,80,40,.25); }
-.groundL { position: absolute; inset: 0; mix-blend-mode: multiply; background-size: 2048px 1024px; background-position: 0 0; background-repeat: no-repeat; border-radius: inherit; }
+.groundL { position: absolute; inset: 0; background-size: 2048px 1024px, 100% 100%; background-position: 0 0, 0 0; background-repeat: no-repeat, no-repeat; background-blend-mode: multiply; border-radius: inherit;
+  box-shadow: inset -60px 0 70px -40px rgba(60,40,30,.55), inset 0 0 40px rgba(120,80,40,.25); }  /* the art multiplied onto the paper inside one element (a mix-blend layer cost a full offscreen pass per frame) */
 .probe { position: absolute; left: 172px; top: 170px; width: 680px; height: 670px; }
 .probe-title { position: absolute; left: 172px; top: 52px; width: 680px; height: 300px; }
 .probe-tl { position: absolute; left: 172px; top: 170px; width: 2px; height: 2px; }
@@ -168,9 +169,10 @@ html.tall #copy .title { font-size: 1.9em; }
   clip-path: polygon(3% 0, 100% 0, 100% 100%, 2% 100%, 0 92%, 2.5% 80%, 1% 66%, 3% 50%, 0.5% 34%, 2.5% 20%, 0 8%); }
 
 /* ------------------------------------------------------------------ light, dust, vignette */
-/* the reader's light: a screen-sized layer whose gradient moves (a 300vmax layer cost ~280 MB at 3x on iPhone) */
-#light { position: absolute; inset: 0; pointer-events: none; --lx: 50%; --ly: 40%; --lr: 150vmax;
-  background: radial-gradient(circle var(--lr) at var(--lx) var(--ly), rgba(255,214,150,.22) 0%, rgba(255,190,120,.10) 8%, rgba(24,12,6,0) 18%, rgba(24,12,6,.30) 36%, rgba(10,5,6,.58) 62%); }
+/* the reader's light: a 512 px gradient canvas stretched over a square a few screens wide and moved by transform
+   (the compositor scales the canvas's own small bitmap: no repaint when the light moves, ~1 MB at any DPR) */
+#light { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#light .lightTex { position: absolute; left: 0; top: 0; will-change: transform; }
 #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 55%, transparent 55%, rgba(0,0,0,.6) 100%); }
 #dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
@@ -287,6 +289,7 @@ html.tall .ribbon.voice .ribbon-note, html.side .ribbon.voice .ribbon-note { top
 #intro .irain { position: absolute; inset: -10%; background-size: 512px 512px; mix-blend-mode: screen; }
 #intro .iflash { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; opacity: 0; }
 #intro .isp { position: absolute; background-size: contain; background-repeat: no-repeat; background-position: 50% 100%; }
+#intro .isp.spider { will-change: transform; }  /* its own small layer: moving it no longer repaints the web it hangs from */
 #intro .web { left: 0; top: 0; width: 24vmin; height: 24vmin; background-position: 0 0; }
 #intro .spider { left: 15vmin; top: 0; width: 6vmin; height: 20vmin; background-position: 50% 0; }
 #intro .candles { right: 3vw; bottom: 5vh; width: 17vmin; height: 17vmin; }
@@ -505,6 +508,5 @@ html.wide #copy.titlepage .title img { width: 66%; }
 /* the ribbon notes sit in a reserved spot at the very top, just left of the ribbons (clear of the tabs) */
 html.wide .ribbon-note, html.wide .ribbon.voice .ribbon-note { top: 10px; right: 100%; margin-right: 10px; width: max-content; max-width: 34vw; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
 .cap-wait { opacity: 0 !important; transition: opacity .4s !important; }
-/* phones: no full-screen blend layers (each one is another screen-sized offscreen surface at 3x) */
-html.phone #lamp { mix-blend-mode: normal; opacity: .7; }
+/* no full-screen blend layers anywhere (each one is another screen-sized offscreen surface, 3x on phones) */
 #copy.cap-wait { transition: none !important; }

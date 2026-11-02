@@ -119,7 +119,7 @@ function buildScenes() {
   SPREADS.forEach((def, i) => {
     if (def.enclosure) { views.push(null); return; }
     if (!params.has('nosprites')) def.pieces = [...def.pieces, ...spritePieces(def.id, manifest, { low: st.tier === 'phone' })];
-    const v = new SceneView(def, i, { tier: st.tier });
+    const v = new SceneView(def, i, { tier: st.tier, art: st.art });
     v.root.hidden = true;
     v.onFound = (g, r) => secretFound(r, g);
     scenesEl.appendChild(v.root);
@@ -378,6 +378,7 @@ function clampMargin() {
 }
 
 function placeCopy(i, card) {
+  st.copyTf = null; st.copyA = null; st.copyM = null;  // cssText below drops the cached inline styles
   copyEl.classList.toggle('card', !!card && st.mode !== 'tall');
   if (st.mode === 'tall') { copyEl.style.cssText = ''; return; }
   if (card) {
@@ -413,7 +414,8 @@ function positionCopy() {
   if (!st.copyBox || st.mode === 'tall' || copyEl.classList.contains('card')) return;
   const c = st.cam || { z: 1, ox: 0, oy: 0 };
   const x = c.ox + c.z * st.copyBox.x, y = c.oy + c.z * st.copyBox.y;
-  copyEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  const tf = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  if (tf !== st.copyTf) { st.copyTf = tf; copyEl.style.transform = tf; }
   // keep the words clear of the back tab on the page's outer edge (changes only when the tab moves)
   if (st.backBox && st.tabSize) {
     const pad = Math.round(Math.max(0, st.backBox.x + st.tabSize * 0.92 + 12 - x) / 4) * 4;
@@ -445,11 +447,13 @@ function setCopy(i, card, alpha, p) {
     st.inkShown = st.inkEls.map(() => 0);    // fraction of each passage inked so far (eased)
     st.inkRead = st.inkEls.map(() => 0);     // furthest it has ever been (never un-inks)
     st.inkSpread = i; st.textUserT = 0;
-    pages[0].scrollTop = 0;
+    pages[0].scrollTop = 0; st.copyTop = 0; st.copyM = null;
   }
-  pages[0].style.opacity = alpha.toFixed(3);
-  copyEl.style.opacity = card ? alpha.toFixed(3) : '';
-  marginEl.style.opacity = alpha.toFixed(3);
+  const ak = alpha.toFixed(3);
+  if (ak !== st.copyA || card !== st.copyCard) {
+    st.copyA = ak; st.copyCard = card;
+    pages[0].style.opacity = ak; copyEl.style.opacity = card ? ak : ''; marginEl.style.opacity = ak;
+  }
   positionCopy();
   const n = st.inkEls.length, now = performance.now();
   // what the storyteller is saying right now, and how far into it
@@ -461,13 +465,19 @@ function setCopy(i, card, alpha, p) {
     speakF = clamp((vs.t - vs.start) / (vs.dur * 0.88));
   }
   // what the reader has opened or scrolled to
-  const sc = pages[0], scrollBottom = sc.scrollTop + sc.clientHeight;
+  // text-area geometry is read once per passage (and every second as a safety net), never every frame:
+  // a layout read after this frame's style writes forced a full style + layout pass each frame
+  const sc = pages[0];
+  if (!st.copyM || st.frame - st.copyM.f > 60) {
+    st.copyM = { f: st.frame, H: sc.clientHeight, SH: sc.scrollHeight, top: st.inkEls.map((e) => e.offsetTop), h: st.inkEls.map((e) => e.offsetHeight) };
+    st.copyTop = sc.scrollTop;
+  }
+  const M = st.copyM, scrollBottom = st.copyTop + M.H;
   for (let j = 0; j < n; j++) {
     const th = 0.02 + (j / n) * 0.62;
     let target = j === 0 || reduced ? 1 : seg(p, th, th + 0.06);                    // opened by scroll or by hand
     if (st.textUserT && now - st.textUserT < 4000) {                                  // the reader scrolled the text itself
-      const e = st.inkEls[j];
-      if (e.offsetTop + e.offsetHeight * 0.6 < scrollBottom) target = 1;
+      if (M.top[j] + M.h[j] * 0.6 < scrollBottom) target = 1;
     }
     if (j < speakJ) target = 1;
     if (j === speakJ) target = Math.max(target, speakF);
@@ -478,28 +488,27 @@ function setCopy(i, card, alpha, p) {
     if (j === speakJ) st.inkShown[j] = Math.max(st.inkShown[j], speakF);
     const words = st.inkWords[j], m = words.length, f = st.inkShown[j] * m;
     for (let k = 0; k < m; k++) {
-      const o = clamp(f - k) * 0.72 + 0.28;
+      const o = Math.round((clamp(f - k) * 0.72 + 0.28) * 100) / 100;
       if (words[k]._o !== o) { words[k]._o = o; words[k].style.opacity = o.toFixed(2); }
     }
   }
   // keep the passage being read in view (unless the reader is scrolling the text themselves)
   const focus = speakJ >= 0 ? speakJ : st.inkRead.reduce((a, v, j) => (v > 0.05 ? j : a), 0);
-  if (sc.scrollHeight - 1.3 * (st.copyFs || 16) > sc.clientHeight + 2 && !(st.textUserT && now - st.textUserT < 2500)) {
-    const e = st.inkEls[focus];
-    if (e) {
+  if (M.SH - 1.3 * (st.copyFs || 16) > M.H + 2 && !(st.textUserT && now - st.textUserT < 2500)) {
+    if (focus < M.top.length) {
       // the least scrolling that keeps it in view: its end near the bottom, never its start above the top
-      const H = sc.clientHeight, top = e.offsetTop, bot = top + e.offsetHeight;
-      let want = sc.scrollTop;
+      const H = M.H, top = M.top[focus], bot = top + M.h[focus];
+      let want = st.copyTop;
       if (bot > want + H - 6) want = bot - H + 6;
       if (top < want) want = top;
-      want = clamp(want, 0, sc.scrollHeight - H);
-      const nt = sc.scrollTop + (want - sc.scrollTop) * 0.08;
-      if (Math.abs(nt - sc.scrollTop) > 0.3) { st.textAuto = true; sc.scrollTop = nt; }
+      want = clamp(want, 0, M.SH - H);
+      const nt = st.copyTop + (want - st.copyTop) * 0.08;
+      if (Math.abs(nt - st.copyTop) > 0.3) { st.textAuto = true; st.copyTop = nt; sc.scrollTop = nt; }
     }
   }
   // scrolled ahead of the storyteller: after a short settle, the voice jumps there (never overlapping)
   if (st.textUserT && now - st.textUserT > 1200 && now - st.textUserT < 1400 && speakJ >= 0) {
-    const firstVisible = st.inkEls.findIndex((e) => e.offsetTop + e.offsetHeight > sc.scrollTop + 4);
+    const firstVisible = M.top.findIndex((t, j) => t + M.h[j] > st.copyTop + 4);
     if (firstVisible > speakJ && firstVisible > 0) Audio.Voice.jumpTo(STORY[i].id, firstVisible);
     st.textUserT = now - 1400;
   }
@@ -583,7 +592,7 @@ function initInput() {
   curl.addEventListener('pointercancel', cend);
 
   // the reader can scroll the page's text with a finger or the wheel
-  pages[0].addEventListener('scroll', () => { if (st.textAuto) { st.textAuto = false; return; } st.textUserT = performance.now(); }, { passive: true });
+  pages[0].addEventListener('scroll', () => { st.copyTop = pages[0].scrollTop; if (st.textAuto) { st.textAuto = false; return; } st.textUserT = performance.now(); }, { passive: true });
   for (const evn of ['wheel', 'touchstart']) pages[0].addEventListener(evn, () => { st.textUserT = performance.now(); st.textAuto = false; }, { passive: true });
   // pick up a character with a finger or the mouse
   addEventListener('pointerdown', (e) => {
@@ -755,6 +764,30 @@ function showScene(v, on) {
   if (!on && !v.root.hidden) v.root.hidden = true;
 }
 
+// The reader's light: a small gradient texture (512 px) stretched over a square a few screens wide and
+// moved with a transform. Moving it never repaints anything (a full-screen gradient whose centre moved
+// had to be re-rasterised every frame, at 3x on phones); the texture is only redrawn when the ending
+// draws the light into the window (its radius shrinks).
+const LIGHT_N = 512, LIGHT_SPAN = 1.45; // half-side of the square in vmax (reaches the far corner from anywhere on screen); gradient radius 1.5 vmax
+let lightCv = null, lightG = null;
+function drawLight() {
+  if (!lightCv) {
+    lightCv = document.createElement('canvas'); lightCv.width = lightCv.height = LIGHT_N;
+    lightCv.className = 'lightTex'; lightEl.appendChild(lightCv); lightG = lightCv.getContext('2d');
+  }
+  const cap = Math.round((st.capture || 0) * 50) / 50;
+  if (cap !== st.lightCap) {
+    st.lightCap = cap;
+    const c = LIGHT_N / 2, r = c * (1.5 / LIGHT_SPAN) * (1 - 0.3 * cap), g = lightG.createRadialGradient(c, c, 0, c, c, r);
+    for (const [o, col] of [[0, 'rgba(255,214,150,.22)'], [0.08, 'rgba(255,190,120,.10)'], [0.18, 'rgba(24,12,6,0)'], [0.36, 'rgba(24,12,6,.30)'], [0.62, 'rgba(10,5,6,.58)'], [1, 'rgba(10,5,6,.58)']]) g.addColorStop(o, col);
+    lightG.clearRect(0, 0, LIGHT_N, LIGHT_N); lightG.fillStyle = g; lightG.fillRect(0, 0, LIGHT_N, LIGHT_N);
+  }
+  const side = 2 * LIGHT_SPAN * Math.max(st.vw, st.vh);
+  if (side !== st.lightSide) { st.lightSide = side; lightCv.style.width = lightCv.style.height = side.toFixed(0) + 'px'; }
+  const lk = (st.lpx - side / 2).toFixed(1) + 'px,' + (st.lpy - side / 2).toFixed(1) + 'px';
+  if (lk !== st.lightKey) { st.lightKey = lk; lightCv.style.transform = `translate3d(${lk},0)`; }
+}
+
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -767,6 +800,9 @@ function frame(now) {
     if (scrollY > S0.top + S0.h * 0.8) scrollTo(0, S0.top + S0.h * 0.78);
     if (Practice.page() === 1 && scrollY < S0.top) scrollTo(0, S0.top + 2);
   }
+  // the scroll position, read once before this frame writes any style (reading scrollY after the writes
+  // makes the browser recompute style and layout of the whole 3D book on the spot, several times a frame)
+  st.fy = scrollY;
   const ir = Intro.update(now, Audio);
   // the practice starts on the real title spread as soon as the intro has finished
   if (st.pendingPractice && !Intro.state().active && !Start.state().active) {
@@ -788,7 +824,7 @@ function frame(now) {
   st.lpx = smooth(st.lpx || tx, tx, dt, idle ? 1.5 : 7);
   st.lpy = smooth(st.lpy || ty, ty, dt, idle ? 1.5 : 7);
   // the ending: your light is drawn into the house's window, and stays there
-  const loc0 = locate(scrollY);
+  const loc0 = locate(st.fy);
   st.capture = loc0.i === 7 ? (reduced ? 0 : ease(seg(loc0.p, 0.82, 0.97))) : 0;
   if (st.capture > 0 && views[7]) {
     const gr = st.glowRects.get(views[7].glows[0]);
@@ -797,17 +833,19 @@ function frame(now) {
   st.lx = clamp((st.lpx / st.vw) * 2 - 1, -1, 1);
   st.ly = clamp((st.lpy / st.vh) * 2 - 1, -1, 1);
   st.dx = smooth(st.dx, reduced ? 0 : st.tdx, dt, st.drag ? 14 : 4);
-  {
-    const lk = Math.round(st.lpx) + ',' + Math.round(st.lpy) + ',' + Math.round((st.capture || 0) * 100);
-    if (lk !== st.lightKey) {
-      st.lightKey = lk;
-      lightEl.style.setProperty('--lx', st.lpx.toFixed(0) + 'px'); lightEl.style.setProperty('--ly', st.lpy.toFixed(0) + 'px');
-      lightEl.style.setProperty('--lr', (150 * (1 - 0.3 * (st.capture || 0))).toFixed(1) + 'vmax');
-    }
+  if (Math.abs(st.dx - st.tdx) < 0.002) st.dx = st.tdx;
+  // parallax follows the reader's light while the reader moves it (pointer, finger, tilt, hand), and holds
+  // still while the candle wanders on its own: every paper piece moving every frame forever made the
+  // compositor re-commit the whole 3D book each frame (the main cost on a still page)
+  const wander = idle && !Hands.present && !(st.tilt && now - st.tilt.t < 1000) && !st.capture;
+  if (!wander || st.plx == null) {
+    st.plx = smooth(st.plx ?? st.lx, st.lx, dt, 7); st.ply = smooth(st.ply ?? st.ly, st.ly, dt, 7);
+    st.plx = Math.round(st.plx * 400) / 400; st.ply = Math.round(st.ply * 400) / 400;
   }
+  drawLight();
 
   // story position
-  const y = scrollY;
+  const y = st.fy;
   const speed = Math.abs(y - st.scrollY) / st.vh / Math.max(dt, 0.008);
   st.scrollY = y;
   Audio.rustle(speed * 0.5);
@@ -850,6 +888,8 @@ function frame(now) {
   const ck = st.cam ? 2.6 : 1e9;
   st.cam = st.cam || { z: fz, ox: fox, oy: foy };
   st.cam.z = smooth(st.cam.z, fz, dt, ck); st.cam.ox = smooth(st.cam.ox, fox, dt, ck); st.cam.oy = smooth(st.cam.oy, foy, dt, ck);
+  // land exactly on the framing: the smoothing's endless tail otherwise moves the whole book a hair every frame
+  if (Math.abs(st.cam.z - fz) < 2e-4 && Math.abs(st.cam.ox - fox) < 0.15 && Math.abs(st.cam.oy - foy) < 0.15) { st.cam.z = fz; st.cam.ox = fox; st.cam.oy = foy; }
   let camPre = `translate(${st.cam.ox.toFixed(1)}px, ${st.cam.oy.toFixed(1)}px) scale(${st.cam.z.toFixed(4)}) `;
   // the intro's slow push-in on the book, and its jolts
   if (st.introCam) {
@@ -864,7 +904,8 @@ function frame(now) {
   let rigX = '';
   if (endZ !== 1) rigX = ` translate(1484px, 430px) scale(${endZ.toFixed(4)}) translate(-1484px, -430px)`;
   else if (zs !== 1) rigX = ` translate(1536px, 470px) scale(${zs.toFixed(4)}) translate(-1536px, -470px)`;
-  rig.style.transform = camPre + st.rigBase + rigX;
+  const rtf = camPre + st.rigBase + rigX;
+  if (rtf !== st.rigTf) { st.rigTf = rtf; rig.style.transform = rtf; st.geoGen = (st.geoGen || 0) + 1; }
   if (endZ !== 1) st.glowDirty = true;
   const moved = Math.abs(st.cam.z - fz) > 0.002 || Math.abs(st.cam.ox - fox) > 1 || Math.abs(st.cam.oy - foy) > 1 || (endZ !== 1 && Math.abs(endZ - (st.lastEndZ || 1)) > 0.003);
   st.lastEndZ = endZ;
@@ -898,7 +939,7 @@ function frame(now) {
   let popP = st.pop > 0.01 && !reduced ? Math.max(curP, Math.min(0.62, st.pop * 0.62)) : curP;
   const hs = cur === 0 ? hintState(now, i, p) : null;
   if (hs && hs.phase > 0 && hs.phase < 1) popP = Math.max(popP, 0.3 * Math.sin(Math.PI * hs.phase) ** 1.5);
-  const s = { dt, pop: st.pop, p: reduced ? Math.max(curP, 0.8) : popP, lx: reduced ? 0 : st.lx, ly: reduced ? 0 : st.ly, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
+  const s = { dt, pop: st.pop, p: reduced ? Math.max(curP, 0.8) : popP, lx: reduced ? 0 : st.plx, ly: reduced ? 0 : st.ply, t: st.t, k: 1, dx: st.dx, knocks: st.knocks, knock: Math.max(...st.knocks), lpx: st.lpx, lpy: st.lpy, vw: st.vw, vh: st.vh };
   if (bookOn) {
     const vc = views[cur];
     if (vc) {
@@ -915,12 +956,14 @@ function frame(now) {
       vt.updateGlow({ ...s, k: 1 - collapse }, st.glowRects);
       vt.turnShade.style.opacity = (Math.sin(rot * Math.PI) * 0.9).toFixed(3);
       turnShadow.style.opacity = (Math.sin(rot * Math.PI) * (1 - rot) * 1.4).toFixed(3);
-    } else turnShadow.style.opacity = 0;
+      turnShadow.style.visibility = '';
+    } else if (turnShadow.style.visibility !== 'hidden') { turnShadow.style.opacity = '0'; turnShadow.style.visibility = 'hidden'; }  // out of the compositor between turns
     // left leaf ground: the spread whose left page is showing
     const leftIdx = turnIdx >= 0 ? turnIdx : cur;
     const gl = views[leftIdx] && views[leftIdx].groundLeftStyle();
-    if (groundL._g !== gl) { groundL._g = gl; groundL.style.backgroundImage = gl || 'none'; }
-    book.style.transform = bookTransform(reduced ? 0 : st.lx * 0.6 + st.dx * 0.5, reduced ? 0 : st.ly * 0.5);
+    if (groundL._g !== gl) { groundL._g = gl; groundL.style.backgroundImage = gl ? `${gl}, var(--leafL, var(--paper))` : 'none'; }
+    const btf = bookTransform(reduced ? 0 : st.plx * 0.6 + st.dx * 0.5, reduced ? 0 : st.ply * 0.5);
+    if (btf !== st.bookTf) { st.bookTf = btf; book.style.transform = btf; st.geoGen = (st.geoGen || 0) + 1; }
   }
 
   // enclosure (spread 07): ink creeps in from every edge when the house closes around you
@@ -1039,12 +1082,17 @@ function frame(now) {
     const settledOpen = open && curP > 0.5 && curP < 0.84 && now - st.lastScrollT > 1200;
     const alive = (Hands.mode === 'grab' && st.pop > 0.85) || settledOpen || (st.crowdAlive === cur && open) || (Practice.wantsCrowd() && open);
     if (alive) st.crowdAlive = cur; else if (!open) st.crowdAlive = -1;
-    if (open) {
+    // page corners and the text area are measured only when the book or the text moved: reading them every
+    // frame forced a full style + layout pass of the 3D book after this frame's writes
+    if (open && (st.quadGen !== st.geoGen || st.frame - (st.quadF || 0) > 30)) {
+      st.quadGen = st.geoGen; st.quadF = st.frame;
       const q = (c) => { const r = $('.leaf .q.' + c).getBoundingClientRect(); return [r.left, r.top]; };
       Crowd.setQuad({ tl: q('tl'), tr: q('tr'), bl: q('bl'), br: q('br') });
     }
     if (Hands.mode === 'carry') Crowd.move(Hands.x * st.vw, Hands.y * st.vh);
-    const pr = pages[0].getBoundingClientRect();
+    const prKey = st.copyTf + '|' + st.copyKey + '|' + (st.capPush || 0) + '|' + st.vw + 'x' + st.vh;
+    if (prKey !== st.prKey || st.frame - (st.prF || 0) > 30) { st.prKey = prKey; st.prF = st.frame; st.prRect = pages[0].getBoundingClientRect(); }
+    const pr = st.prRect;
     const prose = st.mode === 'wide' && pr.height > 4 ? { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom } : (st.mode === 'tall' ? { left: 0, top: st.vh - (st.panel || 0), right: st.vw, bottom: st.vh } : null);
     Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos(), vw: st.vw, vh: st.vh, prose,
       // no landing or resting on the page-turn tabs or under the ribbons
@@ -1064,7 +1112,7 @@ function frame(now) {
 function hintState(now, i, p) {
   if (Intro.state().active) { st.bootT = now; return null; }
   if (reduced || !st.curlBox) return null;
-  if (scrollY > 40) st.scrolledOnce = true;
+  if ((st.fy ?? scrollY) > 40) st.scrolledOnce = true;
   if (st.scrolledOnce) {
     // later: only after 9 s without any input, and only while there is still something to unfold
     const quiet = (now - Math.max(st.lastScrollT, st.lastPointer)) / 1000 - 9;
@@ -1093,7 +1141,9 @@ function mothLure(now, cur, p) {
 function kiroEnding(i, p) {
   const box = $('#kiroEnd');
   const a = i === 7 && !reduced ? seg(p, 0.86, 0.94) : 0;
-  box.style.opacity = a.toFixed(3);
+  // a full-screen layer: kept out of the page entirely (not just transparent) until the ending
+  const ak = a.toFixed(3);
+  if (ak !== st.kiroEndA) { st.kiroEndA = ak; box.style.opacity = ak; box.style.display = a > 0 ? '' : 'none'; }
   if (a <= 0 || !views[7]) return;
   if (!box.childElementCount) {
     box.innerHTML = `<div class="ksign">${kiroweenSVG({ width: 150 })}</div>` +
@@ -1178,15 +1228,22 @@ async function boot() {
   st.tier = Math.min(innerWidth, innerHeight) < 600 || coarse ? 'phone' : 'desktop';
   if (params.get('tier')) st.tier = params.get('tier');
   html.classList.toggle('phone', st.tier === 'phone');
+  // art resolution follows the size the book is really drawn at, not the device class: a 1440x900 laptop
+  // shows the 2048 px spread at about half size, so the full-size art only cost GPU time and memory there
+  {
+    const kWide = Math.min((innerWidth * 0.92) / 2048, innerHeight / 1420) * 0.85;  // book scale x typical framing
+    st.art = st.tier === 'phone' || kWide * (devicePixelRatio || 1) < 0.62 ? 'phone' : 'desktop';
+    if (params.get('art')) st.art = params.get('art');
+  }
   document.documentElement.style.setProperty('--paper', paperTexture());
   buildStory();
   await loadManifest();
   try { Mem.setManifest(manifest); } catch (e) { /* diagnostics only */ }
   const desk = resolve('G01');
-  if (desk) { $('#desk').style.backgroundImage = `url("${url(desk, st.tier)}")`; $('#desk').classList.add('art'); }
+  if (desk) { $('#desk').style.backgroundImage = `url("${url(desk, st.art)}")`; $('#desk').classList.add('art'); }
   const leafLA = resolve('G03'), leafRA = resolve('G04');
-  if (leafLA) html.style.setProperty('--leafL', `url("${new URL(url(leafLA, st.tier), location.href).href}")`);
-  if (leafRA) html.style.setProperty('--leafR', `url("${new URL(url(leafRA, st.tier), location.href).href}")`);
+  if (leafLA) html.style.setProperty('--leafL', `url("${new URL(url(leafLA, st.art), location.href).href}")`);
+  if (leafRA) html.style.setProperty('--leafR', `url("${new URL(url(leafRA, st.art), location.href).href}")`);
   buildScenes();
   setupEnclosure();
   layout();

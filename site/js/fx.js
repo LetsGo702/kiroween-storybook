@@ -44,7 +44,7 @@ export function init(canvas, opts) {
 }
 
 function resize(vw, vh) {
-  dpr = Math.min(devicePixelRatio || 1, tier === 'phone' ? 1.5 : 2);
+  dpr = Math.min(devicePixelRatio || 1, tier === 'phone' ? 1.25 : 2);  // soft ink: 1.25x is enough on phones (fewer pixels to upload per frame)
   W = vw; H = vh;
   cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
   pool.width = Math.round(vw / 2); pool.height = Math.round(vh / 2);
@@ -109,7 +109,13 @@ export function crawl(x, y, n = 6, dir = null) {
   }
 }
 
+let poolIdle = 99;  // seconds since the pool last had ink moving in it
 function drawPool(dt) {
+  // nothing crawling and the last ink long soaked in: skip the full-screen fade + multiply blit entirely
+  if (!crawlers.length) {
+    poolIdle += dt;
+    if (poolIdle > 24) { if (poolIdle - dt <= 24) pg.clearRect(0, 0, pool.width, pool.height); return; }
+  } else poolIdle = 0;
   // slow fade: ink soaks in, then the page drinks it
   pg.globalCompositeOperation = 'destination-out';
   pg.fillStyle = `rgba(0,0,0,${Math.min(1, dt * 0.25)})`;
