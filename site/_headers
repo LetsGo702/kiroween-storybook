@@ -1,5 +1,12 @@
+# Cloudflare Pages joins the values of a header set by more than one matching rule, so a rule that sets its own
+# Cache-Control has to detach the catch-all's first (the "! Cache-Control" lines). Without them the art, the audio
+# and the 8 MB hand model were all "no-cache": every page turned back re-fetched its art over the network.
+/*
+  Permissions-Policy: camera=(self)
+  Cache-Control: no-cache
 /vendor/mediapipe/*.wasm
   Content-Type: application/wasm
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 /vendor/mediapipe/*.mjs
   Content-Type: text/javascript; charset=utf-8
@@ -7,9 +14,19 @@
   Content-Type: text/javascript; charset=utf-8
 /vendor/mediapipe/*.task
   Content-Type: application/octet-stream
+  ! Cache-Control
   Cache-Control: public, max-age=604800
-/*
-  Permissions-Policy: camera=(self)
+/vendor/three.min.js
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/assets/manifest.json
+  ! Cache-Control
   Cache-Control: no-cache
 /fresh*
   Clear-Site-Data: "cache"

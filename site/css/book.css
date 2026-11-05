@@ -39,11 +39,23 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 #rig { position: absolute; left: 0; top: 0; width: 2048px; height: 1024px; transform-origin: 0 0; perspective: 2600px; perspective-origin: 50% 0%; }
 #book { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 60%; }
 #book > * { position: absolute; transform-style: preserve-3d; }
-.cover { left: -34px; top: -26px; width: 2116px; height: 1080px; border-radius: 18px 18px 22px 22px; transform: translateZ(-14px);
-  background: radial-gradient(60% 80% at 50% 50%, #5a3a46, #3a2530 70%, #24171e); box-shadow: 0 60px 90px rgba(0,0,0,.65), 0 10px 26px rgba(0,0,0,.5); }
-.edges { top: 6px; height: 1028px; width: 1024px; transform: translateZ(-7px);
-  background: repeating-linear-gradient(180deg, #d9c69c 0 2px, #bfa97c 2px 3px); border-radius: 6px; }
+.cover { left: -34px; top: -26px; width: 2116px; height: 1080px; border-radius: 18px 18px 22px 22px; transform: translateZ(-14px); }
+/* The pages hide nearly all of the boards and the page block, but as whole planes they cost the GPU more than
+   anything else in the book (each is drawn in full under the pages, on every frame). Only the rim that shows is
+   drawn: a frame of strips reaching well under the pages. The closed book in the intro shows the whole board. */
+.cover i { position: absolute; display: block; transform: translateZ(0); background: radial-gradient(1270px 864px at 1058px 540px, #5a3a46, #3a2530 70%, #24171e) no-repeat; background-size: 2116px 1080px; }
+.cover .ct { left: 0; top: 0; width: 2116px; height: 90px; border-radius: 18px 18px 0 0; background-position: 0 0; }
+.cover .cb { left: 0; bottom: 0; width: 2116px; height: 90px; border-radius: 0 0 22px 22px; background-position: 0 100%; box-shadow: 0 60px 90px rgba(0,0,0,.65), 0 10px 26px rgba(0,0,0,.5); }
+.cover .cl { left: 0; top: 60px; width: 96px; height: 960px; background-position: 0 -60px; }
+.cover .cr { right: 0; top: 60px; width: 96px; height: 960px; background-position: 100% -60px; }
+html.intro-on .cover { background: radial-gradient(60% 80% at 50% 50%, #5a3a46, #3a2530 70%, #24171e); box-shadow: 0 60px 90px rgba(0,0,0,.65), 0 10px 26px rgba(0,0,0,.5); }
+html.intro-on .cover i { display: none; }
+.edges { top: 6px; height: 1028px; width: 1024px; transform: translateZ(-7px); }
 .edges.l { left: -12px; } .edges.r { left: 1036px; }
+.edges::before, .edges::after { content: ''; position: absolute; transform: translateZ(0); background: repeating-linear-gradient(180deg, #d9c69c 0 2px, #bfa97c 2px 3px); }
+.edges::before { top: 0; bottom: 0; width: 60px; }
+.edges::after { left: 0; right: 0; bottom: 0; height: 60px; border-radius: 0 0 6px 6px; }
+.edges.l::before { left: 0; border-radius: 6px 0 0 6px; } .edges.r::before { right: 0; border-radius: 0 6px 6px 0; }
 .leaf { top: 0; width: 1024px; height: 1024px; background: var(--paper); background-size: 100% 100%; }
 #leafL { background-image: var(--leafL, var(--paper)); }
 #leafR { background-image: var(--leafR, var(--paper)); }
@@ -86,13 +98,14 @@ html.no-js #story { max-width: 40rem; margin: 0 auto; padding: 4rem 1.2rem; colo
 .piece.secret.found::before { content: '¹6'; color: #B64037; margin-right: .35em; font-style: normal; font-size: .7em; }
 .piece.arms svg { width: 100%; height: 100%; display: block; }
 .cast { position: absolute; transform-origin: 50% 100%; opacity: 0; pointer-events: none; }
-.cast img.art { position: absolute; max-width: none; filter: brightness(0) blur(7px); }
-.cast.box { background: radial-gradient(50% 60% at 50% 100%, rgba(20,10,25,.9), transparent); filter: blur(6px); }
+.cast .art { position: absolute; max-width: none; }  /* a tiny dark canvas (sceneview.js castShadow): soft because it is stretched */
+.cast img.art { visibility: hidden; }  /* until that canvas replaces it */
+.cast.box { background: radial-gradient(50% 60% at 50% 100%, rgba(20,10,25,.9), rgba(20,10,25,.35) 60%, transparent); }
 .contact { position: absolute; height: 52px; background: radial-gradient(50% 50% at 50% 50%, rgba(25,14,24,.85), rgba(25,14,24,.25) 60%, transparent 72%); transform: translateZ(0.3px); opacity: 0; pointer-events: none; }
 .threads { position: absolute; inset: 0; width: 1024px; height: 1024px; transform: translateZ(1.2px); overflow: visible; pointer-events: none; }
 .thread { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; }
-.thread-shadow { fill: none; stroke: rgba(30,10,20,.35); stroke-width: 7; transform: translate(3px, 4px); filter: blur(2px); }
-.thread-holes { fill: none; stroke: #2a1418; stroke-width: 9; stroke-linecap: round; opacity: 0; mix-blend-mode: multiply; }
+.thread-shadow { fill: none; stroke: rgba(30,10,20,.25); stroke-width: 8; transform: translate(3px, 4px); }
+.thread-holes { fill: none; stroke: #2a1418; stroke-width: 9; stroke-linecap: round; opacity: 0; }
 .knock { position: absolute; width: 100px; height: 100px; border-radius: 50%; opacity: 0; pointer-events: none;
   background: radial-gradient(circle at 42% 38%, rgba(255,245,220,.85), rgba(233,217,181,.4) 35%, rgba(60,35,30,.45) 62%, transparent 72%); }
 .verso { transform: rotateY(180deg) translateZ(0.3px); background-blend-mode: multiply; background-size: 2048px 1024px, 100% 100%; background-position: 0 0, 0 0; background-repeat: no-repeat, no-repeat; border-radius: 10px 0 0 10px; overflow: hidden;
@@ -206,6 +219,7 @@ html.tall .ribbon-note { top: 6px; right: 44px; width: 120px; font-size: 13px; t
 #story section { position: relative; }
 #story a { pointer-events: auto; }
 html.js #story .sr-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html:not(.at-end) #colophon { visibility: hidden; }  /* off-screen until the last page, but a layer above the whole stage for the GPU */
 #colophon { position: relative; z-index: 8; padding: 22vh 20px 14vh; text-align: center; color: #cdbb95; font: 16px/1.6 var(--body);
   background: linear-gradient(180deg, transparent, rgba(10,8,12,.92) 18%, #0b090c); }
 #colophon a { color: var(--amber); }
@@ -286,7 +300,7 @@ html.tall .ribbon.voice .ribbon-note, html.side .ribbon.voice .ribbon-note { top
 .idust { left: 1930px; top: 330px; width: 300px; height: 300px; background-repeat: no-repeat; opacity: 0; pointer-events: none; }
 #intro { position: absolute; inset: 0; pointer-events: none; }
 #intro .idim { position: absolute; inset: 0; background: #050307; }
-#intro .irain { position: absolute; inset: -10%; background-size: 512px 512px; mix-blend-mode: screen; }
+#intro .irain { position: absolute; inset: -10%; background-size: 512px 512px; }  /* no screen blend: over the near-black night it looks the same, without a full-screen offscreen pass */
 #intro .iflash { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; opacity: 0; }
 #intro .isp { position: absolute; background-size: contain; background-repeat: no-repeat; background-position: 50% 100%; }
 #intro .isp.spider { will-change: transform; }  /* its own small layer: moving it no longer repaints the web it hangs from */
@@ -404,7 +418,7 @@ html.starting #stage, html.starting #copy, html.starting #margin, html.starting 
   background: radial-gradient(closest-side, rgba(215,255,228,.5), rgba(150,230,190,.18) 55%, transparent); mix-blend-mode: screen; }
 #intro .imoon { position: absolute; inset: 0; opacity: 0; mix-blend-mode: multiply;
   background: radial-gradient(70% 60% at 72% 18%, rgba(150,170,220,1), rgba(30,36,70,1) 70%); }
-#intro .iwarm { position: absolute; left: 0; top: 0; width: 120vw; height: 120vh; pointer-events: none; mix-blend-mode: screen;
+#intro .iwarm { position: absolute; left: 0; top: 0; width: 120vw; height: 120vh; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255,186,104,.36), rgba(255,160,80,.08) 55%, transparent 72%); }
 #intro .iecto { position: absolute; left: 50%; top: 6vh; width: min(52vw, 600px); opacity: 0; transform: translateX(-50%) rotate(-4deg);
   filter: drop-shadow(0 0 4px rgba(170,255,200,.95)) drop-shadow(0 0 14px rgba(110,255,170,.75)) drop-shadow(0 0 32px rgba(90,240,150,.45)); }  /* letters-only cutout, so the glow follows the letters, not a card */
@@ -510,3 +524,14 @@ html.wide .ribbon-note, html.wide .ribbon.voice .ribbon-note { top: 10px; right:
 .cap-wait { opacity: 0 !important; transition: opacity .4s !important; }
 /* no full-screen blend layers anywhere (each one is another screen-sized offscreen surface, 3x on phones) */
 #copy.cap-wait { transition: none !important; }
+
+/* ------------------------------------------------------------------ the low-power tier
+   Switched on when frames run long while the book moves (main.js monitor) or with ?low. It gives up soft shadows
+   and the lamp's flicker, the layers that weigh most on a weak GPU; everything in the story stays. */
+html.low #lamp { animation: none; opacity: .9; }
+html.low .cast, html.low .contact { display: none; }
+html.low .piece img.shade { display: none; }
+html.low .piece.glow { box-shadow: none; }
+html.low #leafL, html.low #leafR, html.low .groundL, html.low .ground, html.low .verso { box-shadow: none; }
+html.low .cover .cb { box-shadow: none; }
+html.low .piece .face.back.cardback { filter: none; box-shadow: none; }

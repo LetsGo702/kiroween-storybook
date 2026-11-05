@@ -35,6 +35,10 @@ const enc = $('#enclosure'), sweep = $('#sweep'), turnShadow = $('#turnShadow');
 const groundL = $('.groundL'), dust = $('#dust');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TURN = 0.82;
+const coarsePointer = matchMedia('(pointer: coarse)').matches;
+const warnEl = $('#warning'), idleEl = $('#idlehint'), stitchBox = $('#stitches');
+// write one inline style only when it changed: an unchanged write still invalidates the element's style
+const setIf = (el, prop, v) => { const k = '_s_' + prop; if (el[k] !== v) { el[k] = v; el.style[prop] = v; } };
 
 const params = new URLSearchParams(location.search);
 const st = {
@@ -44,7 +48,7 @@ const st = {
   tween: null, knocks: [0, 0, 0], knockQueue: [], frameDts: [], low: false, glowRects: new Map(),
   copyKey: '', prevI: 0, prevP: 0, cueT: {}, prevTurn: 0, frame: 0,
 };
-if (params.has('low')) st.low = true;
+if (params.has('low')) { st.low = true; html.classList.add('low'); }
 
 // ------------------------------------------------------------------ paper texture (procedural, once)
 function paperTexture() {
@@ -488,7 +492,8 @@ function setCopy(i, card, alpha, p) {
     if (j === speakJ) st.inkShown[j] = Math.max(st.inkShown[j], speakF);
     const words = st.inkWords[j], m = words.length, f = st.inkShown[j] * m;
     for (let k = 0; k < m; k++) {
-      const o = Math.round((clamp(f - k) * 0.72 + 0.28) * 100) / 100;
+      // eight steps per word: each change repaints the text layer, and the eye can't count more in a third of a second
+      const o = Math.round((Math.round(clamp(f - k) * 8) / 8 * 0.72 + 0.28) * 100) / 100;
       if (words[k]._o !== o) { words[k]._o = o; words[k].style.opacity = o.toFixed(2); }
     }
   }
@@ -505,6 +510,9 @@ function setCopy(i, card, alpha, p) {
       const nt = st.copyTop + (want - st.copyTop) * 0.08;
       if (Math.abs(nt - st.copyTop) > 0.3) { st.textAuto = true; st.copyTop = nt; sc.scrollTop = nt; }
     }
+  } else if (st.copyTop > 0 && M.SH - 1.3 * (st.copyFs || 16) <= M.H + 2 && !(st.textUserT && now - st.textUserT < 2500)) {
+    // it fits now (the real font arrived after the fallback had overflowed): nothing may stay scrolled away
+    st.textAuto = true; st.copyTop = 0; sc.scrollTop = 0;
   }
   // scrolled ahead of the storyteller: after a short settle, the voice jumps there (never overlapping)
   if (st.textUserT && now - st.textUserT > 1200 && now - st.textUserT < 1400 && speakJ >= 0) {
@@ -788,11 +796,23 @@ function drawLight() {
   if (lk !== st.lightKey) { st.lightKey = lk; lightCv.style.transform = `translate3d(${lk},0)`; }
 }
 
+// the page's four corners on screen, for the characters walking on it
+function readQuad() {
+  const q = (c) => { const r = $('.leaf .q.' + c).getBoundingClientRect(); return [r.left, r.top]; };
+  Crowd.setQuad({ tl: q('tl'), tr: q('tr'), bl: q('bl'), br: q('br') });
+}
+
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   st.t += dt;
   st.frame++;
+  // Geometry is read here, before this frame writes any style, where the browser already has it. The same reads
+  // after the writes each forced a style and layout pass of the whole 3D book. (A frame old is close enough.)
+  if (st.wantGlow) { measureGlows(st.wantGlow); st.wantGlow = null; }
+  if (st.wantQuad) { st.wantQuad = false; readQuad(); }
+  if (st.wantProse) { st.wantProse = false; st.prRect = pages[0].getBoundingClientRect(); }
+  captions();
   runTween(now);
   if (Practice.blocksTurn()) {
     // keep the reader on the practice page until it is time to turn
@@ -865,7 +885,7 @@ function frame(now) {
   const sw = i === 6 ? (turning ? zout : 0) : zin; // kept for copy timing
   const encA = i === 6 ? 1 - seg(zout, 0.35, 0.75) : tearOn && i === 5 && turning ? (t >= 0.49 ? 1 : 0) : seg(zin, 0.35, 0.8);
   const inHouse = encA > 0.5;
-  sweep.style.visibility = 'hidden';
+  setIf(sweep, 'visibility', 'hidden');
 
   // which book spread is on the right leaf, and which (if any) is turning over it
   let cur = i, curP = p, turnIdx = -1;
@@ -873,8 +893,8 @@ function frame(now) {
   if (turning && i <= 5) { turnIdx = i; cur = nextBook(i); curP = 0; }
   const bookA = i === 6 ? seg(zout, 0.4, 0.85) : tearOn && i === 5 && turning ? 1 - seg(t, 0.44, 0.5) : 1 - seg(zin, 0.55, 0.92);
   const bookOn = bookA > 0.01;
-  rig.style.visibility = bookOn ? 'visible' : 'hidden';
-  rig.style.opacity = bookA < 1 ? bookA.toFixed(3) : '';
+  setIf(rig, 'visibility', bookOn ? 'visible' : 'hidden');
+  setIf(rig, 'opacity', bookA < 1 ? bookA.toFixed(3) : '');
   const zs = i === 6 ? lerp(0.55, 1, ease(seg(zout, 0.3, 1))) : 1 + 2.2 * zin * zin;
   st.grabZ = smooth(st.grabZ || 0, Hands.mode === 'grab' && !reduced ? 1 : 0, dt, 3);
   const endZ = i === 7 && !reduced ? 1 + 0.45 * ease(seg(p, 0.84, 0.99)) : 1;
@@ -909,15 +929,18 @@ function frame(now) {
   if (endZ !== 1) st.glowDirty = true;
   const moved = Math.abs(st.cam.z - fz) > 0.002 || Math.abs(st.cam.ox - fox) > 1 || Math.abs(st.cam.oy - foy) > 1 || (endZ !== 1 && Math.abs(endZ - (st.lastEndZ || 1)) > 0.003);
   st.lastEndZ = endZ;
-  if ((moved && st.frame % 6 === 0) || st.camWasMoving && !moved) measure();
+  if ((moved && st.frame % 10 === 0) || st.camWasMoving && !moved) measure();
   st.camWasMoving = moved;
   enc.classList.toggle('on', encA > 0.01);
-  enc.style.opacity = encA.toFixed(3);
+  setIf(enc, 'opacity', encA.toFixed(3));
   st.encIntro = i === 6 ? 1 : zin;
   // the torn page: spread 06's doorway rips open down its red seam and you fall through
-  if (!reduced && (i === 5 || i === 4)) Tear.prepare(new URL('assets/flat/F06.webp', location.href).href);
+  // (asked for while the reader rests on 04 or 05, or half-way through 05 at the latest, so none of it lands in a turn)
+  if (!reduced && (i === 5 || i === 4)) {
+    if (!st.tearAsked && (now - st.lastScrollT > 500 || (i === 5 && p > 0.5))) { st.tearAsked = true; Tear.prepare(new URL('assets/flat/F06.webp', location.href).href); }
+  }
   // once the reader has fallen through and the room has settled, the torn sheet's texture goes back
-  else if (i < 3 || i > 6 || (i === 6 && !turning)) Tear.release();
+  else if (i < 3 || i > 6 || (i === 6 && !turning)) { st.tearAsked = false; Tear.release(); }
   if (Tear.isReady()) {
     const ta = i === 5 && turning ? seg(t, 0.445, 0.49) : 0;
     const tp = i === 5 && turning ? seg(t, 0.5, 1) : 1;
@@ -943,9 +966,9 @@ function frame(now) {
   if (bookOn) {
     const vc = views[cur];
     if (vc) {
-      vc.root.style.transform = 'translateZ(0px)';
+      setIf(vc.root, 'transform', 'translateZ(0px)');
       vc.update(s);
-      if (st.glowDirty || st.frame % 30 === 0) { measureGlows(vc); st.glowDirty = false; }
+      if (st.glowDirty || st.frame % 30 === 0) { st.wantGlow = vc; st.glowDirty = false; }
       vc.updateGlow(s, st.glowRects);
     }
     if (turnIdx >= 0) {
@@ -986,7 +1009,7 @@ function frame(now) {
   }
 
   // the lines found in the dark are sewn together into one warning on the last page
-  const warn = $('#warning');
+  const warn = warnEl;
   // (wide: after the prose has left the left page, so the two are never half-visible on top of each other)
   const wa = i === 7 ? (st.mode === 'wide' ? seg(p, 0.935, 0.98) : seg(p, 0.88, 0.97)) : 0;
   if (wa > 0 && !warn._built) {
@@ -994,7 +1017,7 @@ function frame(now) {
     warn.innerHTML = `<p class="head">${STORY[7].margin || ''}</p>` + SECRETS.map((t, k) => `<p class="${st.foundSet && st.foundSet.has(k) ? 'got' : ''}">${st.foundSet && st.foundSet.has(k) ? t : '… … …'}</p>`).join('');
   }
   if (wa === 0) warn._built = false;
-  warn.style.opacity = wa.toFixed(3);
+  setIf(warn, 'opacity', wa.toFixed(3));
   if (wa > 0 && st.mode === 'wide') {
     // the ending zooms in, so the page runs off screen: keep the lines on the visible part of the left page,
     // and small enough that all eight fit above the bottom edge
@@ -1004,11 +1027,13 @@ function frame(now) {
   }
 
   kiroEnding(i, p);
+  const atEnd = i === 7 && p > 0.8;
+  if (atEnd !== st.atEnd) { st.atEnd = atEnd; html.classList.toggle('at-end', atEnd); }
 
   // a faint hint only when the reader has been still on a spread for a while
   {
     const quiet = now - Math.max(st.lastScrollT || 0, st.lastPointer || 0, st.lastInput || 0, Hands.present && Hands.pinch ? now : 0);
-    const mode = st.inputMode || (matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse');
+    const mode = st.inputMode || (coarsePointer ? 'touch' : 'mouse');
     let msg = '';
     if (!Intro.state().active && !Start.state().active && !Practice.state().active && !turning && i !== 6 && quiet > 8000) {
       const open = curP > 0.55 || (st.inkMax && st.inkMax[cur] > 0.55);
@@ -1017,26 +1042,25 @@ function frame(now) {
         : { hands: 'Pinch the pop-up and pull your hand back.', touch: 'Swipe up to open the page.', mouse: 'Scroll down to open the page.' }[mode];
       if (i === 7 && open) msg = '';
     }
-    const ih = $('#idlehint');
-    if (ih.textContent !== msg && msg) ih.textContent = msg;
-    ih.style.opacity = msg ? 0.85 : 0;
+    const ih = idleEl;
+    if (msg && msg !== st.idleMsg) { st.idleMsg = msg; ih.textContent = msg; }
+    setIf(ih, 'opacity', msg ? '0.85' : '0');
     st.idleOn = !!msg;
   }
-  captions();
 
   // stitch marks along the book's foot: how far the house has been sewn
   updateStitches(i, p);
-  $('#stitches').style.opacity = i === 7 ? (1 - seg(p, 0.84, 0.9)).toFixed(2) : 1;
+  setIf(stitchBox, 'opacity', i === 7 ? (1 - seg(p, 0.84, 0.9)).toFixed(2) : '1');
 
   // page corner: lifts as the turn approaches, waves once in a while when idle
   const idleWave = now - st.lastScrollT > 5000 && i < 7 ? Math.max(0, Math.sin(st.t * 1.6)) ** 8 : 0;
   const lift = turning ? 0 : seg(p, 0.6, TURN) * 0.7 + idleWave * 0.6 + (st.curlDrag ? 0.5 : 0) + 0.12;
-  curlPaper.style.transform = `scaleX(${(0.6 + lift * 0.8).toFixed(3)})`;
-  curl.style.opacity = turning || inHouse || i === 7 ? 0 : 1;
-  curl.style.pointerEvents = turning || i === 7 ? 'none' : 'auto';
+  setIf(curlPaper, 'transform', `scaleX(${(Math.round((0.6 + lift * 0.8) * 50) / 50).toFixed(2)})`);
+  setIf(curl, 'opacity', turning || inHouse || i === 7 ? '0' : '1');
+  setIf(curl, 'pointerEvents', turning || i === 7 ? 'none' : 'auto');
   const backOn = !turning && !inHouse && (i > 0 || p > 0.2);
-  curlBack.style.opacity = backOn ? 0.85 : 0;
-  curlBack.style.pointerEvents = backOn ? 'auto' : 'none';
+  setIf(curlBack, 'opacity', backOn ? '0.85' : '0');
+  setIf(curlBack, 'pointerEvents', backOn ? 'auto' : 'none');
 
   // knocks: idle knocking on the title, the ending knocks back
   updateKnocks(now, dt);
@@ -1084,16 +1108,16 @@ function frame(now) {
     if (alive) st.crowdAlive = cur; else if (!open) st.crowdAlive = -1;
     // page corners and the text area are measured only when the book or the text moved: reading them every
     // frame forced a full style + layout pass of the 3D book after this frame's writes
+    // (read at the top of the next frame; the very first time now, because the crowd can't run without one)
     if (open && (st.quadGen !== st.geoGen || st.frame - (st.quadF || 0) > 30)) {
       st.quadGen = st.geoGen; st.quadF = st.frame;
-      const q = (c) => { const r = $('.leaf .q.' + c).getBoundingClientRect(); return [r.left, r.top]; };
-      Crowd.setQuad({ tl: q('tl'), tr: q('tr'), bl: q('bl'), br: q('br') });
+      if (st.haveQuad) st.wantQuad = true; else { st.haveQuad = true; readQuad(); }
     }
     if (Hands.mode === 'carry') Crowd.move(Hands.x * st.vw, Hands.y * st.vh);
     const prKey = st.copyTf + '|' + st.copyKey + '|' + (st.capPush || 0) + '|' + st.vw + 'x' + st.vh;
-    if (prKey !== st.prKey || st.frame - (st.prF || 0) > 30) { st.prKey = prKey; st.prF = st.frame; st.prRect = pages[0].getBoundingClientRect(); }
+    if (prKey !== st.prKey || st.frame - (st.prF || 0) > 30) { st.prKey = prKey; st.prF = st.frame; st.wantProse = true; }
     const pr = st.prRect;
-    const prose = st.mode === 'wide' && pr.height > 4 ? { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom } : (st.mode === 'tall' ? { left: 0, top: st.vh - (st.panel || 0), right: st.vw, bottom: st.vh } : null);
+    const prose = st.mode === 'wide' && pr && pr.height > 4 ? { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom } : (st.mode === 'tall' ? { left: 0, top: st.vh - (st.panel || 0), right: st.vw, bottom: st.vh } : null);
     Crowd.update(now, dt, { spread: cur, alive, open, play: playCue, mothAt: Fx.mothPos(), vw: st.vw, vh: st.vh, prose,
       // no landing or resting on the page-turn tabs or under the ribbons
       tabs: [...(st.curlBox && st.tabSize ? [st.curlBox, st.backBox].filter(Boolean).map((b) => ({ left: b.x, top: b.y, right: b.x + st.tabSize, bottom: b.y + st.tabSize })) : []),
@@ -1168,10 +1192,15 @@ function trappedState() {
 
 const stitchEls = [];
 function updateStitches(i, p) {
-  const box = $('#stitches');
+  const box = stitchBox;
   if (!stitchEls.length) for (let k = 0; k < 8; k++) { const d = document.createElement('i'); box.appendChild(d); stitchEls.push(d); }
   const prog = i + p;
-  stitchEls.forEach((d, k) => { const v = clamp(prog - k); d.style.setProperty('--v', v.toFixed(3)); d.classList.toggle('now', k === i); });
+  // (only on a change: this row of tiny marks was repainting on every scroll frame)
+  stitchEls.forEach((d, k) => {
+    const v = Math.round(clamp(prog - k) * 16) / 16, now = k === i;
+    if (v !== d._v) { d._v = v; d.style.setProperty('--v', v.toFixed(3)); }
+    if (now !== d._now) { d._now = now; d.classList.toggle('now', now); }
+  });
 }
 
 function playCue([type, key]) {
@@ -1218,7 +1247,8 @@ function monitor(dt, speed) {
     const a = st.frameDts.slice().sort((x, y) => x - y);
     const med = a[a.length >> 1];
     st.frameDts.length = 0;
-    if (med > 25) { st.low = true; html.classList.add('low'); }
+    // the low tier: see html.low in book.css. It costs the book some soft shadows, never a story beat.
+    if (med > 25) { st.low = true; html.classList.add('low'); Fx.setLow(); }
   }
 }
 
@@ -1253,7 +1283,14 @@ async function boot() {
   Fx.init(dust, { tier: st.tier, silhouette: sil && url(sil, st.tier), moths: moths && url(moths, st.tier) });
   st.lpx = st.vw * 0.62; st.lpy = st.vh * 0.36; st.tlx = st.lpx; st.tly = st.lpy;
   addEventListener('resize', () => { clearTimeout(st.rz); st.rz = setTimeout(layout, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layout());
+  // the fonts change the text, not the book: on a wide layout re-set the text only (a full layout() re-measures
+  // every pose of every spread, which on a phone is the longest task of the whole load)
+  if (document.fonts && document.fonts.ready) {
+    const refit = () => { if (st.mode === 'tall') layout(); else { st.copyKey = ''; requestAnimationFrame(measure); } };
+    document.fonts.ready.then(refit);
+    // (ready can resolve before the page has asked for a font at all: the text is re-fitted when one really lands)
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+  }
   if (params.has('y')) scrollTo(0, +params.get('y'));
   if (params.has('at')) {
     // debug/QA: ?at=3.5 jumps to spread index 3, progress .5
@@ -1261,6 +1298,7 @@ async function boot() {
     if (S) scrollTo(0, S.top + (a - ii) * S.h);
   }
   html.classList.add('ready');
+  if (st.low) Fx.setLow();
   Rotate.mount({ Audio });
   // the intro waits until the book is held sideways
   const runIntro = () => { if (Rotate.blocked()) return void setTimeout(runIntro, 250); if (!reduced && !params.has('nointro') && !params.has('at') && !params.has('y') && scrollY < 5) Intro.start({ tier: st.tier, book, html }); };
@@ -1278,6 +1316,10 @@ async function boot() {
   window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice, Rotate, Mem };
   window.__mem = () => Mem.estimate({ audio: Audio.Voice.memory(), images: Crowd.images(), glTextures: Tear.texBytes() });
   // where the reader is, every 2 s (a visit that never closes cleanly was most likely killed for memory)
-  setInterval(() => { try { const e = window.__mem(); Mem.heartbeat({ spread: STORY[locate(scrollY).i] ? STORY[locate(scrollY).i].id : '?', mb: e.total, hands: Hands.status === 'on' }); } catch (e) { /* */ } }, 2000);
+  // (the estimate walks every image on the page and forces layout, so it runs far less often, when the page is idle)
+  let memMb = 0;
+  const whenIdle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  setInterval(() => whenIdle(() => { try { memMb = window.__mem().total; } catch (e) { /* */ } }), 15000);
+  setInterval(() => { try { Mem.heartbeat({ spread: STORY[locate(scrollY).i] ? STORY[locate(scrollY).i].id : '?', mb: memMb, hands: Hands.status === 'on' }); } catch (e) { /* */ } }, 2000);
 }
 boot();

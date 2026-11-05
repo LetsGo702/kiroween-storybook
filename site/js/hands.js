@@ -1,8 +1,9 @@
 // Optional webcam hand tracking: hold your hand up to the candle.
 // MediaPipe Tasks Vision hand landmarker, vendored in vendor/mediapipe and
 // loaded only after the reader taps the title page. Video never leaves the
-// device. Runs at low resolution with a throttled detect loop so phones
-// stay smooth; any failure just leaves cursor/touch/tilt in charge.
+// device. Detection runs in a Web Worker (hands-worker.js) at low resolution
+// with a throttled loop so the book keeps its frame budget; where a worker can't
+// run it falls back to the page. Any failure just leaves cursor/touch/tilt in charge.
 //
 // Gestures (screen space is mirrored like a looking-glass):
 //   pinch + sweep sideways  -> turn the page (left = forward, right = back)
@@ -39,6 +40,7 @@ const H = {
 const palmHist = []; let lastOpenSwipe = 0, lastSwipe = { t: -1e9, dir: 0 }, lastRelease = -1e9;
 let video, landmarker, camStream = null, raf = 0, busyUntil = 0, lastDetect = 0, smoothLm = null, pinchStart = null, interval = 1000 / 24, minInterval = 1000 / 24;
 let pinchS = 1, detCount = 0, detWindow = 0, lastPx = null;
+let worker = null, inflight = false, lastVideoT = -1, bitmapFails = 0, lastLoop = 0;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 H.dbg.ios = isIOS;
 
@@ -71,7 +73,7 @@ export function whyUnavailable() {
 export async function start({ phone = false } = {}) {
   if (H.status === 'loading' || H.status === 'on') return;
   // exactly one camera stream and one landmarker for the life of the page: a second start reuses them
-  if (landmarker && camStream && camStream.getVideoTracks().some((t) => t.readyState === 'live')) {
+  if ((landmarker || worker) && camStream && camStream.getVideoTracks().some((t) => t.readyState === 'live')) {
     H.status = 'on'; emit('status', H.status); cancelAnimationFrame(raf); loop(); return;
   }
   if (!available()) { H.status = 'unavailable'; logError(whyUnavailable()); emit('status', H.status); return; }
@@ -82,7 +84,7 @@ export async function start({ phone = false } = {}) {
     H.dbg.stage = 'camera';
     let stream;
     // QA only (tools/memory_qa.py in WebKit, which has no fake camera): a canvas stands in for the video
-    if (window.__lhotpFakeCam && !landmarker) { video = window.__lhotpFakeCam; H.video = video; H.dbg.videoW = video.videoWidth; H.dbg.videoH = video.videoHeight; }
+    if (window.__lhotpFakeCam && !landmarker && !worker) { video = window.__lhotpFakeCam; H.video = video; H.dbg.videoW = video.videoWidth; H.dbg.videoH = video.videoHeight; }
     const ask = (v) => (window.__lhotpFakeCam ? Promise.resolve(null) : navigator.mediaDevices.getUserMedia({ video: v, audio: false }));
     try {
       stream = await ask({ width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: 'user' });
@@ -109,27 +111,10 @@ export async function start({ phone = false } = {}) {
     H.dbg.videoW = video.videoWidth; H.dbg.videoH = video.videoHeight;
     }
     H.dbg.stage = 'wasm';
-    const t1 = performance.now();
-    const vision = await import(VENDOR + 'vision_bundle.mjs');
-    try { H.dbg.simd = await vision.FilesetResolver.isSimdSupported(); } catch (e) { /* older bundle */ }
-    const fileset = await vision.FilesetResolver.forVisionTasks(VENDOR + 'wasm');
-    T.wasm = Math.round(performance.now() - t1);
-    H.dbg.stage = 'model';
-    const t2 = performance.now();
-    if (landmarker) { /* already built on an earlier start */ } else {
-    const mk = (delegate) => vision.HandLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: VENDOR + 'hand_landmarker.task', delegate },
-      runningMode: 'VIDEO', numHands: 1,
-      minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4,
-    });
-    // iOS Safari's WebGL path for this model is unreliable: use the CPU (WASM SIMD) there
-    if (isIOS) { landmarker = await mk('CPU'); H.dbg.delegate = 'CPU (iOS)'; }
-    else {
-      try { landmarker = await mk('GPU'); H.dbg.delegate = 'GPU'; }
-      catch (e) { logError('GPU delegate failed, using CPU: ' + (e && e.message || e)); landmarker = await mk('CPU'); H.dbg.delegate = 'CPU'; }
+    if (!worker && !landmarker) {
+      try { await startWorker(); }
+      catch (e) { logEvent('hand tracker stays on the page: ' + (e && e.message || e)); await buildOnPage(); }
     }
-    }
-    T.model = Math.round(performance.now() - t2);
     H.dbg.stage = 'running';
     H.status = 'on'; emit('status', H.status);
     logEvent('started: camera ' + T.camera + ' ms, wasm ' + T.wasm + ' ms, model ' + T.model + ' ms, ' + H.dbg.delegate + ', video ' + H.dbg.videoW + 'x' + H.dbg.videoH);
@@ -140,10 +125,88 @@ export async function start({ phone = false } = {}) {
     H.error = String(e && e.message || e);
     logError(H.dbg.stage + ': ' + (name || '') + ' ' + H.error + (name === 'NotAllowedError' && isIOS ? ' (iOS: Settings > Safari > Camera)' : ''));
     H.dbg.stage = 'failed';
-    if (camStream && !landmarker) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+    if (camStream && !landmarker && !worker) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
     emit('status', H.status);
   }
 }
+
+// The tracker in its own thread. Resolves once the model is loaded; rejects if this browser can't do it.
+function startWorker() {
+  return new Promise((resolve, reject) => {
+    if (new URLSearchParams(location.search).has('mainhands')) return reject(new Error('?mainhands'));
+    if (typeof Worker === 'undefined' || typeof createImageBitmap === 'undefined' || typeof OffscreenCanvas === 'undefined') return reject(new Error('no worker canvas'));
+    const T = H.dbg.times, w = new Worker(new URL('./hands-worker.js', import.meta.url), { type: 'module' });
+    let ready = false, timer = 0;
+    const fail = (msg) => { clearTimeout(timer); w.terminate(); reject(new Error(msg)); };
+    timer = setTimeout(() => fail('worker start timed out'), 90000);
+    w.onerror = (e) => {
+      const msg = (e && e.message) || 'worker error';
+      if (!ready) return fail(msg);
+      toPage('worker: ' + msg);
+    };
+    w.onmessage = ({ data }) => {
+      if (data.type === 'fail') return fail(data.error);
+      if (data.type === 'ready') {
+        ready = true; clearTimeout(timer);
+        worker = w; H.dbg.worker = true; H.dbg.delegate = data.delegate + ' (worker)'; H.dbg.simd = data.simd;
+        T.wasm = data.wasm; T.model = data.model;
+        if (data.note) logError(data.note);
+        return resolve();
+      }
+      if (data.type === 'result') {
+        inflight = false;
+        if (data.error && H.dbg.errors.length < 20) logError('detect: ' + data.error);
+        const t0 = performance.now();
+        pace(data.ms, 70, t0);      // a slow detection no longer stalls the book: only back off for heat and battery
+        if (H.status === 'on') onResult(data.res, t0);
+        noteMain(performance.now() - t0);
+      }
+    };
+    w.postMessage({ type: 'init', vendor: VENDOR, ios: isIOS });
+  });
+}
+
+// The worker died or stopped answering mid-read: carry on with the tracker on the page.
+function toPage(why) {
+  if (!worker) return;
+  logError(why);
+  worker.terminate(); worker = null; inflight = false; H.dbg.worker = false;
+  buildOnPage().catch((err) => { logError('page tracker: ' + (err && err.message || err)); H.status = 'unavailable'; emit('status', H.status); });
+}
+
+// The same model on the page (no module worker, no OffscreenCanvas, or the worker failed).
+async function buildOnPage() {
+  const T = H.dbg.times, t1 = performance.now();
+  const vision = await import(VENDOR + 'vision_bundle.mjs');
+  try { H.dbg.simd = await vision.FilesetResolver.isSimdSupported(); } catch (e) { /* older bundle */ }
+  const fileset = await vision.FilesetResolver.forVisionTasks(VENDOR + 'wasm');
+  T.wasm = Math.round(performance.now() - t1);
+  H.dbg.stage = 'model';
+  const t2 = performance.now();
+  const mk = (delegate) => vision.HandLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: VENDOR + 'hand_landmarker.task', delegate },
+    runningMode: 'VIDEO', numHands: 1,
+    minHandDetectionConfidence: 0.4, minHandPresenceConfidence: 0.4, minTrackingConfidence: 0.4,
+  });
+  // iOS Safari's WebGL path for this model is unreliable: use the CPU (WASM SIMD) there
+  if (isIOS) { landmarker = await mk('CPU'); H.dbg.delegate = 'CPU (iOS)'; }
+  else {
+    try { landmarker = await mk('GPU'); H.dbg.delegate = 'GPU'; }
+    catch (e) { logError('GPU delegate failed, using CPU: ' + (e && e.message || e)); landmarker = await mk('CPU'); H.dbg.delegate = 'CPU'; }
+  }
+  T.model = Math.round(performance.now() - t2);
+}
+
+// detection cost and rate; adaptive: back off only when detection is really expensive, never below about 12 Hz
+function pace(ms, limit, now) {
+  H.detectMs = H.detectMs * 0.85 + ms * 0.15;
+  H.dbg.latency = H.detectMs;
+  detCount++;
+  if (now - detWindow > 1000) { H.dbg.detFps = detCount * 1000 / (now - detWindow || 1000); detCount = 0; detWindow = now; }
+  interval = H.detectMs > limit ? Math.min(1000 / 12, interval * 1.05) : Math.max(minInterval, interval * 0.98);
+}
+// what each detection costs the page itself (what the reader feels)
+function noteMain(ms) { H.dbg.mainMs = (H.dbg.mainMs ?? ms) * 0.85 + ms * 0.15; }
 
 // the book is busy (a page turn): slow the tracker for a moment
 export function busy(ms = 300) { busyUntil = performance.now() + ms; }
@@ -160,17 +223,41 @@ function loop() {
   // while a page turns, track at a third of the rate (the turn needs the frame time, and the memory)
   const iv = now < busyUntil ? Math.max(interval, 1000 / 8) : interval;
   if (document.hidden || now - lastDetect < iv || video.readyState < 2) return;
+  if (worker) {
+    // one frame in flight at a time, and never the same camera frame twice
+    if (inflight) {
+      // nothing back in 5 s (and not because the tab was asleep): the worker has stalled
+      if (now - lastDetect > 5000 && now - lastLoop < 500) toPage('worker stopped answering');
+      lastLoop = now;
+      return;
+    }
+    lastLoop = now;
+    const vt = video.currentTime;
+    if (vt !== undefined && vt === lastVideoT) return;
+    lastVideoT = vt;
+    lastDetect = now;
+    inflight = true;
+    const t0 = performance.now();
+    createImageBitmap(video).then((bitmap) => {
+      if (!worker) { bitmap.close(); inflight = false; return; }
+      bitmapFails = 0;
+      worker.postMessage({ type: 'frame', bitmap, ts: performance.now() }, [bitmap]);
+    }).catch((e) => { inflight = false; if (++bitmapFails >= 10) toPage('camera frames failed: ' + (e && e.message || e)); });
+    noteMain(performance.now() - t0);
+    return;
+  }
+  if (!landmarker) return;
   lastDetect = now;
   let res;
   const t0 = performance.now();
   try { res = landmarker.detectForVideo(video, now); } catch (e) { if (H.dbg.errors.length < 20) logError('detect: ' + (e && e.message || e)); return; }
   const ms = performance.now() - t0;
-  H.detectMs = H.detectMs * 0.85 + ms * 0.15;
-  H.dbg.latency = H.detectMs;
-  detCount++;
-  if (now - detWindow > 1000) { H.dbg.detFps = detCount * 1000 / (now - detWindow || 1000); detCount = 0; detWindow = now; }
-  // adaptive: back off only when detection is really expensive, never below about 12 Hz
-  interval = H.detectMs > 40 ? Math.min(1000 / 12, interval * 1.05) : Math.max(minInterval, interval * 0.98);
+  pace(ms, 40, now);
+  noteMain(ms);
+  onResult(res, now);
+}
+
+function onResult(res, now) {
   const lm = res && res.landmarks && res.landmarks[0];
   const wl = res && res.worldLandmarks && res.worldLandmarks[0];
   if (!lm) {
@@ -314,21 +401,34 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
     g.lineWidth = fw + extra;
     for (const f of fingers) { g.beginPath(); f.forEach((id, k) => { const q = P(id); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke(); }
   };
-  // draw opaque into a layer, then lay the whole silhouette down once (no patchy overlaps)
-  const lay = (drawGhost.layer ||= document.createElement('canvas'));
-  if (lay.width !== g.canvas.width || lay.height !== g.canvas.height) { lay.width = g.canvas.width; lay.height = g.canvas.height; }
-  const lg = lay.getContext('2d');
-  lg.setTransform(g.getTransform()); lg.clearRect(0, 0, vw, vh);
+  // draw opaque into a half-size layer, then lay the whole silhouette down once (no patchy overlaps). The glow
+  // is the same silhouette shrunk to an eighth and stretched back: blurred for free. (This used to be shadowBlur
+  // on a full-screen drawImage, twice a frame: by far the most expensive thing on the canvas.)
+  const cw = g.canvas.width, ch = g.canvas.height, lw = Math.ceil(vw / 2), lh = Math.ceil(vh / 2);
+  const lay = (drawGhost.layer ||= document.createElement('canvas')), soft = (drawGhost.soft ||= document.createElement('canvas'));
+  if (lay.width !== lw || lay.height !== lh) { lay.width = lw; lay.height = lh; soft.width = Math.ceil(lw / 4); soft.height = Math.ceil(lh / 4); }
+  // only the patch of the screen the hand is in
+  let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+  for (let i = 0; i < 21; i++) { const q = P(i); if (q[0] < bx0) bx0 = q[0]; if (q[0] > bx1) bx1 = q[0]; if (q[1] < by0) by0 = q[1]; if (q[1] > by1) by1 = q[1]; }
+  const pad = fw + 48, bx = Math.max(0, bx0 - pad), by = Math.max(0, by0 - pad), bw = Math.min(vw, bx1 + pad) - bx, bh = Math.min(vh, by1 + pad) - by;
+  if (bw <= 0 || bh <= 0) { g.restore(); return; }
+  const lg = lay.getContext('2d'), sg = soft.getContext('2d');
+  lg.setTransform(0.5, 0, 0, 0.5, 0, 0); lg.clearRect(0, 0, vw, vh);
   lg.lineCap = 'round'; lg.lineJoin = 'round';
   const gg = g; g = lg;
   // a ghostly hand: a pale spectral body (one layer, so overlaps never look patchy), glowing at its rim,
   // with the bones of all five fingers drawn bright inside it and a light at every joint
   g.fillStyle = g.strokeStyle = '#dff4ff'; g.lineWidth = fw; shape(0);
   g = gg;
+  sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, soft.width, soft.height);
+  sg.drawImage(lay, 0, 0, soft.width, soft.height);
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  g.shadowColor = 'rgba(150,230,255,.95)'; g.shadowBlur = 26;
-  g.globalAlpha = 0.34 * alpha; g.drawImage(lay, 0, 0);
-  g.shadowBlur = 8; g.globalAlpha = 0.22 * alpha; g.drawImage(lay, 0, 0);
+  const kx = cw / vw, ky = ch / vh;
+  // the source patches, in each layer's own pixels, drawn stretched over the hand's patch of the screen
+  const blit = (src, f, a) => { g.globalAlpha = a; g.drawImage(src, bx * f, by * f, bw * f, bh * f, bx * kx, by * ky, bw * kx, bh * ky); };
+  blit(soft, 0.125, 0.5 * alpha);   // wide halo
+  blit(soft, 0.125, 0.3 * alpha);
+  blit(lay, 0.5, 0.26 * alpha);     // the body
   g.restore();
   // trail from the index fingertip
   H.trail = H.trail || [];
@@ -337,12 +437,12 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
   for (let k = 1; k < H.trail.length; k++) { g.lineWidth = k * 0.35 * scale; g.beginPath(); g.moveTo(...H.trail[k - 1]); g.lineTo(...H.trail[k]); g.stroke(); }
   // bones: wrist to knuckles, the knuckle line, and every finger
   g.save();
-  g.globalAlpha = 0.95 * alpha; g.strokeStyle = '#f4fcff'; g.lineWidth = Math.max(2, 2.6 * scale);
-  g.shadowColor = 'rgba(140,225,255,1)'; g.shadowBlur = 10;
   const bones = [[0, 1], [0, 5], [0, 17], [5, 9], [9, 13], [13, 17], ...fingers.flatMap((f) => f.slice(1).map((id, k) => [f[k], id]))];
   g.beginPath();
   for (const [a, b] of bones) { const A = P(a), B = P(b); g.moveTo(A[0] + wob(a, 0) * 0.3, A[1]); g.lineTo(B[0] + wob(b, 0) * 0.3, B[1]); }
-  g.stroke();
+  // their glow: the same strokes wide and faint under the bright ones
+  g.globalAlpha = 0.28 * alpha; g.strokeStyle = 'rgba(140,225,255,1)'; g.lineWidth = Math.max(6, 8 * scale); g.stroke();
+  g.globalAlpha = 0.95 * alpha; g.strokeStyle = '#f4fcff'; g.lineWidth = Math.max(2, 2.6 * scale); g.stroke();
   for (let i = 0; i < 21; i++) {
     const [x, y] = P(i), tip = i === 4 || i === 8 || i === 12 || i === 16 || i === 20;
     g.fillStyle = i === 8 || i === 4 ? '#fff6dc' : '#e8fbff';
@@ -368,8 +468,9 @@ export function drawGhost(g, vw, vh, t, alpha = 1) {
     g.strokeStyle = H.pinch ? '#B64037' : 'rgba(233,217,181,.8)'; g.lineWidth = 2;
     g.beginPath(); g.arc(mx, my, 22 * scale, -Math.PI / 2, -Math.PI / 2 + 6.283 * Math.max(0.08, H.pinchAmt)); g.stroke();
     g.fillStyle = H.pinch ? '#ffcf7a' : 'rgba(255,240,210,.85)';
-    g.shadowColor = 'rgba(255,200,110,.9)'; g.shadowBlur = H.pinch ? 18 : 8;
-    g.beginPath(); g.arc(mx, my, (H.pinch ? 7 : 4.5) * scale, 0, 6.283); g.fill(); g.shadowBlur = 0;
+    g.beginPath(); g.arc(mx, my, (H.pinch ? 7 : 4.5) * scale, 0, 6.283); g.fill();
+    g.globalAlpha = 0.28 * alpha; g.fillStyle = 'rgba(255,200,110,1)';
+    g.beginPath(); g.arc(mx, my, (H.pinch ? 15 : 9) * scale, 0, 6.283); g.fill();
     g.globalAlpha = 0.5 * alpha;
   }
   if (H.mode === 'grab') {

@@ -40,6 +40,18 @@ function artImg(parent, L, ph, w, h, tier, cls = '', full = false) {
   return img;
 }
 
+// the tiny dark outline that replaces a cast shadow's <img>; it costs almost nothing, so it is kept
+function castShadow(img, art) {
+  if (!art.naturalWidth || !img.parentElement) return;
+  const c = document.createElement('canvas'), k = Math.min(1, 64 / Math.max(art.naturalWidth, art.naturalHeight));
+  c.width = Math.max(2, Math.round(art.naturalWidth * k)); c.height = Math.max(2, Math.round(art.naturalHeight * k));
+  const g = c.getContext('2d');
+  g.drawImage(art, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  c.className = 'art'; c.style.cssText = img.style.cssText;
+  img.replaceWith(c);
+}
+
 // write a style property only when its value changed (cached on the node under key k)
 function setS(n, k, el, prop, v) { if (n[k] !== v) { n[k] = v; el.style[prop] = v; } }
 
@@ -238,8 +250,10 @@ export class SceneView {
   hydrate() {
     if (this.hydrated) return;
     this.hydrated = true;
-    if (this.groundEl.dataset.bg) this.groundEl.style.backgroundImage = `url("${this.groundEl.dataset.bg}"), var(--leafR, var(--paper))`;
-    for (const sh of this.root.querySelectorAll('.sheet[data-bg]')) sh.style.backgroundImage = `url("${sh.dataset.bg}")`;
+    // backgrounds are decoded before they are set: Safari otherwise decodes them on the main thread as it paints
+    const decoded = (src, f) => { const pre = new Image(); pre.decoding = 'async'; pre.src = src; (pre.decode ? pre.decode().then(f, f) : (pre.onload = f)); };
+    if (this.groundEl.dataset.bg) decoded(this.groundEl.dataset.bg, () => { if (this.hydrated) this.groundEl.style.backgroundImage = `url("${this.groundEl.dataset.bg}"), var(--leafR, var(--paper))`; });
+    for (const sh of this.root.querySelectorAll('.sheet[data-bg]')) decoded(sh.dataset.bg, () => { if (this.hydrated) sh.style.backgroundImage = `url("${sh.dataset.bg}")`; });
     for (const bk of this.root.querySelectorAll('.cardback[data-cb]')) {
       bk.style.backgroundImage = `url("${bk.dataset.cb}")`;
       for (const k of ['maskImage', 'webkitMaskImage']) bk.style[k] = `url("${bk.dataset.mask}")`;
@@ -249,7 +263,12 @@ export class SceneView {
       const pre = new Image();
       pre.decoding = 'async';
       pre.src = src;
-      const swap = () => { if (this.hydrated) { img.src = src; img.classList.add('real'); } };
+      const swap = () => {
+        // a cast shadow needs only the piece's outline: a tiny dark copy, stretched, is soft all by itself
+        // (a CSS blur on the full-size art had to be rasterised and held in memory for every piece)
+        if (img.parentElement && img.parentElement.classList.contains('cast')) return castShadow(img, pre);
+        if (this.hydrated) { img.src = src; img.classList.add('real'); }
+      };
       (pre.decode ? pre.decode().then(swap, () => {}) : (pre.onload = swap));
     }
     requestAnimationFrame(() => this.measureThreads());

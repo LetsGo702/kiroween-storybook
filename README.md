@@ -29,7 +29,7 @@ then open http://127.0.0.1:8917/ in Chrome, Edge, Firefox or Safari.
 - `site/read.html` is the plain reading edition (the whole story as text).
 - Handy URL flags for testing: `?nostart` (skip the start screen), `?nointro` (skip the ghost intro),
   `?at=4.5` (open at spread 05, half-way), `?debug=1` (memory, errors and hand-tracking overlay),
-  `?low` (low-power quality tier).
+  `?low` (low-power quality tier), `?mainhands` (hand tracking on the page instead of its worker).
 
 ## How it is made
 
@@ -57,6 +57,7 @@ CLIP=swipe python tools/fakecam/make_y4m.py work/swipe.y4m
 python tools/functional.py work/func work/depth.y4m --sizes 844x390,932x380,932x430,1000x460,1440x900
 ffmpeg -i work/depth.y4m -vf fps=15,scale=320:240 work/frames/f%04d.jpg
 python tools/memory_qa.py work/mem work/depth.y4m work/frames      # WebKit + Chromium memory soak
+python tools/perf_play.py --why && python tools/perf_trace.py    # frame times over the whole book, camera on and off
 python tools/check_timeline.py && python tools/check_assets.py
 ```
 

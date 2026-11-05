@@ -64,11 +64,14 @@ float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void main() {
   // fibres: a ragged band past the tear edge where paper hairs still reach across
-  float hair = n(vec2(vUv.y * 900.0, vD * 40.0)) * 0.7 + n(vec2(vUv.y * 260.0, 3.0)) * 0.3;
-  if (vD < 0.0) { if (vD < -0.012 * hair || hair < 0.55) discard; }
+  // (noise only near the tear: this shader covers the whole screen, and most of it is plain page)
+  if (vD < 0.0) {
+    float hair = n(vec2(vUv.y * 900.0, vD * 40.0)) * 0.7 + n(vec2(vUv.y * 260.0, 3.0)) * 0.3;
+    if (vD < -0.012 * hair || hair < 0.55) discard;
+  }
   vec3 col = texture2D(uTex, vec2(uCrop.x + vUv.x * uCrop.z, 1.0 - (uCrop.y + (1.0 - vUv.y) * uCrop.w))).rgb;
   // the torn core is lighter, unpainted card
-  float core = smoothstep(0.016, 0.0, vD + 0.004 * n(vec2(vUv.y * 120.0, 1.0)));
+  float core = vD < 0.017 ? smoothstep(0.016, 0.0, vD + 0.004 * n(vec2(vUv.y * 120.0, 1.0))) : 0.0;
   col = mix(col, vec3(0.95, 0.9, 0.79), core * 0.9);
   if (vD < 0.0) col = vec3(0.93, 0.88, 0.76);
   if (!gl_FrontFacing) col = vec3(0.9, 0.84, 0.7) * (0.85 + 0.15 * n(vUv * 300.0));
@@ -80,6 +83,7 @@ void main() {
 // (with the drawing buffer) when the reader is elsewhere.
 const PHONE = Math.min(screen.width, screen.height) < 600 || matchMedia('(pointer: coarse)').matches;
 let tex = null;
+const later = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1000 }) : setTimeout(f, 60));
 export function prepare(texUrl) {
   if (!loading) {
     loading = loadThree().then((T) => {
@@ -104,9 +108,27 @@ export function prepare(texUrl) {
   }
   loading.then(() => {
     if (tex || !renderer) return;
-    tex = new THREE.TextureLoader().load(texUrl, (t) => { texImg = t.image; ready = true; });
-    tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
-    for (const m of halves) m.material.uniforms.uTex.value = tex;
+    const t = tex = new THREE.Texture();
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    for (const m of halves) m.material.uniforms.uTex.value = t;
+    const im = new Image();
+    im.crossOrigin = 'anonymous'; im.src = texUrl;
+    // decoded off the main thread, and the first real render is done ahead of time while the page is hidden:
+    // compiling the shaders and uploading the texture used to land as a 200 ms stall in the middle of the turn
+    const go = () => {
+      if (tex !== t) return;
+      t.image = im; t.needsUpdate = true; texImg = im;
+      later(() => {
+        if (tex !== t) return;
+        const vw = innerWidth, vh = innerHeight;
+        if (vw !== W || vh !== H) resize(vw, vh);
+        for (const m of halves) m.material.uniforms.uAlpha.value = 0;
+        canvas.style.visibility = 'hidden';
+        renderer.render(scene, camera);
+        ready = true;
+      });
+    };
+    (im.decode ? im.decode().then(go, go) : (im.onload = go));
   });
   return loading;
 }

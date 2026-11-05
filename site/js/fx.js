@@ -9,7 +9,7 @@
 import { drawGhost } from './hands.js';
 
 const TAU = Math.PI * 2;
-let cv, g, pool, pg, W = 0, H = 0, dpr = 1, tier = 'desktop';
+let cv, g, pool, pg, W = 0, H = 0, dpr = 1, tier = 'desktop', lowFx = false;
 const embers = [], blooms = [], crawlers = [];
 const moth = { x: 0, y: 0, vx: 0, vy: 0, a: 0, flap: 0, seed: Math.random() * 10, rest: 0 };
 
@@ -43,8 +43,13 @@ export function init(canvas, opts) {
   for (let i = 0; i < n; i++) embers.push(newEmber(true));
 }
 
+// the low-power tier: fewer canvas pixels from the next frame on
+export function setLow() { lowFx = true; W = 0; }
+
 function resize(vw, vh) {
-  dpr = Math.min(devicePixelRatio || 1, tier === 'phone' ? 1.25 : 2);  // soft ink: 1.25x is enough on phones (fewer pixels to upload per frame)
+  // soft ink: 1.25x is enough on phones, and 1x when frames are short. This canvas is uploaded whole every frame,
+  // so it is also held to about a 1080p screen's worth of pixels whatever the display (a 4K panel at 2x was 8 MP)
+  dpr = Math.min(devicePixelRatio || 1, lowFx ? 1 : tier === 'phone' ? 1.25 : 2, Math.sqrt(2.1e6 / Math.max(1, vw * vh)));
   W = vw; H = vh;
   cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
   pool.width = Math.round(vw / 2); pool.height = Math.round(vh / 2);
@@ -76,8 +81,7 @@ function drawBlooms(dt) {
     if (fade <= 0) { blooms.splice(i, 1); continue; }
     const R = b.size * (0.3 + grow);
     const [r, gg, bb] = b.color;
-    g.save();
-    g.globalCompositeOperation = 'multiply';
+    g.save();  // (no 'multiply': on this transparent canvas it only adds a costly blend, it looks the same)
     g.translate(b.x, b.y); g.rotate(b.rot);
     const path = new Path2D();
     b.pts.forEach((k, j) => {
@@ -142,7 +146,6 @@ function drawPool(dt) {
   }
   g.save();
   g.globalAlpha = 0.6;
-  g.globalCompositeOperation = 'multiply';
   g.drawImage(pool, 0, 0, W, H);
   g.restore();
 }
