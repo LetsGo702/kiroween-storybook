@@ -328,14 +328,16 @@ def crowd_run(pw, w, h, label, kind):
 
 
 def crowd_hands_run(pw):
-    # a pinch over a character carries it (the fake clip pinches over the pop-up side)
-    args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CLIP}']
+    # a pinch over a character carries it. The fake clip pinches wherever it pinches and art outranks a
+    # character (tools/pinch_priority.py tests that), so this run takes the art off the spread first.
+    args =['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={CLIP}']
     b = pw.chromium.launch(channel='chrome', headless=True, args=args)
     c = b.new_context(viewport={'width': 1440, 'height': 900}); c.grant_permissions(['camera'], origin=BASE.split('/', 3)[0] + '//' + BASE.split('/', 3)[2])
     pg = c.new_page(); pg.goto(BASE + '?nostart&nointro&cam=1'); pg.wait_for_function('window.__book', timeout=60000); pg.wait_for_timeout(500)
     pg.evaluate('(() => { const B = window.__book, S = B.st.sections[3]; scrollTo(0, S.top + S.h * .66); })()')
     pg.mouse.click(720, 300); pg.wait_for_function('window.__book.Hands.status === "on"', timeout=60000)
     pg.wait_for_timeout(5000)
+    pg.evaluate("window.__book.st.curView.root.querySelectorAll('img.art').forEach((a) => a.remove())")
     carried = False; t0 = time.time()
     while time.time() - t0 < 25 and not carried:
         # keep one character parked under the hand's pinch point

@@ -16,6 +16,7 @@ import * as Tear from './tear.js';
 import * as Intro from './intro.js';
 import { spritePieces } from './sprites.js';
 import * as Crowd from './crowd.js';
+import { readArt, overArt } from './arthit.js';
 import { ghostSVG, kiroweenSVG } from './kiro.js';
 import * as Start from './start.js';
 import * as Practice from './practice.js';
@@ -634,9 +635,14 @@ function initInput() {
   HandsMod.on('swipe', (dir) => { if (!Start.state().active) turnBy(dir); });
   HandsMod.on('release', () => { if (Crowd.heldOne() && st.charDrag == null) Crowd.drop(playCue); });
   HandsMod.on('lost', () => { if (Crowd.heldOne() && st.charDrag == null) Crowd.drop(playCue); });
-  // which part of the book a pinch lands on: the pop-up leaf (right page / phone theatre) or the rest
+  // what a pinch lands on, in order: the page-turn flap, the pop-up art, a character, then the book's regions.
+  // Only the practice's "pinch the little ghost" step puts the characters first.
   Hands.grabTest = (sx, sy) => {
-    const x = sx * st.vw, y = sy * st.vh;
+    const x = sx * st.vw, y = sy * st.vh, crowdFirst = Practice.wantsCrowd();
+    const flap = crowdFirst ? null : flapAt(x, y);
+    if (flap) return flap;
+    const onArt = !crowdFirst && !!st.curView && overArt(readArt(st.curView.root), x, y);
+    if (onArt) return 'popup';
     // the character glowing under the hand (index fingertip) for a moment is the one the pinch takes
     const ch = Crowd.hoveredFor(200) || Crowd.hit(x, y, 1.3);
     if (ch) { Crowd.pick(ch, x, y, playCue, 'hand'); return 'char'; }
@@ -797,6 +803,14 @@ function drawLight() {
 }
 
 // the page's four corners on screen, for the characters walking on it
+// the page-turn flap under a hand, with some slack for how far a tracked hand wanders
+function flapAt(x, y) {
+  if (!st.tabSize || Practice.blocksTurn()) return null;
+  const pad = st.tabSize * 0.35, on = (b) => b && x > b.x - pad && x < b.x + st.tabSize + pad && y > b.y - pad && y < b.y + st.tabSize + pad;
+  if (st.curlOn && on(st.curlBox)) return 'flap';
+  if (st.backOn && on(st.backBox)) return 'flapBack';
+  return null;
+}
 function readQuad() {
   const q = (c) => { const r = $('.leaf .q.' + c).getBoundingClientRect(); return [r.left, r.top]; };
   Crowd.setQuad({ tl: q('tl'), tr: q('tr'), bl: q('bl'), br: q('br') });
@@ -812,6 +826,7 @@ function frame(now) {
   if (st.wantGlow) { measureGlows(st.wantGlow); st.wantGlow = null; }
   if (st.wantQuad) { st.wantQuad = false; readQuad(); }
   if (st.wantProse) { st.wantProse = false; st.prRect = pages[0].getBoundingClientRect(); }
+  if (st.wantArt) { st.wantArt = false; st.artBoxes = st.curView ? readArt(st.curView.root) : null; }
   captions();
   runTween(now);
   if (Practice.blocksTurn()) {
@@ -893,6 +908,7 @@ function frame(now) {
   if (turning && i <= 5) { turnIdx = i; cur = nextBook(i); curP = 0; }
   const bookA = i === 6 ? seg(zout, 0.4, 0.85) : tearOn && i === 5 && turning ? 1 - seg(t, 0.44, 0.5) : 1 - seg(zin, 0.55, 0.92);
   const bookOn = bookA > 0.01;
+  st.curView = bookOn ? views[cur] : null;
   setIf(rig, 'visibility', bookOn ? 'visible' : 'hidden');
   setIf(rig, 'opacity', bookA < 1 ? bookA.toFixed(3) : '');
   const zs = i === 6 ? lerp(0.55, 1, ease(seg(zout, 0.3, 1))) : 1 + 2.2 * zin * zin;
@@ -1059,6 +1075,7 @@ function frame(now) {
   setIf(curl, 'opacity', turning || inHouse || i === 7 ? '0' : '1');
   setIf(curl, 'pointerEvents', turning || i === 7 ? 'none' : 'auto');
   const backOn = !turning && !inHouse && (i > 0 || p > 0.2);
+  st.curlOn = !turning && !inHouse && i !== 7; st.backOn = backOn;
   setIf(curlBack, 'opacity', backOn ? '0.85' : '0');
   setIf(curlBack, 'pointerEvents', backOn ? 'auto' : 'none');
 
@@ -1123,7 +1140,18 @@ function frame(now) {
       tabs: [...(st.curlBox && st.tabSize ? [st.curlBox, st.backBox].filter(Boolean).map((b) => ({ left: b.x, top: b.y, right: b.x + st.tabSize, bottom: b.y + st.tabSize })) : []),
         { left: st.vw - 150, top: 0, right: st.vw, bottom: 170 }] });
     // the character under the hand or pointer glows and wobbles: it can be picked up
-    Crowd.setHover(Hands.present ? [Hands.x * st.vw, Hands.y * st.vh] : (now - st.lastPointer < 3000 && st.tlx != null ? [st.tlx, st.tly] : null));
+    // (a hand over the flap or the art isn't offered the character: that pinch would go to the paper)
+    let hoverPt = now - st.lastPointer < 3000 && st.tlx != null ? [st.tlx, st.tly] : null;
+    if (Hands.present) {
+      const hx = Hands.x * st.vw, hy = Hands.y * st.vh;
+      hoverPt = [hx, hy];
+      if (!Practice.wantsCrowd() && Crowd.hit(hx, hy)) {
+        // art boxes are read at the top of a later frame, and only while a character is under the hand
+        if (st.frame - (st.artF || -99) > 8) { st.artF = st.frame; st.wantArt = true; }
+        if (flapAt(hx, hy) || overArt(st.artBoxes, hx, hy)) hoverPt = null;
+      }
+    }
+    Crowd.setHover(hoverPt);
     Practice.update(now, { i, p, pop: st.pop || 0, vw: st.vw, vh: st.vh, crowdEvents: Crowd.events() });
   }
   Fx.frame(dt, { t: st.t, vw: st.vw, vh: st.vh, lpx: st.lpx, lpy: st.lpy, reduced, low: st.low, moth: !inHouse || i === 6, mothR: 1 - (st.capture || 0), hint: hintState(now, i, p), trapped: trappedState(), mothAt: mothLure(now, cur, curP), smoke: smokeSources(bookOn ? views[cur] : null, curP) });
@@ -1313,7 +1341,7 @@ async function boot() {
   if (params.has('debug')) import('./handdebug.js').then((m) => m.mount(document.body, { compact: true }));
   st.bootT = performance.now();
   requestAnimationFrame(frame);
-  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice, Rotate, Mem };
+  window.__book = { st, views, locate, Hands, Audio, turnBy, Intro, Fx, Crowd, Start, Practice, Rotate, Mem, overArt, readArt };
   window.__mem = () => Mem.estimate({ audio: Audio.Voice.memory(), images: Crowd.images(), glTextures: Tear.texBytes() });
   // where the reader is, every 2 s (a visit that never closes cleanly was most likely killed for memory)
   // (the estimate walks every image on the page and forces layout, so it runs far less often, when the page is idle)

@@ -305,11 +305,16 @@ function onResult(res, now) {
     const sx = EDGE + clamp01((px - 0.15) / 0.7) * (1 - 2 * EDGE), sy = EDGE + clamp01((py - 0.12) / 0.66) * (1 - 2 * EDGE);
     const target = H.grabTest ? H.grabTest(sx, sy) : 'page';
     pinchStart = { x: px, y: py, t: now, palm, wz: wl ? wl[0].z : 0, target, base: H.pop };
-    H.mode = target === 'popup' ? 'grab' : target === 'char' ? 'carry' : null;
+    H.mode = target === 'popup' ? 'grab' : target === 'char' ? 'carry' : target === 'flap' || target === 'flapBack' ? 'flap' : null;
+    pinchStart.dir = target === 'flapBack' ? -1 : 1;
     H.dbg.grabbed = target;
     emit('pinch', target);
   }
-  else if (!pinched && H.pinch) { release('open'); }
+  else if (!pinched && H.pinch) {
+    // pinch the flap and let go turns the page, like a tap on it; a blink of a pinch or a pull the wrong way doesn't
+    if (H.mode === 'flap' && !pinchStart.fired && now - pinchStart.t >= 150 && Math.abs(H.dbg.dx) < TUNE.decide) turnFlap(now);
+    release('open');
+  }
   if (H.pinch && pinchStart) {
     // travel in palm lengths; +dx = toward the reader's right on the mirrored screen
     const dx = (px - pinchStart.x) * ar / palm, dy = (py - pinchStart.y) / palm;
@@ -319,6 +324,8 @@ function onResult(res, now) {
     const back = (1 - ratio) / TUNE.backFull;
     H.dbg.back = back; H.dbg.palmRatio = ratio;
     if (H.mode === 'grab' && Math.abs(dx) > TUNE.decide * 2 && Math.abs(dx) > Math.abs(dy) * 2.2 && Math.abs(1 - ratio) < 0.12) { H.mode = 'swipe'; logEvent('grab -> swipe (clear horizontal sweep)'); }
+    // a sweep the other way off a flap is an ordinary page sweep that happened to start there
+    if (H.mode === 'flap' && !pinchStart.fired && dx * pinchStart.dir > TUNE.decide) { H.mode = 'swipe'; logEvent('flap -> swipe'); }
     if (!H.mode) {
       if (Math.abs(dx) > TUNE.decide && Math.abs(dx) > Math.abs(dy) * 1.2) H.mode = 'swipe';
       else if (dy < -TUNE.decide && Math.abs(dy) > Math.abs(dx)) H.mode = 'pull';
@@ -330,10 +337,12 @@ function onResult(res, now) {
       lastSwipe = { t: now, dir: dx < 0 ? 1 : -1 };
       emit('swipe', dx < 0 ? 1 : -1);
     }
+    // the flap: a short pull the way the page turns is enough (forward = leftward on the mirrored screen)
+    if (H.mode === 'flap' && !pinchStart.fired && -dx * pinchStart.dir > TUNE.decide) turnFlap(now);
     if (H.mode === 'pull') H.pop = clamp01(-dy / TUNE.pullFull);
     // grab: back (depth) is primary; upward motion helps when depth is noisy; pushing forward lowers
     if (H.mode === 'grab') H.pop = clamp01(back + Math.max(0, -dy / TUNE.pullFull) * 0.6);
-    H.dbg.gesture = H.mode === 'carry' ? 'carrying a character' : H.mode === 'grab' ? 'grab pop-up ' + H.pop.toFixed(2) : H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
+    H.dbg.gesture = H.mode === 'flap' ? 'holding the flap' : H.mode === 'carry' ? 'carrying a character' : H.mode === 'grab' ? 'grab pop-up ' + H.pop.toFixed(2) : H.mode === 'swipe' ? 'swipe ' + (dx < 0 ? 'left' : 'right') + ' ' + Math.abs(dx).toFixed(2) + ' palm' : H.mode === 'pull' ? 'pull ' + H.pop.toFixed(2) : 'pinch';
   } else { H.dbg.gesture = 'open hand'; H.dbg.dx = 0; H.dbg.dy = 0; H.dbg.back = 0; H.dbg.grabbed = ''; }
   openSwipe(now, L, ar, palm);
 }
@@ -366,6 +375,13 @@ function openSwipe(now, L, ar, palm) {
     logEvent('open-hand swipe ' + (dir > 0 ? 'forward' : 'back') + ' (' + Math.abs(dx).toFixed(2) + ' palm in ' + Math.round(now - ref.t) + ' ms)');
     emit('swipe', dir);
   }
+}
+
+function turnFlap(now) {
+  pinchStart.fired = true;
+  lastSwipe = { t: now, dir: pinchStart.dir };
+  logEvent('flap ' + (pinchStart.dir > 0 ? 'forward' : 'back'));
+  emit('swipe', pinchStart.dir);
 }
 
 function release(why) {
