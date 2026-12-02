@@ -1,17 +1,26 @@
 # Requirements: performance and release
 
-WHEN loaded cold THE SYSTEM SHALL paint the title spread without a loading screen.
-WHILE scrolling THE SYSTEM SHALL target 60 fps and SHALL drop to the low tier if the median moving frame
-exceeds 25 ms.
-WHEN deploying THE SYSTEM SHALL publish `site/` unchanged (no build) including `.kiro` in the repo.
+On cold load, the title spread paints without a loading screen.
 
-## Memory (iPhone Safari kills a tab that keeps growing: "A problem repeatedly occurred")
-WHILE the reader moves through the book THE SYSTEM SHALL keep exactly one camera stream and one hand
-landmarker for the whole visit, however often hands are chosen again.
-THE SYSTEM SHALL cap every canvas's device-pixel ratio at 2 (1.5 on phones; the WebGL tear 1.25 on phones).
-WHEN a spread is more than one away from the reader THE SYSTEM SHALL release its decoded art and its
-decoded narration; decoded audio SHALL stay within a budget (30 MB on phones).
-WHEN the page tear is not within reach (or the reader has settled in the room after it) THE SYSTEM SHALL
-release its texture and drawing buffer, keeping one WebGL context for the life of the page.
-WHEN all spreads are turned forward and back three times in WebKit with hands on THE SYSTEM SHALL show no
-growth in decoded images, canvases, WebGL or wasm memory and no errors (`tools/memory_qa.py`).
+While scrolling, the target is 60 fps. If the median moving frame exceeds 25 ms, the system drops
+to the low tier automatically.
+
+Deployment publishes `site/` unchanged — no build step — including `.kiro` in the repo.
+
+## Memory
+iPhone Safari kills tabs that keep growing ("A problem repeatedly occurred"). To prevent that:
+
+The system keeps exactly one camera stream and one hand landmarker for the whole visit, no matter
+how many times the reader chooses hands again.
+
+Every canvas caps its device-pixel ratio at 2 (1.5 on phones; the WebGL tear canvas at 1.25 on
+phones).
+
+When a spread is more than one away from the reader, its decoded art and decoded narration are
+released. Decoded audio stays within a budget (30 MB on phones).
+
+When the page tear isn't within reach — or the reader has settled into the room after it — the
+tear texture and drawing buffer are released. One WebGL context lives for the life of the page.
+
+After all spreads are turned forward and back three times in WebKit with hands on, there's no
+growth in decoded images, canvases, WebGL, or wasm memory, and no errors (`tools/memory_qa.py`).

@@ -1,22 +1,26 @@
 # Requirements: paper engine
 
 ## R1 Scroll owns the story
-WHEN the scroll position changes THE SYSTEM SHALL derive every fold, page turn and copy state from that
-position alone.
-WHEN scrolling reverses THE SYSTEM SHALL reverse the same transforms without losing narrative state.
-WHEN the reader stops scrolling inside a page turn THE SYSTEM SHALL finish the turn (or settle back) by
-itself after 320 ms of stillness, and SHALL cancel that on any wheel, touch or key input.
+Scroll position is the single source of truth. Every fold angle, page turn, and copy state derives
+from it — nothing else drives the story forward or backward.
+
+When scrolling reverses, the same transforms reverse too. Narrative state doesn't get lost.
+
+When the reader stops mid-turn, the turn finishes (or settles back) on its own after 320 ms of
+stillness. Any wheel, touch, or key input cancels that timer.
 
 ## R2 Real pop-up construction
-WHEN a spread unfolds THE SYSTEM SHALL raise rigid paper planes about authored hinges (bottom, side,
-V-fold, concertina, fan), with card backs, contact shadows and projected cast shadows.
-WHEN a page turns THE SYSTEM SHALL collapse the outgoing pop-ups over the first 20% and rotate a
-double-sided leaf about the gutter over the remaining 80%, with the next spread's left page printed on
-the verso.
+When a spread opens, rigid paper planes rise about their authored hinges — bottom, side, V-fold,
+concertina, fan. Pieces have card backs, contact shadows at the hinge line, and projected cast
+shadows on the receiving plane.
+
+When a page turns, the outgoing pop-ups collapse over the first 20% of the turn, then a
+double-sided leaf rotates about the gutter for the remaining 80%. The next spread's left page
+is printed on the verso.
 
 ## R3 Light and parallax
-WHILE the pointer, a finger, device tilt or a tracked hand moves THE SYSTEM SHALL move the reader's
-candle-light and apply band-limited parallax (max 18 design px) without advancing the story.
+Pointer, finger, device tilt, or tracked hand movement shifts the reader's candle-light and applies
+band-limited parallax (max 18 design px). This never advances the story.
 
 ## R4 Resilience
-IF CSS 3D, images or JavaScript fail THEN THE SYSTEM SHALL still present all eight spreads' text.
+If CSS 3D, images, or JavaScript fail, all eight spreads' text is still readable.

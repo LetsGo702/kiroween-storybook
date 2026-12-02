@@ -1,11 +1,13 @@
 # Requirements: sound and reading
 
 ## R1 Sound
-WHILE the reader has not tapped, clicked or pressed a key THE SYSTEM SHALL stay silent.
-WHEN sound is on THE SYSTEM SHALL play paper foley on fold, turn and story cues (forward crossings,
-250 ms debounce) over a quiet wind/candle bed, and the ribbon SHALL set volume down to silence.
-WHEN the tab is hidden THE SYSTEM SHALL suspend audio.
+The system stays silent until the reader deliberately taps, clicks, or presses a key.
+
+Once sound is on, page folds, turns, and story cues (forward crossings, 250 ms debounce) play
+paper foley over a quiet wind and candle bed. The ribbon controls volume down to silence.
+
+When the tab is hidden, audio suspends.
 
 ## R2 Reading
-WHEN JavaScript is off, reduced motion is requested, or the reader opens `read.html`, THE SYSTEM SHALL
-present the complete story including the ending.
+If JavaScript is off, reduced motion is requested, or the reader opens `read.html`, the complete
+story — including the ending — is available.
