@@ -18,11 +18,9 @@ Status 2026-10-31:
   `tools/check_timeline.py` (the validate-timeline hook command) fail with non-finite `ry` samples; reverting passed.
 - `tools/perf.py` with 4x CPU throttling (headless Chrome, GPU not throttled): phone 390x844 @3x median 16.7 ms,
   p99 33.3 ms; desktop 1440x900 median 16.7 ms, p99 16.8 ms; no fall-back to the low tier.
-- Demo video `docs/demo/demo.mp4` (2:48, recorded frame-accurately from the real site by `tools/record_demo.py`;
-  sound rendered offline from the engine's own cue log; the hand segment uses Chrome's fake camera).
 - 2026-10-31 (round 10): `tools/functional.py` at 844x390, 932x380, 932x430, 1000x460 and 1440x900 (every input
   method finishes the book; practice, prose, captions, characters, swipes, rotate card); `tools/memory_qa.py`
   in WebKit (iPhone UA, 844x390 @3x, hands on): 3 forward/back passes with no growth and no errors, and the
-  crash-path replay flat over 5 rounds. Details and judge scores: reports/judge/round10.md.
+  crash-path replay flat over 5 rounds.
 - Not yet measured: a physical phone, Safari/iOS on a real iPhone, real webcams, unfamiliar readers, a
   screen-reader pass.

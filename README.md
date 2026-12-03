@@ -41,9 +41,11 @@ then open http://127.0.0.1:8917/ in Chrome, Edge, Firefox or Safari.
   diagnostics (`memory.js`).
 - `site/assets/` layered art described by `manifest.json` (produced by the pipeline in `art/`);
   `site/assets/audio/` the narration (ElevenLabs, voice "Sam - Dark and Scary"), music and effects.
-- `.kiro/` steering, specs (requirements, design, tasks) and hooks; `tools/` the checkers the hooks run,
-  the functional and memory test suites (Playwright, fake camera), the judge capture and the demo recorder.
-  See `docs/SUBMISSION.md` for how Kiro was used.
+- `.kiro/` steering, specs (requirements, design, tasks) and hooks: Kiro's game plan for the whole build.
+  `tools/` holds the checkers the hooks run and the functional, memory and performance test suites
+  (Playwright, fake camera).
+- `docs/DESIGN.md` (story, art bible, architecture), `docs/INTRO.md` and `docs/ENDING.md` are the design
+  documents the steering and specs refer to.
 
 ## Tests
 
